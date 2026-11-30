@@ -1,6 +1,6 @@
 {
     "url":  "https://erp.wisecart.ph/app/wisecart-field.apk",
-    "build":  4,
+    "build":  5,
     "force":  false,
-    "notes":  "Demo update: the app header now shows the build number."
+    "notes":  "Popup test: build 5"
 }
