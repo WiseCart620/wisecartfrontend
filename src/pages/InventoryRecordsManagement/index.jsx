@@ -1066,23 +1066,15 @@ const InventoryRecordsManagement = () => {
             startDateFilter={startDateFilter} setStartDateFilter={setStartDateFilter}
             endDateFilter={endDateFilter} setEndDateFilter={setEndDateFilter}
             warehouses={warehouses} branches={branches} onClearFilters={clearAllFilters}
+            productSlot={canSeeFilter(user, 'inventory', 'product') ? (
+              <ProductMultiSelectDropdown
+                options={productOptions}
+                selectedIds={selectedProductOptionIds}
+                onChange={handleProductIdsChange}
+                placeholder="Product / UPC / SKU"
+              />
+            ) : null}
           />
-
-          {canSeeFilter(user, 'inventory', 'product') && (
-            <div className="mb-3">
-              <label className="block text-xs font-medium text-gray-700 mb-1">
-                Filter by Product / UPC / SKU
-              </label>
-              <div className="w-[380px] max-w-full">
-                <ProductMultiSelectDropdown
-                  options={productOptions}
-                  selectedIds={selectedProductOptionIds}
-                  onChange={handleProductIdsChange}
-                  placeholder="Search by product name, UPC, or SKU..."
-                />
-              </div>
-            </div>
-          )}
 
           <InventoryTable
             inventories={currentInventories}

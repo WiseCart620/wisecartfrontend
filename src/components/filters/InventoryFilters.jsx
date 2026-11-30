@@ -27,7 +27,8 @@ const InventoryFilters = ({
   setEndDateFilter,
   warehouses,
   branches,
-  onClearFilters
+  onClearFilters,
+  productSlot = null,
 }) => {
   const hasActiveFilters = searchTerm || (statusFilter && statusFilter !== 'ALL') ||
     (typeFilter && typeFilter !== 'ALL') || fromWarehouseFilter || toWarehouseFilter ||
@@ -40,48 +41,46 @@ const InventoryFilters = ({
   }));
 
   // Branch filters hold a single id, MultiSelectDropdown works with a list.
-  // Keep only the most recently picked branch so the page logic stays unchanged.
   const toSingle = (value) => (value ? [Number(value)] : []);
   const fromList = (ids, setter) => setter(ids.length ? String(ids[ids.length - 1]) : '');
 
+  // compact dropdown buttons
   const dropdownFix =
-    '[&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm';
+    '[&>div>button]:!h-8 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!text-xs';
+  const productFix =
+    '[&>div>button]:!h-8 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!text-xs [&>div>button>span]:!whitespace-nowrap [&>div>button>span]:truncate';
+
+  // wraps on small screens, one row from 1280px (xl) up; every item shrinks to fit
+  const item = 'flex-1 min-w-[130px] xl:min-w-[70px] h-8';
+  const selectCls = 'h-8 px-1.5 text-xs border border-gray-300 rounded bg-white focus:ring-2 focus:ring-orange-500 flex-1 min-w-[110px] xl:min-w-[70px]';
 
   return (
     <div className="py-1.5 mb-2">
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5">
         {canSeeFilter(user, 'inventory', 'search') && (
-          <div className="relative w-56 h-8">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={14} />
+          <div className="relative flex-[1.3] min-w-[150px] xl:min-w-[100px] h-8">
+            <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" size={13} />
             <input
               type="text"
-              placeholder="Search inventory..."
+              placeholder="Search..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-8 pr-3 h-8 text-sm border border-gray-300 rounded w-full bg-white focus:ring-2 focus:ring-orange-500"
+              className="pl-7 pr-2 h-8 text-xs border border-gray-300 rounded w-full bg-white focus:ring-2 focus:ring-orange-500"
             />
           </div>
         )}
 
         {canSeeFilter(user, 'inventory', 'status') && (
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-8 px-2.5 text-sm border border-gray-300 rounded bg-white focus:ring-2 focus:ring-orange-500 w-36"
-          >
-            <option value="ALL">All Status</option>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectCls}>
+            <option value="ALL">Status</option>
             <option value="PENDING">Pending</option>
             <option value="CONFIRMED">Confirmed</option>
           </select>
         )}
 
         {canSeeFilter(user, 'inventory', 'type') && (
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-8 px-2.5 text-sm border border-gray-300 rounded bg-white focus:ring-2 focus:ring-orange-500 w-36"
-          >
-            <option value="ALL">All Types</option>
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={selectCls}>
+            <option value="ALL">Type</option>
             <option value="STOCK_IN">Stock In</option>
             <option value="TRANSFER">Transfer</option>
             <option value="RETURN">Return</option>
@@ -91,7 +90,7 @@ const InventoryFilters = ({
 
         {canSeeFilter(user, 'inventory', 'warehouse') && (
           <>
-            <div className="w-52 h-8">
+            <div className={`${item} ${dropdownFix}`}>
               <SearchableWarehouseDropdown
                 warehouses={warehouses}
                 value={fromWarehouseFilter}
@@ -99,8 +98,7 @@ const InventoryFilters = ({
                 placeholder="From Warehouse"
               />
             </div>
-
-            <div className="w-52 h-8">
+            <div className={`${item} ${dropdownFix}`}>
               <SearchableWarehouseDropdown
                 warehouses={warehouses}
                 value={toWarehouseFilter}
@@ -113,7 +111,7 @@ const InventoryFilters = ({
 
         {canSeeFilter(user, 'inventory', 'branch') && (
           <>
-            <div className={`min-w-[140px] w-fit max-w-[260px] flex-shrink-0 ${dropdownFix}`}>
+            <div className={`${item} ${dropdownFix}`}>
               <MultiSelectDropdown
                 options={branchOptions}
                 selectedIds={toSingle(fromBranchFilter)}
@@ -122,8 +120,7 @@ const InventoryFilters = ({
                 searchPlaceholder="Search name or code..."
               />
             </div>
-
-            <div className={`min-w-[140px] w-fit max-w-[260px] flex-shrink-0 ${dropdownFix}`}>
+            <div className={`${item} ${dropdownFix}`}>
               <MultiSelectDropdown
                 options={branchOptions}
                 selectedIds={toSingle(toBranchFilter)}
@@ -136,30 +133,37 @@ const InventoryFilters = ({
         )}
 
         {canSeeFilter(user, 'inventory', 'date') && (
-          <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2 bg-white">
-            <span className="text-[11px] text-gray-400 whitespace-nowrap pl-0.5">Date</span>
+          <div className="h-8 shrink-0 flex items-center gap-0.5 border border-gray-300 rounded px-1.5 bg-white">
             <input
               type="date"
               value={startDateFilter}
               onChange={(e) => setStartDateFilter(e.target.value)}
-              className="w-32 h-full px-1.5 text-sm border-0 bg-white focus:outline-none focus:ring-0"
+              title="From date"
+              className="w-[104px] h-full px-0.5 text-xs border-0 bg-white focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
             <input
               type="date"
               value={endDateFilter}
               onChange={(e) => setEndDateFilter(e.target.value)}
-              className="w-32 h-full px-1.5 text-sm border-0 bg-white focus:outline-none focus:ring-0"
+              title="To date"
+              className="w-[104px] h-full px-0.5 text-xs border-0 bg-white focus:outline-none focus:ring-0"
             />
+          </div>
+        )}
+
+        {productSlot && (
+          <div className={`flex-[1.3] min-w-[160px] xl:min-w-[110px] h-8 ${productFix}`}>
+            {productSlot}
           </div>
         )}
 
         {hasActiveFilters && (
           <button
             onClick={onClearFilters}
-            className="col-span-2 sm:col-span-1 text-sm text-orange-600 hover:text-orange-800 sm:ml-auto whitespace-nowrap text-right sm:text-left"
+            className="shrink-0 text-xs text-orange-600 hover:text-orange-800 whitespace-nowrap px-1"
           >
-            Clear filters
+            Clear
           </button>
         )}
       </div>
