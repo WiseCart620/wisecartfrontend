@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, History, CameraOff } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { registerPlugin } from '@capacitor/core';
 import { quietRequest } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -52,7 +54,28 @@ const ringAlarm = (rounds = 4) => {
         if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300, 150, 300]);
     } catch { /* ignore */ }
 };
-const LABEL = { in: 'Time in', out: 'Time out', lunch: 'Lunch break' };
+// ---- lunch alarm when the app is closed (native Android plugin: exact alarm + full-screen intent)
+const isNative = () => !!window.Capacitor?.isNativePlatform?.();
+const LunchAlarm = registerPlugin('LunchAlarm');
+const cancelLunchAlarm = async () => { if (!isNative()) return; try { await LunchAlarm.cancel(); } catch { /* ignore */ } };
+const stopLunchRing = async () => { if (!isNative()) return; try { await LunchAlarm.stop(); } catch { /* ignore */ } };
+const scheduleLunchAlarm = async (fireAt) => {
+    if (!isNative()) return;
+    try {
+        if (fireAt <= Date.now()) { await LunchAlarm.cancel(); return; }
+        let perm = await LocalNotifications.checkPermissions();
+        if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions();
+        await LunchAlarm.schedule({ at: fireAt });
+        const s = await LunchAlarm.status();
+        if (!s.overlay && !localStorage.getItem('lunchAskOverlay')) {
+            localStorage.setItem('lunchAskOverlay', '1');
+            if (window.confirm('To open this app by itself when your lunch break is almost over, allow "Display over other apps" for this app. Open the setting now?')) await LunchAlarm.openSettings({ type: 'overlay' });
+        } else if (!s.fullScreen && !localStorage.getItem('lunchAskFull')) {
+            localStorage.setItem('lunchAskFull', '1');
+            if (window.confirm('Allow "Full screen notifications" for this app so the lunch alarm can open it on a locked phone. Open the setting now?')) await LunchAlarm.openSettings({ type: 'fullscreen' });
+        }
+    } catch { /* ignore */ }
+};const LABEL = { in: 'Time in', out: 'Time out', lunch: 'Lunch break' };
 const shiftDate = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const dayLabel = (d) => {
     const label = new Date(d + 'T00:00:00+08:00').toLocaleDateString('en-PH', { timeZone: PH, weekday: 'short', month: 'short', day: 'numeric' });
@@ -342,7 +365,7 @@ const FieldApp = () => {
     const [busy, setBusy] = useState(null);          // { k, t }
     const [formError, setFormError] = useState('');
     const [notice, setNotice] = useState(null);      // { type: 'unlinked' | 'expired' }
-    const [askLogout, setAskLogout] = useState(false);
+    const [askLogout, setAskLogout] = useState(false); const [alarm, setAlarm] = useState(null);
     const [lunchMin, setLunchMin] = useState(60); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
     const [openDates, setOpenDates] = useState(() => new Set([phDate(), phDate().slice(0, 7), `${phDate().slice(0, 7)}-${cutoffOf(phDate())}`]));
@@ -533,8 +556,27 @@ const FieldApp = () => {
         if (!key) return;
         const k = `lunchAlarm:${uid}:${day.lunchStart}:${key}`;
         try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { /* ignore */ }
-        ringAlarm(key === 'warn' ? 4 : 6);
+        setAlarm(key);
     }, [onLunch, lunchWarn, lunchOver, day.lunchStart, uid]);
+    useEffect(() => {
+        if (!alarm) return undefined; stopLunchRing();
+        ringAlarm(1);
+        const i = setInterval(() => ringAlarm(1), 1700);
+        const stop = setTimeout(() => setAlarm(null), 120000);   // stops by itself after 2 minutes
+        return () => { clearInterval(i); clearTimeout(stop); if (navigator.vibrate) navigator.vibrate(0); };
+    }, [alarm]);
+    useEffect(() => { if (!onLunch || screen === 'camera') setAlarm(null); }, [onLunch, screen]);
+    useEffect(() => {
+        if (onLunch) scheduleLunchAlarm(+new Date(day.lunchStart) + (lunchMin - 5) * 60000);
+        else cancelLunchAlarm();
+    }, [onLunch, day.lunchStart, lunchMin]);
+    useEffect(() => {
+        if (!isNative()) return undefined;
+        const subs = [];
+        LocalNotifications.addListener('localNotificationReceived', () => { if (document.visibilityState === 'visible') cancelLunchAlarm(); }).then(h => subs.push(h));
+        LocalNotifications.addListener('localNotificationActionPerformed', () => cancelLunchAlarm()).then(h => subs.push(h));
+        return () => subs.forEach(h => h.remove());
+    }, []);
     const showLunch = !open && !lunchStarted && phMinutes() >= lunchWin[0] && phMinutes() < lunchWin[1];
     const mins = (v) => Math.max(0, Math.round(((v.timeOut ? +new Date(v.timeOut) : tick) - +new Date(v.timeIn)) / 60000));
     const totalMins = day.visits.reduce((s, v) => s + mins(v), 0);
@@ -798,6 +840,15 @@ const FieldApp = () => {
     </div>
 )}
 
+            {alarm && (
+                <div className="fixed inset-0 z-[70] bg-red-600 flex flex-col items-center justify-center p-8 text-center text-white">
+                    <Coffee size={48} />
+                    <h2 className="mt-4 text-2xl font-extrabold">{alarm === 'over' ? 'Lunch break is over' : 'Lunch ends soon'}</h2>
+                    <div className="mt-4 text-7xl font-extrabold tabular-nums">{lunchSecLeft < 0 ? '+' : ''}{lunchClock}</div>
+                    <p className="mt-3 text-lg">{alarm === 'over' ? 'Time in now. This counts as late.' : 'Time in before it ends.'}</p>
+                    <button type="button" onClick={() => { setAlarm(null); cancelLunchAlarm(); }} className="mt-10 w-full max-w-xs rounded-2xl bg-white text-red-700 font-bold text-lg py-4">Turn off alarm</button>
+                </div>
+            )}
             {askLogout && (
                 <div className="fixed inset-0 z-40 bg-stone-900/50 flex items-end" onClick={() => !busy && setAskLogout(false)}>
                     <div className="bg-white w-full rounded-t-3xl p-6" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }} onClick={(e) => e.stopPropagation()}>

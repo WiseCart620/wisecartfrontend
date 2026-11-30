@@ -303,6 +303,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
     d.sheetPath,
     canPost && d.visits.length > 0 && !d.posted,
     canPost && !d.holidayWork && d.holiday && d.visits.length > 0 && !d.incomplete && d.workedMinutes > 0,
+    canPost && d.earlyMinutes > 0 && !d.overtimeMinutes,
     canPost && d.overtimeAvailable > 0 && !d.overtimeMinutes && !d.incomplete,
     canEdit && (d.absent === 'AUTO' || (!d.absent && !d.holiday)),
     canEdit && d.holidayWork !== 'APPROVED' && (isHolAbs(d.absent) || d.holiday),
@@ -380,6 +381,17 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
     },
   });
 
+  const setEarlyApproval = async (d, approve) => {
+    if (!window.confirm(approve
+      ? `Count the early time-in of ${fmtDay(d.date)} (${hm(d.earlyMinutes)} before the shift) as overtime for ${emp.employeeName}? You can then post it with Post overtime.`
+      : `Do not count the early time-in of ${fmtDay(d.date)} for ${emp.employeeName}?`)) return;
+    try {
+      await api.post(`/dtr/early-approval?employeeId=${emp.employeeId}&date=${d.date}&approve=${approve}`);
+      toast.success(approve ? 'Early time-in approved' : 'Early time-in disapproved');
+      await reload();
+    } catch (e) { toast.error(e.message || 'Failed'); }
+  };
+
   const postHw = async () => {
     try {
       const r = await api.post(`/dtr/post-holiday-work?employeeId=${emp.employeeId}&date=${hwDay.date}&type=${hwType}`);
@@ -422,6 +434,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
               {d.halfDay && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.halfDay === 'PAID' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{halfDayText(d)}</span>}
               {d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${(d.absent === 'PAID' || d.absent === 'HOLIDAY') ? 'bg-green-50 text-green-700' : d.absent === 'PENDING' ? 'bg-amber-50 text-amber-700' : (d.absent === 'SPECIAL' || d.absent === 'SPECIAL_PAID') ? 'bg-sky-50 text-sky-700' : 'bg-red-50 text-red-700'}`}>{absentText(d)}</span>}
               {d.incomplete && <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-700">Missing time-out</span>}
+              {d.earlyMinutes > 0 && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.earlyApproved ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'}`}>Early in {hm(d.earlyMinutes)}: {d.earlyApproved ? 'Approved as overtime' : 'Waiting for HR'}</span>}
               {d.posted && <span className="px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700">Posted</span>}
               {d.holiday && !d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.holidayType === 'SPECIAL' ? 'bg-sky-50 text-sky-700' : 'bg-green-50 text-green-700'}`}>{d.holidayType === 'SPECIAL' ? 'Special day' : 'Regular holiday'}: {d.holiday}</span>}
               {d.holidayOwn && (isHolAbs(d.absent) || d.holiday) && <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">This employee only</span>}
@@ -462,6 +475,10 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
             {canPost && !d.locked && !d.holidayWork && d.holiday && d.visits.length > 0 && !d.incomplete && d.workedMinutes > 0 && (
               <button title={`Holiday: ${d.holiday}`} onClick={(e) => { e.stopPropagation(); setHwType(d.holidayType === 'SPECIAL' ? 'SPECIAL_HOLIDAY' : 'REGULAR_HOLIDAY'); setHwDay(d); }}
                 className="px-3 py-1 text-xs border border-green-300 text-green-700 rounded hover:bg-green-50">Post holiday work</button>
+            )}
+            {canPost && !d.locked && d.earlyMinutes > 0 && !d.overtimeMinutes && (
+              <button title="Time in before the shift start" onClick={(e) => { e.stopPropagation(); setMenuDay(null); setEarlyApproval(d, !d.earlyApproved); }}
+                className={`px-3 py-1 text-xs border rounded ${d.earlyApproved ? 'border-gray-300 hover:bg-white' : 'border-green-300 text-green-700 hover:bg-green-50'}`}>{d.earlyApproved ? 'Disapprove early in' : `Approve early in (${hm(d.earlyMinutes)})`}</button>
             )}
             {canPost && !d.locked && d.overtimeAvailable > 0 && !d.overtimeMinutes && !d.incomplete && (
               <button onClick={(e) => { e.stopPropagation(); setOtType('REGULAR_OT'); setOtDay(d); }}
@@ -602,7 +619,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
         <div className="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-4" onClick={() => setOtDay(null)}>
           <div className="bg-white rounded-xl p-5 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
             <div className="font-semibold text-gray-900">Post overtime</div>
-            <p className="text-sm text-gray-600 mt-1">{fmtDay(otDay.date)} · {hm(otDay.overtimeAvailable)} after the shift. It goes to Pay Entries as pending.</p>
+            <p className="text-sm text-gray-600 mt-1">{fmtDay(otDay.date)} · {hm(otDay.overtimeAvailable)} outside the shift (after it ends{otDay.earlyApproved ? ', plus the approved early time-in' : ''}). It goes to Pay Entries as pending.</p>
             <label className="block text-xs font-medium text-gray-700 mt-4 mb-1">Overtime type</label>
             <select className={inputCls} value={otType} onChange={(e) => setOtType(e.target.value)}>
               {OT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
