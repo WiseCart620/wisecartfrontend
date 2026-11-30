@@ -157,6 +157,8 @@ const ToastModalHost = () => {
   }, [items.length, close]);
   if (!items.length) return null;
   const hasError = items.some((i) => i.type === 'error');
+  const single = !hasError && items.length === 1 && String(items[0].text || '').length <= 60;
+  const title = hasError ? 'Something went wrong' : single ? items[0].text : 'Success';
   return createPortal(
     <div className="fixed inset-0 z-[400] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onClick={close} role="presentation">
       <div role="alertdialog" aria-modal="true" aria-labelledby="notice-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
@@ -165,9 +167,9 @@ const ToastModalHost = () => {
             {hasError ? <AlertCircle size={24} /> : <CheckCircle2 size={24} />}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id="notice-title" className="text-base font-semibold text-gray-900">{hasError ? 'Something went wrong' : 'Success'}</h2>
+            <h2 id="notice-title" className="text-base font-semibold text-gray-900">{title}</h2>
             <div className="mt-1.5 space-y-2 max-h-[50vh] overflow-y-auto">
-              {items.map((i) => <p key={i.id} className="text-sm leading-relaxed text-gray-600 whitespace-pre-line">{i.text}</p>)}
+              {!single && items.map((i) => <p key={i.id} className="text-sm leading-relaxed text-gray-600 whitespace-pre-line">{i.text}</p>)}
             </div>
           </div>
         </div>
