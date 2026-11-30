@@ -12,7 +12,7 @@ import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../contex
 import { pageAllowed } from '../../utils/sidebarAccess';
 
 // File lives in /public, so it is served from the site root. Spaces and brackets are URL-encoded.
-const LOGO_SRC = '/wisecart-logo.png';
+const LOGO_SRC = '/WISECART%20Logo%20(8).png';
 
 const allMainMenuItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -244,7 +244,7 @@ const Sidebar = ({ isOpen, toggle }) => {
             <img
               src={LOGO_SRC}
               alt="WiseCart"
-              className={`flex-shrink-0 object-contain rounded-lg ${sidebarCollapsed ? 'w-11 h-11' : 'w-[52px] h-[52px]'}`}
+              className={`flex-shrink-0 object-contain rounded-lg bg-white shadow-md ${sidebarCollapsed ? 'w-11 h-11' : 'w-[52px] h-[52px]'}`}
             />
             {!sidebarCollapsed && (
               <div className="flex flex-col min-w-0 leading-none">
