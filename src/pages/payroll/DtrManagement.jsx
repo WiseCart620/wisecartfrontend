@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Upload, Trash2, MapPin, Send, Plus, X, ExternalLink, ChevronRight, Download, Clock } from 'lucide-react';
+import { Eye, Upload, Trash2, MapPin, Send, Plus, X, ExternalLink, ChevronRight, Download, Clock, CheckCircle2, AlertCircle, Info } from 'lucide-react';
 import toast, { useToasterStore } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -67,7 +67,7 @@ const DtrImage = ({ path, className = '', onClick, alt = '' }) => {
 
 const NoticeModal = ({ title, message, tone = 'error', items, onClose }) => {
   const [open, setOpen] = useState(() => new Set());
-  useEffect(() => { toast.dismiss(); }, []);   // the same message may also have been raised as a toast
+  useEffect(() => { toast.dismiss(); window.dispatchEvent(new Event('dtr-notice-open')); }, []);   // the same message may also have been raised as a toast
   const groups = [];
   const byWho = {};
   (items || []).forEach((it) => {
@@ -80,8 +80,13 @@ const NoticeModal = ({ title, message, tone = 'error', items, onClose }) => {
   const allOpen = groups.length > 0 && open.size === groups.length;
   return createPortal(
     <div className="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl p-5 w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
-        <div className={`font-semibold ${tone === 'error' ? 'text-red-700' : tone === 'success' ? 'text-green-700' : 'text-gray-900'}`}>{title}</div>
+      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start gap-3">
+          <div className={`h-10 w-10 shrink-0 rounded-full flex items-center justify-center ${tone === 'error' ? 'bg-red-50 text-red-600' : tone === 'success' ? 'bg-green-50 text-green-600' : 'bg-blue-50 text-blue-600'}`}>
+            {tone === 'error' ? <AlertCircle size={22} /> : tone === 'success' ? <CheckCircle2 size={22} /> : <Info size={22} />}
+          </div>
+          <div className="font-semibold text-gray-900 pt-2">{title}</div>
+        </div>
         {groups.length > 0 ? (
           <>
             <div className="flex items-center justify-between mt-2">
@@ -126,32 +131,7 @@ const NoticeModal = ({ title, message, tone = 'error', items, onClose }) => {
       </div>
     </div>, document.body);
 };
-// every toast raised while this page is open (ours, api.js, biometric import) is shown as a modal
-const ToastModalHost = () => {
-  const { toasts } = useToasterStore();
-  const list = toasts.filter((t) => t.visible && t.type !== 'loading');
-  useEffect(() => () => { toast.dismiss(); }, []);
-  if (!list.length) return null;
-  const hasError = list.some((t) => t.type === 'error');
-  return createPortal(
-    <div className="fixed inset-0 z-[400] bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl p-5 w-full max-w-md">
-        <div className={`font-semibold ${hasError ? 'text-red-700' : 'text-green-700'}`}>{hasError ? 'Something went wrong' : 'Done'}</div>
-        <div className="mt-2 space-y-2 max-h-[50vh] overflow-y-auto">
-          {list.map((t) => (
-            <div key={t.id} className="text-sm text-gray-700 whitespace-pre-line">
-              {typeof t.message === 'function' ? t.message(t) : t.message}
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-end mt-5">
-          <button onClick={() => list.forEach((t) => toast.dismiss(t.id))} className="px-4 py-2 bg-orange-600 text-white rounded text-sm hover:bg-orange-700">OK</button>
-        </div>
-      </div>
-    </div>, document.body);
-};
-
-const ConfirmModal = ({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, onConfirm, onCancel }) => {
+System.Management.Automation.Internal.Host.InternalHostconst ConfirmModal = ({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, onConfirm, onCancel }) => {
   const [busy, setBusy] = useState(false);
   return createPortal(
     <div className="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-4" onClick={() => !busy && onCancel()}>
@@ -284,6 +264,9 @@ const Totals = ({ list }) => (
   </div>
 );
 
+// early time-in counts as overtime only when the employee timed out at or after the shift end
+const shiftEndOf = (d) => (d.visits.some((v) => v.source === 'BIO') ? SHIFT.officeEnd : SHIFT.fieldEnd);
+const earlyCounts = (d) => !!(d.earlyApproved && !d.incomplete && d.lastOut && hhmm(d.lastOut) >= shiftEndOf(d));
 // paid leave counts as a full 8-hour day of work
 const workedOf = (d) => ((d.absent === 'PAID' || d.absent === 'HOLIDAY' || d.absent === 'SPECIAL_PAID') ? 480 : d.halfDay === 'PAID' ? d.workedMinutes + 240 : d.workedMinutes);
 
@@ -381,15 +364,26 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
     },
   });
 
-  const setEarlyApproval = async (d, approve) => {
-    if (!window.confirm(approve
-      ? `Count the early time-in of ${fmtDay(d.date)} (${hm(d.earlyMinutes)} before the shift) as overtime for ${emp.employeeName}? You can then post it with Post overtime.`
-      : `Do not count the early time-in of ${fmtDay(d.date)} for ${emp.employeeName}?`)) return;
-    try {
-      await api.post(`/dtr/early-approval?employeeId=${emp.employeeId}&date=${d.date}&approve=${approve}`);
-      toast.success(approve ? 'Early time-in approved' : 'Early time-in disapproved');
-      await reload();
-    } catch (e) { toast.error(e.message || 'Failed'); }
+  const setEarlyApproval = (d, approve) => {
+    const end = t12('2000-01-01T' + shiftEndOf(d) + ':00');
+    setMenuDay(null);
+    setConfirm({
+      title: approve ? 'Approve early time-in' : 'Disapprove early time-in',
+      message: approve
+        ? `${emp.employeeName} timed in ${hm(d.earlyMinutes)} before the shift on ${fmtDay(d.date)}.\n\nIf approved, this time becomes overtime only when the employee times out at ${end} or later. You can then post it with Post overtime.`
+        : `The early time-in of ${fmtDay(d.date)} will no longer count toward overtime for ${emp.employeeName}.`,
+      confirmLabel: approve ? 'Approve' : 'Disapprove',
+      run: async () => {
+        try {
+          await api.post(`/dtr/early-approval?employeeId=${emp.employeeId}&date=${d.date}&approve=${approve}`);
+          setConfirm(null);
+          await reload();
+        } catch (e) {
+          setConfirm(null);
+          setNotice({ title: 'Cannot change this day', message: e.message || 'Failed' });
+        }
+      },
+    });
   };
 
   const postHw = async () => {
@@ -434,7 +428,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
               {d.halfDay && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.halfDay === 'PAID' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{halfDayText(d)}</span>}
               {d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${(d.absent === 'PAID' || d.absent === 'HOLIDAY') ? 'bg-green-50 text-green-700' : d.absent === 'PENDING' ? 'bg-amber-50 text-amber-700' : (d.absent === 'SPECIAL' || d.absent === 'SPECIAL_PAID') ? 'bg-sky-50 text-sky-700' : 'bg-red-50 text-red-700'}`}>{absentText(d)}</span>}
               {d.incomplete && <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-700">Missing time-out</span>}
-              {d.earlyMinutes > 0 && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.earlyApproved ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'}`}>Early in {hm(d.earlyMinutes)}: {d.earlyApproved ? 'Approved as overtime' : 'Waiting for HR'}</span>}
+              {d.earlyMinutes > 0 && <span className={`px-2 py-0.5 rounded text-xs font-medium ${earlyCounts(d) ? 'bg-green-50 text-green-700' : d.earlyApproved ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'}`}>Early in {hm(d.earlyMinutes)}: {earlyCounts(d) ? 'Approved, counted as overtime' : d.earlyApproved ? `Approved: overtime only if timed out at ${t12('2000-01-01T' + shiftEndOf(d) + ':00')} or later` : 'Waiting for HR'}</span>}
               {d.posted && <span className="px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700">Posted</span>}
               {d.holiday && !d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.holidayType === 'SPECIAL' ? 'bg-sky-50 text-sky-700' : 'bg-green-50 text-green-700'}`}>{d.holidayType === 'SPECIAL' ? 'Special day' : 'Regular holiday'}: {d.holiday}</span>}
               {d.holidayOwn && (isHolAbs(d.absent) || d.holiday) && <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">This employee only</span>}
@@ -619,7 +613,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
         <div className="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-4" onClick={() => setOtDay(null)}>
           <div className="bg-white rounded-xl p-5 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
             <div className="font-semibold text-gray-900">Post overtime</div>
-            <p className="text-sm text-gray-600 mt-1">{fmtDay(otDay.date)} · {hm(otDay.overtimeAvailable)} outside the shift (after it ends{otDay.earlyApproved ? ', plus the approved early time-in' : ''}). It goes to Pay Entries as pending.</p>
+            <p className="text-sm text-gray-600 mt-1">{fmtDay(otDay.date)} · {hm(otDay.overtimeAvailable)} outside the shift (after it ends{earlyCounts(otDay) ? ', plus the approved early time-in' : ''}). It goes to Pay Entries as pending.</p>
             <label className="block text-xs font-medium text-gray-700 mt-4 mb-1">Overtime type</label>
             <select className={inputCls} value={otType} onChange={(e) => setOtType(e.target.value)}>
               {OT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
