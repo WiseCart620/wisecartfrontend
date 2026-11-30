@@ -155,8 +155,8 @@ const DeliveryTable = ({
 
 
   return (
-    <div className="bg-white rounded-xl shadow-sm overflow-hidden w-full table-panel flex flex-col flex-1 min-h-0">
-      <div className="overflow-auto w-full table-fit flex-1 min-h-0">
+    <div className="bg-white overflow-hidden w-full table-panel !border-0 !shadow-none flex flex-col flex-1 min-h-0">
+      <div className="overflow-auto w-full table-fit flex-1 min-h-0 !border-0 !p-0" style={{ padding: 0 }}>
         <table className="table-fixed min-w-[680px] w-full">
           <colgroup>
             <col className="w-10" />
@@ -172,10 +172,10 @@ const DeliveryTable = ({
           </colgroup>
 
           {/* ── HEAD ── */}
-          <thead className="bg-white border-b-2 border-gray-200">
+          <thead className="bg-white">
             <tr>
-              <th className="px-2 py-2.5 text-center text-[11px] font-bold text-gray-500 uppercase tracking-wider sticky left-0 bg-white z-40 border-r border-gray-200">No.</th>
-              <th className="px-2 py-2.5 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider sticky left-[50px] bg-white z-40 border-r border-gray-200">DR #</th>
+              <th className="px-2 py-2.5 text-center text-[11px] font-bold text-gray-500 uppercase tracking-wider sticky left-0 bg-white z-40">No.</th>
+              <th className="px-2 py-2.5 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider sticky left-[50px] bg-white z-40">DR #</th>
               <th className="px-2 py-2.5 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider">Warehouse</th>
               <th className="px-2 py-2.5 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider">Branch</th>
               <th className="px-2 py-2.5 text-left text-[11px] font-bold text-gray-500 uppercase tracking-wider">Prepared</th>
@@ -194,11 +194,11 @@ const DeliveryTable = ({
               [...Array(6)].map((_, i) => (
                 <tr key={i} className="animate-pulse">
                   {/* No. */}
-                  <td className="px-2 py-3 sticky left-0 bg-white border-r border-gray-200">
+                  <td className="px-2 py-3 sticky left-0 bg-white">
                     <div className="h-4 bg-gray-100 rounded w-5 mx-auto" />
                   </td>
                   {/* DR # */}
-                  <td className="px-2 py-3 sticky left-[50px] bg-white border-r border-gray-200">
+                  <td className="px-2 py-3 sticky left-[50px] bg-white">
                     <div className="h-4 bg-gray-100 rounded w-16" />
                   </td>
                   {/* Warehouse */}
@@ -263,10 +263,10 @@ const DeliveryTable = ({
 
                 return (
                   <tr key={delivery.id} className="hover:bg-orange-50/30 transition-colors">
-                    <td className="px-2 py-2.5 text-center sticky left-0 bg-white z-10 border-r border-gray-200">
+                    <td className="px-2 py-2.5 text-center sticky left-0 bg-white z-10">
                       <span className="text-xs font-medium text-gray-500">{rowNumber}</span>
                     </td>
-                    <td className="px-2 py-2.5 sticky left-[50px] bg-white z-10 border-r border-gray-200">
+                    <td className="px-2 py-2.5 sticky left-[50px] bg-white z-10">
                       <div className="text-xs font-bold text-gray-900 truncate">{delivery.deliveryReceiptNumber}</div>
                     </td>
 
@@ -276,7 +276,7 @@ const DeliveryTable = ({
                         <div className="space-y-0.5">
                           {delivery.warehouses.slice(0, 1).map((wh, idx) => (
                             <div key={idx} className="flex items-center gap-1 truncate">
-                              <Package size={12} className="text-orange-400 flex-shrink-0" />
+                              <Package size={12} className="text-gray-400 flex-shrink-0" />
                               <span className="text-xs font-medium text-gray-800 truncate">{wh.warehouseName}</span>
                             </div>
                           ))}
@@ -292,7 +292,7 @@ const DeliveryTable = ({
                     {/* To Branch */}
                     <td className="px-2 py-3">
                       <div className="flex items-center gap-1 whitespace-normal break-words">
-                        <Truck size={12} className="text-green-500 flex-shrink-0 mt-0.5" />
+                        <Truck size={12} className="text-gray-400 flex-shrink-0 mt-0.5" />
                         <span className="text-xs font-semibold text-gray-800">{delivery.branchName}</span>
                       </div>
                     </td>
@@ -365,8 +365,8 @@ const DeliveryTable = ({
           {/* ── FOOTER totals — only shown when not loading and data exists ── */}
           {!isLoading && sortedDeliveries.length > 0 && (
             <tfoot>
-              <tr className="bg-orange-50 border-t-2 border-orange-300">
-                <td colSpan={2} className="px-2 py-2 sticky left-0 bg-orange-50 z-10 border-r border-orange-200">
+              <tr className="bg-orange-50">
+                <td colSpan={2} className="px-2 py-2 sticky left-0 bg-orange-50 z-10">
                   <span className="text-xs font-bold text-gray-900 uppercase tracking-wide">
                     Grand Total
                   </span>
@@ -421,7 +421,7 @@ const DeliveryTable = ({
       </div>
 
       {!isLoading && totalItems > 0 && (
-        <div className="border-t border-gray-200 flex-shrink-0">
+        <div className="flex-shrink-0">
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}

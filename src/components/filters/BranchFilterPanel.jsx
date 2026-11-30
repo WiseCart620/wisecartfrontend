@@ -86,9 +86,9 @@ const BranchFilterPanel = ({
 
   return (
     <div className="py-1.5 mb-2">
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
+      <div className="flex flex-nowrap items-center gap-1.5">
         {canSeeFilterAny(user, 'warehouse_inventory', 'company') && (
-          <div className="min-w-[140px] w-fit max-w-[260px] flex-shrink-0 [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
+          <div className="flex-1 min-w-[90px] max-w-[200px] [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
             <MultiSelectDropdown
               options={companies.map(c => ({ id: c.id, name: c.companyName }))}
               selectedIds={filters.companyIds || []}
@@ -100,7 +100,7 @@ const BranchFilterPanel = ({
         )}
 
         {canSeeFilterAny(user, 'warehouse_inventory', 'branch') && (
-          <div className="min-w-[140px] w-fit max-w-[260px] flex-shrink-0 [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
+          <div className="flex-1 min-w-[90px] max-w-[200px] [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
             <MultiSelectDropdown
               options={availableBranches.map(b => ({ id: b.id, name: b.branchName, code: b.branchCode }))}
               selectedIds={filters.branchIds || []}
@@ -121,7 +121,7 @@ const BranchFilterPanel = ({
               placeholder="Min"
               value={filters.minQty}
               onChange={(e) => updateFilter('minQty', e.target.value)}
-              className="w-16 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-12 h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
             <input
@@ -129,7 +129,7 @@ const BranchFilterPanel = ({
               placeholder="Max"
               value={filters.maxQty}
               onChange={(e) => updateFilter('maxQty', e.target.value)}
-              className="w-16 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-12 h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
             />
           </div>
         )}
@@ -141,19 +141,19 @@ const BranchFilterPanel = ({
               type="date"
               value={filters.startDate}
               onChange={(e) => updateFilter('startDate', e.target.value)}
-              className="w-32 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-[108px] h-full px-0.5 text-xs border-0 focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
             <input
               type="date"
               value={filters.endDate}
               onChange={(e) => updateFilter('endDate', e.target.value)}
-              className="w-32 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-[108px] h-full px-0.5 text-xs border-0 focus:outline-none focus:ring-0"
             />
           </div>
         )}
         {canSeeFilterAny(user, 'warehouse_inventory', 'product') && (
-          <div className="w-[300px] max-w-full flex-shrink-0 [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
+          <div className="flex-1 min-w-[120px] max-w-[300px] [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
             <ProductMultiSelectDropdown
               options={productOptions}
               selectedIds={selectedKeys}
@@ -168,14 +168,14 @@ const BranchFilterPanel = ({
         {hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="col-span-2 sm:col-span-1 text-sm text-orange-600 hover:text-orange-800 whitespace-nowrap text-right sm:text-left"
+            className="text-sm text-orange-600 hover:text-orange-800 whitespace-nowrap flex-shrink-0"
           >
             Clear filters
           </button>
         )}
 
         {actions && (
-          <div className="col-span-2 sm:col-span-1 sm:ml-auto flex-shrink-0">
+          <div className="ml-auto flex-shrink-0">
             {actions}
           </div>
         )}

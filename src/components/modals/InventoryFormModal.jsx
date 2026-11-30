@@ -34,17 +34,17 @@ const InventoryFormModal = ({
   const totalQuantity = formData.items.reduce((sum, item) => sum + (parseInt(item.quantity) || 0), 0);
 
   return (
-    <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-2 sm:p-4">
-      <div className="bg-white rounded-xl sm:rounded-2xl max-w-7xl w-full h-[95vh] flex flex-col overflow-hidden shadow-2xl">
-        <div className="shrink-0 p-4 sm:p-6 border-b border-gray-200 flex justify-between items-center bg-white rounded-t-xl sm:rounded-t-2xl">
-          <h2 className="text-lg sm:text-2xl font-bold text-gray-900">
-            {modalMode === 'create' ? 'Create New Inventory Record' : 'Edit Inventory Record'}
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-white rounded-lg max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+        <div className="shrink-0 px-5 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+          <h2 className="text-base font-semibold text-gray-900">
+            {modalMode === 'create' ? 'New Inventory Record' : 'Edit Inventory Record'}
           </h2>
           <button
             onClick={onClose}
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition"
+            className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded transition"
           >
-            <X size={24} />
+            <X size={18} />
           </button>
         </div>
 
@@ -70,18 +70,13 @@ const InventoryFormModal = ({
           setTempQuantity={setTempQuantity}
         />
 
-
-        <div className="shrink-0 flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-gray-200 px-4 sm:px-6 pb-4 sm:pb-6">
-          <div className="flex flex-wrap items-center gap-4">
-            {/* ── Item/Qty totals (left, no background, no border) ── */}
+        <div className="shrink-0 flex flex-wrap justify-between items-center gap-2 px-5 py-3 border-t border-gray-200 bg-gray-50">
+          <div className="flex flex-wrap items-center gap-3">
             {formData.items.length > 0 && (
-              <div className="flex items-center gap-4 text-sm font-medium text-gray-700">
-                <span>
-                  📦 {totalItems} product{totalItems !== 1 ? 's' : ''}
-                </span>
-                <span>
-                  Total Qty: {totalQuantity.toLocaleString('en-US')}
-                </span>
+              <div className="flex items-center gap-3 text-xs font-medium text-gray-600">
+                <span>{totalItems} product{totalItems !== 1 ? 's' : ''}</span>
+                <span className="text-gray-300">|</span>
+                <span>Total Qty: <span className="text-gray-900 font-semibold">{totalQuantity.toLocaleString('en-US')}</span></span>
               </div>
             )}
 
@@ -92,26 +87,26 @@ const InventoryFormModal = ({
                   onClose();
                   await onConfirmInventory(selectedInventory, formData.confirmedBy);
                 }}
-                className="flex items-center gap-2 px-6 py-3 bg-transparent border border-orange-500 text-orange-600 hover:bg-orange-50 rounded transition font-medium"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 rounded transition font-medium text-xs"
               >
-                <Check size={18} />
+                <Check size={14} />
                 <span>Confirm Inventory</span>
               </button>
             )}
           </div>
 
-          <div className="flex gap-2 sm:gap-4">
+          <div className="flex gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 sm:px-6 py-2 sm:py-3 border border-gray-300 rounded hover:bg-white transition font-medium text-sm"
+              className="px-4 py-1.5 border border-gray-300 bg-white rounded hover:bg-gray-100 transition font-medium text-xs"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={onSubmit}
-              className="px-4 sm:px-6 py-2 sm:py-3 bg-orange-600 text-white rounded hover:bg-orange-700 transition font-medium shadow-md text-sm"
+              className="px-4 py-1.5 bg-orange-600 text-white rounded hover:bg-orange-700 transition font-medium shadow-sm text-xs"
             >
               {modalMode === 'create' ? 'Create Record' : 'Update Record'}
             </button>

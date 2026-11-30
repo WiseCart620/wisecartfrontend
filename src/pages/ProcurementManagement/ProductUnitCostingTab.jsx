@@ -1,11 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../../services/api';
 import { Search, TrendingUp } from 'lucide-react';
+import Pagination from '../../components/common/Pagination';
+import useFitPageSize from '../../hooks/ui/useFitPageSize';
+
+
 
 const ProductUnitCostingTab = () => {
     const [unitCosts, setUnitCosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
+    const [page, setPage] = useState(1);
+    const [tableRef, PAGE_SIZE] = useFitPageSize(37);
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [hoveredProduct, setHoveredProduct] = useState(null);
     const [chartData, setChartData] = useState([]);
@@ -15,9 +21,8 @@ const ProductUnitCostingTab = () => {
     const hoverTimeout = useRef(null);
     const hoverChartTimeout = useRef(null);
 
-    useEffect(() => {
-        loadUnitCosts();
-    }, []);
+    useEffect(() => { loadUnitCosts(); }, []);
+    useEffect(() => { setPage(1); }, [search]);
 
     const loadUnitCosts = async () => {
         try {
@@ -48,11 +53,17 @@ const ProductUnitCostingTab = () => {
         }
     };
 
+    const s = search.toLowerCase();
     const filtered = unitCosts.filter(p =>
-        p.productName?.toLowerCase().includes(search.toLowerCase()) ||
-        p.sku?.toLowerCase().includes(search.toLowerCase()) ||
-        p.upc?.toLowerCase().includes(search.toLowerCase())
+        p.productName?.toLowerCase().includes(s) ||
+        p.sku?.toLowerCase().includes(s) ||
+        p.upc?.toLowerCase().includes(s)
     );
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const safePage = Math.min(page, totalPages);
+    const startIdx = (safePage - 1) * PAGE_SIZE;
+    const paged = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 
     const formatCost = (val) => {
         if (!val) return '₱0.00';
@@ -96,22 +107,17 @@ const ProductUnitCostingTab = () => {
                     </span>
                 </div>
                 <svg width={W} height={H}>
-                    {/* Grid lines */}
                     {[0, 0.25, 0.5, 0.75, 1].map((t, i) => {
                         const y = padY + innerH * (1 - t);
                         const val = minV + range * t;
                         return (
                             <g key={i}>
                                 <line x1={padX} y1={y} x2={W - padX} y2={y} stroke="#f0f0f0" strokeWidth="1" />
-                                <text x={padX - 4} y={y + 3} fontSize="8" fill="#aaa" textAnchor="end">
-                                    {val.toFixed(0)}
-                                </text>
+                                <text x={padX - 4} y={y + 3} fontSize="8" fill="#aaa" textAnchor="end">{val.toFixed(0)}</text>
                             </g>
                         );
                     })}
-                    {/* Line */}
                     <path d={pathD} fill="none" stroke="#3b82f6" strokeWidth="2" strokeLinejoin="round" />
-                    {/* Area fill */}
                     <path
                         d={`${pathD} L ${pts[pts.length - 1].x} ${padY + innerH} L ${pts[0].x} ${padY + innerH} Z`}
                         fill="url(#grad)"
@@ -123,18 +129,12 @@ const ProductUnitCostingTab = () => {
                             <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
                         </linearGradient>
                     </defs>
-                    {/* Dots */}
-                    {pts.map((p, i) => (
-                        <circle key={i} cx={p.x} cy={p.y} r="3" fill="#3b82f6" />
-                    ))}
-                    {/* X labels: show first and last */}
+                    {pts.map((p, i) => (<circle key={i} cx={p.x} cy={p.y} r="3" fill="#3b82f6" />))}
                     {pts.length > 0 && (
                         <>
                             <text x={pts[0].x} y={H - 4} fontSize="8" fill="#aaa" textAnchor="middle">{pts[0].date}</text>
                             {pts.length > 1 && (
-                                <text x={pts[pts.length - 1].x} y={H - 4} fontSize="8" fill="#aaa" textAnchor="middle">
-                                    {pts[pts.length - 1].date}
-                                </text>
+                                <text x={pts[pts.length - 1].x} y={H - 4} fontSize="8" fill="#aaa" textAnchor="middle">{pts[pts.length - 1].date}</text>
                             )}
                         </>
                     )}
@@ -146,46 +146,51 @@ const ProductUnitCostingTab = () => {
     if (loading) return <div className="p-8 text-center text-gray-500">Loading unit costs...</div>;
 
     return (
-        <div>
-            <div className="flex items-center gap-3 mb-6">
-                <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+        <div className="h-full min-h-0 flex flex-col justify-start">
+            <div className="flex items-center gap-2 mb-2 flex-shrink-0">
+                <div className="relative w-full max-w-xs">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
                     <input
                         type="text"
                         value={search}
                         onChange={e => setSearch(e.target.value)}
-                        placeholder="Search by name, SKU, UPC..."
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 text-sm"
+                        placeholder="Search name, SKU or UPC..."
+                        className="w-full pl-8 pr-3 h-8 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                     />
                 </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm overflow-hidden table-panel">
-                <div className="overflow-x-auto table-fit">
-                    <table className="w-full">
+            <div className="bg-white overflow-hidden table-panel flex-1 min-h-0 flex flex-col">
+                <div ref={tableRef} className="overflow-auto table-fit flex-1 min-h-0">
+                    <table className="w-full table-fixed">
+                        <colgroup>
+                            <col style={{ width: '34%' }} />
+                            <col style={{ width: '20%' }} />
+                            <col style={{ width: '16%' }} />
+                            <col style={{ width: '16%' }} />
+                            <col />
+                        </colgroup>
                         <thead className="bg-white border-b">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product Name</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Variation</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">SKU</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">UPC</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Unit Cost (WAC)</th>
+                                <th className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Product Name</th>
+                                <th className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Variation</th>
+                                <th className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">SKU</th>
+                                <th className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">UPC</th>
+                                <th className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Unit Cost (WAC)</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
                             {filtered.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-10 text-center text-gray-400 text-sm">
-                                        No unit cost data found
-                                    </td>
+                                    <td colSpan={5} className="px-3 py-10 text-center text-gray-400 text-sm">No unit cost data found</td>
                                 </tr>
-                            ) : filtered.map((p) => (
-                                <tr key={p.id} className="hover:bg-white">
-                                    <td className="px-6 py-3 text-sm font-medium text-gray-900">{p.productName}</td>
-                                    <td className="px-6 py-3 text-sm text-gray-600">{p.variationName || '-'}</td>
-                                    <td className="px-6 py-3 text-sm text-gray-700">{p.sku || '-'}</td>
-                                    <td className="px-6 py-3 text-sm text-gray-700">{p.upc || '-'}</td>
-                                    <td className="px-6 py-3">
+                            ) : paged.map((p) => (
+                                <tr key={p.id} className="hover:bg-gray-50">
+                                    <td className="px-3 py-2 text-sm font-medium text-gray-900 truncate" title={p.productName}>{p.productName}</td>
+                                    <td className="px-3 py-2 text-sm text-gray-600 truncate" title={p.variationName}>{p.variationName || '-'}</td>
+                                    <td className="px-3 py-2 text-sm text-gray-700 truncate" title={p.sku}>{p.sku || '-'}</td>
+                                    <td className="px-3 py-2 text-sm text-gray-700 truncate" title={p.upc}>{p.upc || '-'}</td>
+                                    <td className="px-3 py-2">
                                         <span
                                             className="text-sm font-semibold text-orange-700 cursor-pointer underline decoration-dotted hover:text-orange-900 transition"
                                             onClick={(e) => {
@@ -229,6 +234,22 @@ const ProductUnitCostingTab = () => {
                     </table>
                 </div>
             </div>
+
+            {filtered.length > 0 && (
+                <div className="flex-shrink-0">
+                    <Pagination
+                        currentPage={safePage}
+                        totalPages={totalPages}
+                        onPageChange={setPage}
+                        onNextPage={() => setPage(p => Math.min(p + 1, totalPages))}
+                        onPrevPage={() => setPage(p => Math.max(p - 1, 1))}
+                        showingStart={startIdx + 1}
+                        showingEnd={Math.min(startIdx + PAGE_SIZE, filtered.length)}
+                        totalItems={filtered.length}
+                    />
+                </div>
+            )}
+
             {selectedProduct && chartData.length > 0 && (
                 <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[99998] p-4">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6">

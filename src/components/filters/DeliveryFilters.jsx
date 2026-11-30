@@ -100,9 +100,9 @@ const DeliveryFilters = ({
 
   return (
     <div className="py-1 mb-1 flex-shrink-0">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-nowrap items-end gap-1.5 pt-4">
         {canSeeFilter(user, 'deliveries', 'company') && (
-          <div className={`min-w-[140px] w-fit max-w-[260px] flex-shrink-0 ${dropdownFix}`}>
+          <div className={`relative min-w-0 flex-1 ${dropdownFix}`}><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Company</span>
             <MultiSelectDropdown
               options={companyOptions}
               selectedIds={filterData.companyIds || []}
@@ -126,7 +126,7 @@ const DeliveryFilters = ({
         )}
 
         {canSeeFilter(user, 'deliveries', 'branch') && (
-          <div className={`min-w-[140px] w-fit max-w-[260px] flex-shrink-0 ${dropdownFix}`}>
+          <div className={`relative min-w-0 flex-1 ${dropdownFix}`}><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Branch</span>
             <MultiSelectDropdown
               options={filteredBranchOptions}
               selectedIds={filterData.branchIds || []}
@@ -138,7 +138,7 @@ const DeliveryFilters = ({
         )}
 
         {canSeeFilter(user, 'deliveries', 'warehouse') && (
-          <div className={`min-w-[140px] w-fit max-w-[260px] flex-shrink-0 ${dropdownFix}`}>
+          <div className={`relative min-w-0 flex-1 ${dropdownFix}`}><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Warehouse</span>
             <MultiSelectDropdown
               options={warehouseOptions}
               selectedIds={filterData.warehouseIds || []}
@@ -150,20 +150,20 @@ const DeliveryFilters = ({
         )}
 
         {canSeeFilter(user, 'deliveries', 'status') && (
-          <select
+          <div className="relative flex-none"><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Status</span><select
             value={filterData.status}
             onChange={(e) => onFilterChange({ status: e.target.value })}
-            className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500 w-36 flex-shrink-0"
+            className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500 w-[112px]"
           >
             <option value="">All Status</option>
             {statusOptions.map(status => (
               <option key={status} value={status}>{status}</option>
             ))}
-          </select>
+          </select></div>
         )}
 
         {canSeeFilter(user, 'deliveries', 'product') && (
-          <div className={`min-w-[140px] w-fit max-w-[260px] flex-shrink-0 ${dropdownFix}`}>
+          <div className={`relative min-w-0 flex-1 ${dropdownFix}`}><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Product</span>
             <ProductMultiSelectDropdown
               options={productOptions}
               selectedIds={selectedProductOptionIds}
@@ -174,48 +174,45 @@ const DeliveryFilters = ({
         )}
 
         {canSeeFilter(user, 'deliveries', 'date') && (
-          <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2">
-            <span className="text-[11px] text-gray-400 whitespace-nowrap pl-0.5">Date</span>
+          <div className="relative flex-none h-8 flex items-center gap-1 border border-gray-300 rounded px-2"><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Date</span>
             <input
               type="date"
               value={filterData.startDate}
               onChange={(e) => onFilterChange({ startDate: e.target.value })}
-              className="w-32 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-[112px] h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
             <input
               type="date"
               value={filterData.endDate}
               onChange={(e) => onFilterChange({ endDate: e.target.value })}
-              className="w-32 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-[112px] h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
             />
           </div>
         )}
 
         {canSeeFilter(user, 'deliveries', 'receiptNumber') && (
-          <input
+          <div className="relative min-w-0 flex-1"><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Receipt #</span><input
             type="text"
             placeholder="Receipt #..."
             value={filterData.receiptNumber || ''}
             onChange={(e) => onFilterChange({ receiptNumber: e.target.value })}
-            className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 w-32"
-          />
+            className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 w-full min-w-0" /></div>
         )}
 
         {canSeeFilter(user, 'deliveries', 'poNumber') && (
-          <input
+          <div className="relative min-w-0 flex-1"><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">PO #</span><input
             type="text"
             placeholder="PO #..."
             value={filterData.poNumber || ''}
             onChange={(e) => onFilterChange({ poNumber: e.target.value })}
-            className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 w-28"
-          />
+            className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 w-full min-w-0" /></div>
         )}
 
         {hasActiveFilters && (
           <button
             onClick={onReset}
-            className="text-sm text-orange-600 hover:text-orange-800 font-medium ml-auto whitespace-nowrap"
+            className="text-sm text-orange-600 hover:text-orange-800 font-medium ml-auto flex-shrink-0 whitespace-nowrap"
           >
             Clear filters
           </button>

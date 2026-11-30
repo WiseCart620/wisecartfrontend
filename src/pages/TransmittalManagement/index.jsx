@@ -233,7 +233,7 @@ const PrintableTransmittal = ({ transmittal }) => {
                         </div>
                     </div>
                     <div className="flex justify-between items-baseline mt-3">
-                        <div className="text-3xl font-bold text-gray-900 tracking-widest">
+                        <div className="text-lg font-semibold text-gray-900 leading-tight tracking-widest">
                             TRANSMITTAL FORM
                         </div>
                         <div className="flex items-center gap-2">
@@ -756,39 +756,39 @@ const TransmittalManagement = () => {
 
             <LoadingOverlay show={actionLoading} message={loadingMessage || 'Loading…'} />
 
-            <div className="p-6 max-w-[1640px] mx-auto">
+            <div className="h-full flex flex-col overflow-hidden p-2 lg:p-3 max-w-full w-full mx-auto">
                 {/* Page header */}
-                <div className="mb-6 flex items-center gap-3">
+                <div className="mb-1 flex items-center gap-2 flex-shrink-0">
                     <button
                         onClick={() => navigate('/deliveries')}
-                        className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition"
+                        className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition"
                     >
-                        <ArrowLeft size={20} />
+                        <ArrowLeft size={16} />
                     </button>
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">Transmittal Forms</h1>
-                        <p className="text-gray-600 text-sm mt-0.5">
+                        <h1 className="text-lg font-semibold text-gray-900 leading-tight">Transmittal Forms</h1>
+                        <p className="text-gray-500 text-xs">
                             Create and manage transmittal documents for branch deliveries
                         </p>
                     </div>
                 </div>
 
                 {/* Toolbar */}
-                <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
+                <div className="flex flex-nowrap items-center gap-1.5 mb-1.5 flex-shrink-0">
                     {/* Left: action buttons */}
-                    <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
                         <button
                             onClick={handleCreate} style={ui(user, 'deliveries_ui', 'tr_new') ? undefined : { display: 'none' }}
-                            className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded hover:bg-orange-700 transition-colors shadow-sm font-medium"
+                            className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-orange-600 text-white rounded hover:bg-orange-700 transition-all duration-150 text-xs font-medium whitespace-nowrap"
                         >
-                            <Plus size={18} />
+                            <Plus size={16} />
                             <span>New Transmittal</span>
                         </button>
 
                         {/* Search input */}
                         {canSeeFilter(user, 'deliveries', 'search') && (
-                            <div className="relative">
-                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                            <div className="relative flex-1 min-w-0 max-w-xs">
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
                                 <input
                                     type="text"
                                     placeholder="Search by control #, branch, prepared by..."
@@ -797,7 +797,7 @@ const TransmittalManagement = () => {
                                         setSearchQuery(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="pl-10 pr-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm w-80"
+                                    className="pl-8 pr-3 h-8 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm w-full"
                                 />
                             </div>
                         )}
@@ -805,12 +805,12 @@ const TransmittalManagement = () => {
                         {/* Advanced Search Toggle Button */}
                         <button
                             onClick={() => setShowAdvancedSearch(!showAdvancedSearch)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded transition-colors text-sm font-medium ${showAdvancedSearch || advancedFilters.productSearch || advancedFilters.dateFrom || advancedFilters.dateTo
+                            className={`flex-shrink-0 flex items-center gap-1.5 px-3 h-8 rounded transition-colors text-xs font-medium whitespace-nowrap ${showAdvancedSearch || advancedFilters.productSearch || advancedFilters.dateFrom || advancedFilters.dateTo
                                 ? 'bg-orange-100 text-orange-700 border border-orange-300'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                 }`}
                         >
-                            <Filter size={16} />
+                            <Filter size={14} />
                             <span>Advanced Search</span>
                             {(advancedFilters.productSearch || advancedFilters.dateFrom || advancedFilters.dateTo) && (
                                 <span className="ml-1 w-5 h-5 bg-orange-600 text-white rounded-full text-xs flex items-center justify-center">
@@ -821,13 +821,13 @@ const TransmittalManagement = () => {
                     </div>
 
                     {/* Right: Sort control */}
-                    <div className="flex items-center gap-2 bg-white border border-gray-200 rounded px-3 py-2 shadow-sm">
-                        <ArrowUpDown size={16} className="text-gray-500 flex-shrink-0" />
+                    <div className="flex-shrink-0 ml-auto flex items-center gap-1.5 bg-white border border-gray-300 rounded px-2 h-8">
+                        <ArrowUpDown size={14} className="text-gray-500 flex-shrink-0" />
                         <span className="text-xs text-gray-500 font-medium whitespace-nowrap">Sort by:</span>
                         <select
                             value={sortMode}
                             onChange={e => { setSortMode(e.target.value); setCurrentPage(1); }}
-                            className="text-sm text-gray-700 bg-transparent border-none outline-none cursor-pointer pr-1"
+                            className="text-xs text-gray-700 bg-transparent border-none outline-none cursor-pointer pr-1"
                         >
                             {SORT_OPTIONS.map(opt => (
                                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -838,7 +838,7 @@ const TransmittalManagement = () => {
 
                 {/* Advanced Search Panel */}
                 {showAdvancedSearch && (
-                    <div className="mb-6 p-4 bg-white rounded border border-gray-200">
+                    <div className="mb-1.5 p-2 bg-white rounded border border-gray-200 flex-shrink-0">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {canSeeFilter(user, 'deliveries', 'product') && (
                                 <div>
@@ -911,11 +911,11 @@ const TransmittalManagement = () => {
                 )}
 
                 {/* Table */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <div className="bg-white overflow-hidden table-panel !border-0 !shadow-none flex-1 min-h-0 flex flex-col">
                     {loading ? (
-                        <div className="py-20 text-center text-gray-400 text-sm">Loading…</div>
+                        <div className="py-12 text-center text-gray-400 text-sm">Loading…</div>
                     ) : paginated.length === 0 ? (
-                        <div className="py-20 text-center">
+                        <div className="py-12 text-center">
                             <FileText size={48} className="mx-auto mb-3 text-gray-300" />
                             <p className="text-gray-500 font-medium">No transmittals found</p>
                             <p className="text-gray-400 text-sm mt-1">
@@ -925,13 +925,13 @@ const TransmittalManagement = () => {
                             </p>
                         </div>
                     ) : (
-                        <table className="w-full">
-                            <thead className="bg-white border-b border-gray-200">
+                        <div className="overflow-auto flex-1 min-h-0 table-fit !border-0 !p-0" style={{ padding: 0 }}><table className="w-full">
+                            <thead className="bg-white sticky top-0 z-10 shadow-[0_1px_0_#d1d5db]">
                                 <tr>
                                     {['Control No.', 'Date', 'Branch', 'Prepared By', 'Items', 'Grand Total', 'Actions'].map(h => (
                                         <th
                                             key={h}
-                                            className={`px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider
+                                            className={`px-3 py-2.5 text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap
                         ${['Items', 'Grand Total', 'Actions'].includes(h) ? 'text-center' : 'text-left'}`}
                                         >
                                             {h}
@@ -946,26 +946,26 @@ const TransmittalManagement = () => {
                                             s + (parseInt(it.unitsPerCase, 10) || 0) * (parseInt(it.caseQty, 10) || 0), 0);
                                     return (
                                         <tr key={t.id} className="hover:bg-white transition">
-                                            <td className="px-4 py-3">
+                                            <td className="px-3 py-2">
                                                 <span className="font-mono font-semibold text-orange-700 text-sm">{t.controlNumber}</span>
                                             </td>
-                                            <td className="px-4 py-3 text-sm text-gray-700">{fmtDate(t.date)}</td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-3 py-2 text-sm text-gray-700">{fmtDate(t.date)}</td>
+                                            <td className="px-3 py-2">
                                                 <div className="text-sm font-medium text-gray-900">{t.branch?.branchName || '—'}</div>
                                                 {t.branchAddress && (
                                                     <div className="text-xs text-gray-500 truncate max-w-xs">{t.branchAddress}</div>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-sm text-gray-700">{t.preparedBy || '—'}</td>
-                                            <td className="px-4 py-3 text-center">
-                                                <span className="inline-flex items-center justify-center w-8 h-8 bg-orange-100 text-orange-700 rounded-full text-sm font-bold">
+                                            <td className="px-3 py-2 text-sm text-gray-700">{t.preparedBy || '—'}</td>
+                                            <td className="px-3 py-2 text-center">
+                                                <span className="inline-flex items-center justify-center w-6 h-6 bg-orange-100 text-orange-700 rounded-full text-xs font-bold">
                                                     {t.itemCount ?? (t.items || []).length}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 text-center font-bold text-gray-900 text-sm">
+                                            <td className="px-3 py-2 text-center font-bold text-gray-900 text-sm">
                                                 {grand.toLocaleString('en-US')}
                                             </td>
-                                            <td className="px-4 py-3">
+                                            <td className="px-3 py-2">
                                                 <div className="flex items-center justify-center gap-2">
                                                     <button
                                                         onClick={() => handleEdit(t)} style={ui(user, 'deliveries_ui', 'tr_open') ? undefined : { display: 'none' }}
@@ -994,12 +994,12 @@ const TransmittalManagement = () => {
                                     );
                                 })}
                             </tbody>
-                        </table>
+                        </table></div>
                     )}
 
                     {/* Pagination */}
                     {totalPages > 1 && (
-                        <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 bg-white">
+                        <div className="flex items-center justify-between px-3 py-2 bg-white flex-shrink-0">
                             <span className="text-sm text-gray-600">
                                 Page {currentPage} of {totalPages} ({filtered.length} total)
                             </span>

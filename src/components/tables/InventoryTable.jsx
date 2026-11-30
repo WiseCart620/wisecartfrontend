@@ -1,5 +1,6 @@
 // src/components/tables/InventoryTable.jsx
 import React from 'react';
+import RowActions from '../common/RowActions';
 import { Package, Edit2, Trash2, Eye, Warehouse, Store } from 'lucide-react';
 
 const capitalize = (t) =>
@@ -25,6 +26,7 @@ const InventoryTable = ({
   indexOfLastItem,
   canEdit = true,
   canDelete = true,
+  canConfirm = true,
   isLoading = false,
   productFilters = [],
 }) => {
@@ -140,13 +142,13 @@ const InventoryTable = ({
 
                 return (
                   <tr key={inventory.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-3 py-2.5 whitespace-nowrap text-xs text-gray-500 font-medium">
+                    <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-500 font-medium">
                       {indexOfFirstItem + visibleInventories.indexOf(inventory) + 1}
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-xs text-gray-700">
+                    <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-700">
                       {capitalize(inventory.inventoryType) || 'Unknown'}
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-xs text-gray-900">
+                    <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-900">
                       <div className="flex items-center gap-1 flex-wrap">
                         {(inventory.fromWarehouse || inventory.fromBranch) && (
                           <>
@@ -179,25 +181,25 @@ const InventoryTable = ({
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-xs text-gray-900">
+                    <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-900">
                       {new Date(inventory.dateProcessed).toLocaleDateString('en-US', {
                         year: 'numeric',
                         month: 'short',
                         day: 'numeric'
                       })}
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap">
+                    <td className="px-3 py-2 whitespace-nowrap">
                       <div className="flex items-center gap-1">
                         <Package size={13} className="text-gray-400" />
                         <span className="text-xs font-semibold text-gray-900">{getRowItems(inventory).length.toLocaleString('en-US')}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap">
+                    <td className="px-3 py-2 whitespace-nowrap">
                       <span className="text-xs text-gray-700">
                         {getRowItems(inventory).reduce((s, item) => s + (item.quantity || 0), 0).toLocaleString()}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap">
+                    <td className="px-3 py-2 whitespace-nowrap">
                       <div className="flex flex-col gap-0.5">
                         <div className="flex items-center gap-1.5">
                           <span className={`w-1.5 h-1.5 rounded-full ${statusDot[inventory.status] || 'bg-gray-400'}`} />
@@ -210,7 +212,7 @@ const InventoryTable = ({
                     </td>
 
                     {/* ── Timestamp column ── */}
-                    <td className="px-3 py-2.5 whitespace-nowrap">
+                    <td className="px-3 py-2 whitespace-nowrap">
                       {tsDate ? (
                         <div className="flex flex-col gap-0.5">
                           <span className="text-[11px] font-medium text-gray-700">
@@ -225,55 +227,18 @@ const InventoryTable = ({
                       )}
                     </td>
 
-                    <td className="px-3 py-2.5 whitespace-nowrap text-sm font-medium">
-                      <div className="flex items-center gap-1">
-                        {(() => {
-                          const isThisRowLoading = loadingRowId === inventory.id;
-                          const isViewLoading = isThisRowLoading && loadingRowAction === 'view';
-                          const isEditLoading = isThisRowLoading && loadingRowAction === 'edit';
-                          const isDeleteLoading = isThisRowLoading && loadingRowAction === 'delete';
-                          const disableAll = isThisRowLoading;
-                          return (
-                            <>
-                              <button
-                                onClick={() => onView(inventory)}
-                                disabled={disableAll}
-                                className="px-2 py-1.5 text-[13px] font-medium text-orange-600 hover:text-orange-700 hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                {isViewLoading ? 'Opening…' : 'View'}
-                              </button>
-                              {canEdit && (
-                                <button
-                                  onClick={() => onEdit(inventory)}
-                                  disabled={disableAll}
-                                  className={`flex items-center gap-2 px-3 py-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded transition ${disableAll ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                  title={inventory.status === 'CONFIRMED' ? 'Edit (will check if modifiable)' : 'Edit'}
-                                >
-                                  {isEditLoading ? (
-                                    <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
-                                  ) : (
-                                    <Edit2 size={18} />
-                                  )}
-                                </button>
-                              )}
-                              {canDelete && (
-                                <button
-                                  onClick={() => onDelete(inventory.id)}
-                                  disabled={disableAll}
-                                  className={`flex items-center gap-2 px-3 py-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition ${disableAll ? 'opacity-50 cursor-not-allowed' : ''}`}
-                                  title={inventory.status === 'CONFIRMED' ? 'Delete (will check if modifiable)' : 'Delete'}
-                                >
-                                  {isDeleteLoading ? (
-                                    <div className="w-4 h-4 border-2 border-gray-600 border-t-transparent rounded-full animate-spin" />
-                                  ) : (
-                                    <Trash2 size={18} />
-                                  )}
-                                </button>
-                              )}
-                            </>
-                          );
-                        })()}
-                      </div>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      <RowActions
+                        onView={() => onView(inventory)}
+                        onEdit={() => onEdit(inventory)}
+                        onConfirm={() => onConfirm(inventory)}
+                        onDelete={() => onDelete(inventory.id)}
+                        canEdit={canEdit}
+                        canDelete={canDelete}
+                        canConfirm={canConfirm}
+                        showConfirm={inventory.status === 'PENDING'}
+                        loadingAction={loadingRowId === inventory.id ? loadingRowAction : null}
+                      />
                     </td>
                   </tr>
                 );

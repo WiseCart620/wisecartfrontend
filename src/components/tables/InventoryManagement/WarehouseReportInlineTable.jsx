@@ -31,7 +31,7 @@ const WarehouseReportInlineTable = ({ rows = [], loading }) => {
               <th className="px-3 py-3 th-left"><HeaderIcon Icon={Package} label="Product" align="left" /></th>
               <th className="px-3 py-3 th-left"><HeaderIcon Icon={Barcode} label="SKU/UPC" align="left" /></th>
               {cols.map(([label, key, Icon], i) => (
-                <th key={key} className={`px-2 py-3 text-center th-num ${i === last ? 'pr-24' : ''}`}>
+                <th key={key} className={`px-2 py-3 text-center th-num `}>
                   <HeaderIcon Icon={Icon} label={label} />
                 </th>
               ))}
@@ -59,7 +59,7 @@ const WarehouseReportInlineTable = ({ rows = [], loading }) => {
                     {row.upc && row.upc !== 'N/A' && <div className="text-gray-500">{row.upc}</div>}
                   </td>
                   {cols.map(([label, key, Icon, extra], ci) => (
-                    <td key={key} className={`px-2 py-3 text-center text-sm bg-white ${ci === last ? 'pr-24' : ''} ${extra || ''}`}>
+                    <td key={key} className={`px-2 py-3 text-center text-sm bg-white  ${extra || ''}`}>
                       {(row[key] || 0).toLocaleString()}
                     </td>
                   ))}

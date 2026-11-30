@@ -1953,14 +1953,14 @@ const MultiSelectDropdown = ({ label, options, selected, onChange }) => {
     };
 
     return (
-        <div className="relative flex-1 min-w-[110px] max-w-[200px]" ref={ref}>
+        <div className="relative w-full" ref={ref}>
             <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 className="px-2 py-1.5 border border-gray-300 rounded text-xs bg-white hover:bg-white transition flex items-center gap-2 w-full min-w-0 justify-between"
             >
                 <span className="truncate text-gray-700">
-                    {selected.length === 0 ? label : `${label} (${selected.length})`}
+                    {selected.length === 0 ? 'All' : ` selected`}
                 </span>
                 <ChevronDown size={14} className={`text-gray-600 transition-transform flex-shrink-0 ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -1999,6 +1999,13 @@ const MultiSelectDropdown = ({ label, options, selected, onChange }) => {
     );
 };
 
+const FilterField = ({ label, className = '', children }) => (
+    <div className={`flex flex-col min-w-0 ${className}`}>
+        <span className="text-[10px] font-medium text-gray-500 leading-none mb-0.5 truncate">{label}</span>
+        {children}
+    </div>
+);
+
 const hasLinkCharge = (pay) => (pay.charges || []).some(c => /^(Reduced by DV|Deducted DV|Reversal of DV)/i.test(String(c.label || '').trim()));
 
 const InvoicingProfile = ({ onBack }) => {
@@ -2019,6 +2026,7 @@ const InvoicingProfile = ({ onBack }) => {
     const [editingGroup, setEditingGroup] = useState(null);
     const [editingDateId, setEditingDateId] = useState(null);
     const [editingDateValue, setEditingDateValue] = useState('');
+    const [savingDate, setSavingDate] = useState(false);
     const [receiptProfile, setReceiptProfile] = useState(null);
     const [showDvModal, setShowDvModal] = useState(false);
     const [reducedEdit, setReducedEdit] = useState(null);
@@ -2058,26 +2066,26 @@ const InvoicingProfile = ({ onBack }) => {
     }, [profiles, allCharges]);
     CHARGE_DED = dedMap;
 
+    const closeDateEdit = () => { setEditingDateId(null); setEditingDateValue(''); };
+
     const saveDate = async (profileId) => {
-        if (!editingDateValue) {
-            setEditingDateId(null);
-            return;
-        }
+        if (!editingDateValue) return;
+        setSavingDate(true);
         try {
             const res = await api.put(`/invoice-profiles/${profileId}/date`, { date: editingDateValue });
             if (res.success) {
                 setProfiles(prev => prev.map(p =>
-                    p.id === profileId ? { ...p, createdAt: editingDateValue } : p
+                    p.id === profileId ? { ...p, invoiceDate: editingDateValue, createdAt: editingDateValue } : p
                 ));
-                toast.success('Date updated');
+                toast.success('Invoice date updated');
+                closeDateEdit();
             } else {
                 toast.error(res.message || 'Failed to update date');
             }
         } catch {
             toast.error('Failed to update date');
         } finally {
-            setEditingDateId(null);
-            setEditingDateValue('');
+            setSavingDate(false);
         }
     };
 
@@ -2312,7 +2320,7 @@ const InvoicingProfile = ({ onBack }) => {
     };
 
     return (
-        <div className="h-full flex flex-col overflow-hidden bg-white p-2 lg:p-3" style={{ fontFamily: "'Avenir Next', 'Avenir', 'Segoe UI', Helvetica, Arial, sans-serif" }}>
+        <div className="h-full flex flex-col overflow-hidden bg-white px-2 pb-2 pt-0 lg:px-3 lg:pb-3" style={{ fontFamily: "'Avenir Next', 'Avenir', 'Segoe UI', Helvetica, Arial, sans-serif" }}>
             {/* Header */}
             <div className="flex items-center justify-between mb-2 flex-nowrap gap-2 flex-shrink-0">
                 <div>
@@ -2325,88 +2333,6 @@ const InvoicingProfile = ({ onBack }) => {
                     </button>
                     <h1 className="text-lg font-medium text-black leading-tight">Sales Journal</h1>
                 </div>
-            </div>
-
-            <div className="bg-white p-0 mb-2 flex flex-nowrap gap-2 items-center flex-shrink-0">
-                {canSeeFilter(user, 'sales', 'search') && (
-                    <input
-                        placeholder="Search Invoice #..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="px-2 py-1.5 border border-gray-300 rounded text-xs flex-1 min-w-[100px] max-w-[190px] focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    />
-                )}
-                {canSeeFilter(user, 'sales', 'search') && (
-                    <input
-                        placeholder="DV no...."
-                        value={dvSearch}
-                        onChange={(e) => setDvSearch(e.target.value)}
-                        className="px-2 py-1.5 border border-gray-300 rounded text-xs flex-1 min-w-[90px] max-w-[150px] focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    />
-                )}
-                {canSeeFilter(user, 'sales', 'company') && (
-                    <MultiSelectDropdown
-                        label="Company"
-                        options={companyOptions}
-                        selected={companyFilter}
-                        onChange={setCompanyFilter}
-                    />
-                )}
-                {canSeeFilter(user, 'sales', 'company') && (
-                    <MultiSelectDropdown
-                        label="Branch"
-                        options={branchOptions}
-                        selected={branchFilter}
-                        onChange={setBranchFilter}
-                    />
-                )}
-                {canSeeFilter(user, 'sales', 'status') && (
-                    <MultiSelectDropdown
-                        label="Status"
-                        options={[
-                            { value: 'PAID', label: 'Paid' },
-                            { value: 'UNPAID', label: 'Unpaid' },
-                            { value: 'PARTIAL', label: 'Partial' },
-                        ]}
-                        selected={statusFilter}
-                        onChange={setStatusFilter}
-                    />
-                )}
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <label className="text-xs text-gray-500 font-medium">Date:</label>
-                    <input
-                        type="date"
-                        value={dateFrom}
-                        onChange={(e) => setDateFrom(e.target.value)}
-                        className="px-1.5 py-1.5 w-[125px] border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    />
-                    <span className="text-xs text-gray-400">to</span>
-                    <input
-                        type="date"
-                        value={dateTo}
-                        onChange={(e) => setDateTo(e.target.value)}
-                        className="px-1.5 py-1.5 w-[125px] border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                    />
-                </div>
-                {(companyFilter.length > 0 || branchFilter.length > 0 || statusFilter.length > 0 || search || dvSearch || dateFrom || dateTo) && (
-                    <button
-                        type="button"
-                        onClick={() => { setCompanyFilter([]); setBranchFilter([]); setStatusFilter([]); setSearch(''); setDvSearch(''); setDateFrom(''); setDateTo(''); }}
-                        className="text-xs text-gray-500 hover:text-red-600 underline whitespace-nowrap flex-shrink-0"
-                    >
-                        Clear filters
-                    </button>
-                )}
-                <select
-                    value={sortOrder}
-                    onChange={(e) => setSortOrder(e.target.value)}
-                    className="px-2 py-1.5 border border-gray-300 rounded text-xs text-gray-700 flex-shrink-0 focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
-                >
-                    <option value="asc">Invoice # ↑ Ascending</option>
-                    <option value="desc">Invoice # ↓ Descending</option>
-                    <option value="none">Sort: Default (unsorted)</option>
-                </select>
-
                 <div className="ml-auto flex items-center gap-2 flex-shrink-0">
                     {isAdmin && (
                         <button
@@ -2424,6 +2350,90 @@ const InvoicingProfile = ({ onBack }) => {
                     </button>
                 </div>
             </div>
+
+            <div className="mb-2 flex flex-nowrap gap-2 items-end flex-shrink-0">
+                {canSeeFilter(user, 'sales', 'search') && (
+                    <FilterField label="Invoice #" className="flex-[1.2] min-w-[80px]">
+                        <input
+                            placeholder="Search..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="h-[30px] w-full px-2 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
+                        />
+                    </FilterField>
+                )}
+                {canSeeFilter(user, 'sales', 'search') && (
+                    <FilterField label="DV no." className="flex-1 min-w-[70px]">
+                        <input
+                            placeholder="DV no..."
+                            value={dvSearch}
+                            onChange={(e) => setDvSearch(e.target.value)}
+                            className="h-[30px] w-full px-2 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
+                        />
+                    </FilterField>
+                )}
+                {canSeeFilter(user, 'sales', 'company') && (
+                    <FilterField label="Company" className="flex-1 min-w-[80px]">
+                        <MultiSelectDropdown label="Company" options={companyOptions} selected={companyFilter} onChange={setCompanyFilter} />
+                    </FilterField>
+                )}
+                {canSeeFilter(user, 'sales', 'company') && (
+                    <FilterField label="Branch" className="flex-1 min-w-[80px]">
+                        <MultiSelectDropdown label="Branch" options={branchOptions} selected={branchFilter} onChange={setBranchFilter} />
+                    </FilterField>
+                )}
+                {canSeeFilter(user, 'sales', 'status') && (
+                    <FilterField label="Status" className="flex-1 min-w-[80px]">
+                        <MultiSelectDropdown
+                            label="Status"
+                            options={[
+                                { value: 'PAID', label: 'Paid' },
+                                { value: 'UNPAID', label: 'Unpaid' },
+                                { value: 'PARTIAL', label: 'Partial' },
+                            ]}
+                            selected={statusFilter}
+                            onChange={setStatusFilter}
+                        />
+                    </FilterField>
+                )}
+                <FilterField label="Date range" className="shrink-0">
+                    <div className="flex items-center gap-1">
+                        <input
+                            type="date"
+                            value={dateFrom}
+                            onChange={(e) => setDateFrom(e.target.value)}
+                            className="h-[30px] px-1.5 w-[118px] border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
+                        />
+                        <span className="text-xs text-gray-400">to</span>
+                        <input
+                            type="date"
+                            value={dateTo}
+                            onChange={(e) => setDateTo(e.target.value)}
+                            className="h-[30px] px-1.5 w-[118px] border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
+                        />
+                    </div>
+                </FilterField>
+                <FilterField label="Sort" className="flex-1 min-w-[90px] max-w-[170px]">
+                    <select
+                        value={sortOrder}
+                        onChange={(e) => setSortOrder(e.target.value)}
+                        className="h-[30px] w-full px-1.5 border border-gray-300 rounded text-xs text-gray-700 focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
+                    >
+                        <option value="asc">Invoice # ↑</option>
+                        <option value="desc">Invoice # ↓</option>
+                        <option value="none">Default</option>
+                    </select>
+                </FilterField>
+                {(companyFilter.length > 0 || branchFilter.length > 0 || statusFilter.length > 0 || search || dvSearch || dateFrom || dateTo) && (
+                    <button
+                        type="button"
+                        onClick={() => { setCompanyFilter([]); setBranchFilter([]); setStatusFilter([]); setSearch(''); setDvSearch(''); setDateFrom(''); setDateTo(''); }}
+                        className="h-[30px] text-xs text-gray-500 hover:text-red-600 underline whitespace-nowrap flex-shrink-0"
+                    >
+                        Clear
+                    </button>
+                )}
+            </div>
             <div className="flex-1 min-h-0 bg-white overflow-hidden">
                 <div className="h-full overflow-auto">
                     <table className="w-full min-w-[1100px]" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
@@ -2440,7 +2450,7 @@ const InvoicingProfile = ({ onBack }) => {
                                     { key: 'ewt', label: 'Less: EWT', align: 'right' },
                                     { key: 'due', label: 'Due', align: 'right' },
                                     { key: 'terms', label: 'Terms', align: 'center' },
-                                    { key: 'overdue', label: 'Days Overdue', align: 'center' },
+                                    { key: 'overdue', label: 'Days', align: 'center' },
                                     { key: 'paid', label: 'Amount Paid', align: 'right' },
                                     { key: 'bal', label: 'Balance', align: 'right' },
                                     { key: 'cos', label: 'Cost of Sales', align: 'right' },
@@ -2482,6 +2492,13 @@ const InvoicingProfile = ({ onBack }) => {
                                     const termsDays = parseTermsDays(p.companyTerms);
                                     const isPaid = getBalance(p) <= 0;
                                     const hasPartialPayments = totalPaid > 0 && !isPaid;
+                                    const lastPayDate = isPaid
+                                        ? (p.payments || []).filter(x => Number(x.amount) > 0 && x.paymentDate).reduce((m, x) => (!m || String(x.paymentDate) > m ? String(x.paymentDate) : m), null)
+                                        : null;
+                                    const invDateStr = String(p.invoiceDate || p.createdAt || '').slice(0, 10);
+                                    const paidDays = (lastPayDate && invDateStr)
+                                        ? Math.max(0, Math.round((new Date(lastPayDate.slice(0, 10)) - new Date(invDateStr)) / 86400000))
+                                        : null;
 
                                     const rowBg = 'bg-white hover:bg-white';
 
@@ -2502,32 +2519,22 @@ const InvoicingProfile = ({ onBack }) => {
                                                     )}
                                                 </td>
                                                 <td className="px-4 py-3 text-xs text-black whitespace-nowrap">
-                                                    {editingDateId === p.id ? (
-                                                        <input
-                                                            type="date"
-                                                            autoFocus
-                                                            value={editingDateValue}
-                                                            onChange={(e) => setEditingDateValue(e.target.value)}
-                                                            onBlur={() => saveDate(p.id)}
-                                                            onKeyDown={(e) => {
-                                                                if (e.key === 'Enter') saveDate(p.id);
-                                                                if (e.key === 'Escape') { setEditingDateId(null); setEditingDateValue(''); }
-                                                            }}
-                                                            className="border border-orange-400 rounded px-1 py-0.5 text-xs text-black focus:outline-none focus:ring-1 focus:ring-orange-500"
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setEditingDateId(p.id);
+                                                            const d = p.invoiceDate || (p.createdAt ? new Date(p.createdAt).toISOString().split('T')[0] : '');
+                                                            setEditingDateValue(String(d).slice(0, 10));
+                                                        }}
+                                                        title="Click to edit invoice date"
+                                                        className="group inline-flex items-center text-left text-black hover:text-orange-600 transition-colors"
+                                                    >
+                                                        <Pencil
+                                                            size={12}
+                                                            className="w-0 mr-0 opacity-0 flex-shrink-0 text-orange-500 transition-all duration-150 group-hover:w-3 group-hover:mr-1 group-hover:opacity-100"
                                                         />
-                                                    ) : (
-                                                        <button
-                                                            onClick={() => {
-                                                                setEditingDateId(p.id);
-                                                                const d = p.invoiceDate || (p.createdAt ? new Date(p.createdAt).toISOString().split('T')[0] : '');
-                                                                setEditingDateValue(d);
-                                                            }}
-                                                            className="text-left text-black hover:underline decoration-dashed underline-offset-2 transition"
-                                                            title="Click to edit date"
-                                                        >
-                                                            <span className="underline underline-offset-2">{fmtDate(p.invoiceDate || p.createdAt)}</span>
-                                                        </button>
-                                                    )}
+                                                        <span>{fmtDate(p.invoiceDate || p.createdAt)}</span>
+                                                    </button>
                                                 </td>
                                                 <td className="px-4 py-3 text-xs text-black whitespace-nowrap">{fmtPeriod(p)}</td>
                                                 <td className="px-4 py-3 text-xs text-black max-w-[160px] truncate">
@@ -2544,11 +2551,11 @@ const InvoicingProfile = ({ onBack }) => {
                                                     {termsDays !== null ? p.companyTerms : <span className="text-black">—</span>}
                                                 </td>
                                                 <td className="px-4 py-3 text-center whitespace-nowrap">
-                                                    {termsDays !== null ? (
+                                                    {paidDays !== null ? (<span title={"Paid " + paidDays + " days after the invoice date"} className="text-xs text-emerald-600 font-medium">{paidDays}d</span>) : termsDays !== null ? (
                                                         overdueDays === null ? <span className="text-xs text-gray-400">—</span>
                                                             : overdueDays === 0 ? <span className="text-xs text-amber-600 font-medium">Due today</span>
                                                                 : overdueDays < 0 ? <span className="text-xs text-emerald-600">{Math.abs(overdueDays)}d left</span>
-                                                                    : <span className="text-xs text-red-600 font-medium">{overdueDays}d overdue</span>
+                                                                    : <span className="text-xs text-red-600 font-medium">{overdueDays}d</span>
                                                     ) : <span className="text-xs text-gray-400">—</span>}
                                                 </td>
                                                 <td className="px-4 py-3 text-xs text-right whitespace-nowrap">
@@ -2732,6 +2739,72 @@ const InvoicingProfile = ({ onBack }) => {
                     />
                 </div>
             )}
+
+            {editingDateId && (() => {
+                const target = profiles.find(x => x.id === editingDateId);
+                if (!target) return null;
+                const oldRaw = String(target.invoiceDate || (target.createdAt ? new Date(target.createdAt).toISOString() : '')).slice(0, 10);
+                const changed = !!editingDateValue && editingDateValue !== oldRaw;
+                const show = (v) => (v ? fmtDate(`${v}T00:00:00`) : '—');
+                return (
+                    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={closeDateEdit}>
+                        <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                            <div className="p-5 border-b border-gray-100 flex justify-between items-start">
+                                <div>
+                                    <div className="font-medium text-black">Change invoice date</div>
+                                    <div className="text-xs text-gray-500 mt-0.5">
+                                        {target.invoiceNumber || `#${target.id}`}{target.soldTo ? ` · ${target.soldTo}` : ''}
+                                    </div>
+                                </div>
+                                <button onClick={closeDateEdit} className="p-1 text-gray-600 hover:text-black rounded"><X size={18} /></button>
+                            </div>
+
+                            <div className="p-5 space-y-4">
+                                <div>
+                                    <label className="block text-xs text-gray-500 mb-1 font-medium">New invoice date</label>
+                                    <input
+                                        type="date"
+                                        autoFocus
+                                        value={editingDateValue}
+                                        onChange={(e) => setEditingDateValue(e.target.value)}
+                                        onKeyDown={(e) => { if (e.key === 'Enter' && changed && !savingDate) saveDate(target.id); }}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                    />
+                                </div>
+
+                                <div className="bg-gray-50 rounded-lg p-3 text-sm flex items-center justify-between gap-2">
+                                    <div>
+                                        <div className="text-[10px] uppercase tracking-wide text-gray-400">From</div>
+                                        <div className="font-medium text-gray-700">{show(oldRaw)}</div>
+                                    </div>
+                                    <span className="text-gray-400">→</span>
+                                    <div className="text-right">
+                                        <div className="text-[10px] uppercase tracking-wide text-gray-400">To</div>
+                                        <div className={`font-semibold ${changed ? 'text-orange-600' : 'text-gray-400'}`}>{show(editingDateValue)}</div>
+                                    </div>
+                                </div>
+
+                                <p className="text-xs text-gray-500">
+                                    This also changes the due date and the days overdue for this invoice.
+                                </p>
+                            </div>
+
+                            <div className="p-5 border-t border-gray-100 flex justify-end gap-2">
+                                <button onClick={closeDateEdit} disabled={savingDate} className="px-4 py-2 border border-gray-300 rounded text-sm hover:bg-gray-50 transition disabled:opacity-50">
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={() => saveDate(target.id)}
+                                    disabled={!changed || savingDate}
+                                    className="px-4 py-2 bg-[#2CA01C] text-white rounded text-sm font-medium hover:bg-[#268d19] transition disabled:opacity-40"
+                                >
+                                    {savingDate ? 'Saving...' : 'Confirm change'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })()}
 
             {/* Modals */}
             {receiptProfile && (() => {

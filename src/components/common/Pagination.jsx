@@ -53,7 +53,7 @@ const Pagination = ({
   const pageNumbers = getPageNumbers();
 
   return (
-    <div className="px-4 py-2 border-t border-gray-200 bg-white flex items-center justify-between">
+    <div className="shrink-0 px-4 py-2 border-t border-gray-200 bg-white flex flex-wrap gap-2 items-center justify-between">
       <div className="text-sm text-gray-700 flex items-center gap-1">
         Showing{' '}
         <input

@@ -38,7 +38,7 @@ const ProductSummaryReportPanel = ({
             <div className="flex flex-nowrap items-end gap-1.5">
                 {canSeeFilterAny(user, 'warehouse_inventory', 'date') && (
                     <>
-                        <div className="w-[120px] flex-shrink-0">
+                        <div className="flex-1 min-w-[108px] max-w-[124px]">
                             <label className="block text-[10px] text-gray-500 leading-tight">Date From</label>
                             <input
                                 type="date"
@@ -47,7 +47,7 @@ const ProductSummaryReportPanel = ({
                                 className="w-full h-7 px-1.5 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-orange-500"
                             />
                         </div>
-                        <div className="w-[120px] flex-shrink-0">
+                        <div className="flex-1 min-w-[108px] max-w-[124px]">
                             <label className="block text-[10px] text-gray-500 leading-tight">Date To</label>
                             <input
                                 type="date"
@@ -60,7 +60,7 @@ const ProductSummaryReportPanel = ({
                 )}
 
                 {canSeeFilterAny(user, 'warehouse_inventory', 'warehouse') && (
-                    <div className="w-[140px] flex-shrink-0">
+                    <div className="flex-1 min-w-[100px] max-w-[140px]">
                         <label className="block text-[10px] text-gray-500 leading-tight">Warehouse</label>
                         <select
                             value={filters.warehouseId}
@@ -77,7 +77,7 @@ const ProductSummaryReportPanel = ({
                 )}
 
                 {canSeeFilterAny(user, 'warehouse_inventory', 'company') && (
-                    <div className={`w-[150px] flex-shrink-0 ${dropdownFix}`}>
+                    <div className={`flex-1 min-w-[90px] max-w-[150px] ${dropdownFix}`}>
                         <label className="block text-[10px] text-gray-500 leading-tight">Company</label>
                         <MultiSelectDropdown
                             options={companyOptions}
@@ -93,7 +93,7 @@ const ProductSummaryReportPanel = ({
                     </div>
                 )}
                 {canSeeFilterAny(user, 'warehouse_inventory', 'branch') && (
-                    <div className={`w-[150px] flex-shrink-0 ${dropdownFix}`}>
+                    <div className={`flex-1 min-w-[90px] max-w-[150px] ${dropdownFix}`}>
                         <label className="block text-[10px] text-gray-500 leading-tight">Branch</label>
                         <MultiSelectDropdown
                             options={branchOptions}

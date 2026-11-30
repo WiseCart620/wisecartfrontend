@@ -42,15 +42,15 @@ const SalesTable = ({
 
   return (
     <div className="bg-white overflow-hidden table-panel flex-1 min-h-0 flex flex-col">
-      <div className="overflow-auto flex-1 min-h-0 table-fit">
+      <div className="overflow-auto flex-1 min-h-0 table-fit !pt-0" style={{ paddingTop: 0 }}>
         <table className="w-full min-w-[680px] sales-print-table table-fixed">
           <colgroup>
             <col className="w-10" />
-            <col className="w-[8%]" />
-            <col className="w-[16%]" />
-            <col className="w-[16%]" />
-            <col className="w-[9%]" />
             <col className="w-[10%]" />
+            <col className="w-[14%]" />
+            <col className="w-[15%]" />
+            <col className="w-[9%]" />
+            <col className="w-[11%]" />
             <col className="w-[10%]" />
             <col className="w-[12%]" />
             <col className="w-[9%]" />
@@ -58,16 +58,16 @@ const SalesTable = ({
           </colgroup>
           <thead className="bg-white sticky top-0 z-10 shadow-[0_1px_0_#d1d5db]">
             <tr>
-              <th className="px-3 py-3 text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider">#</th>
-              <th className="px-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Sale No.</th>
-              <th className="px-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Branch</th>
-              <th className="px-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider truncate">Company</th>
-              <th className="px-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Period</th>
-              <th className="px-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider truncate">Encoded By</th>
-              <th className="pl-3 pr-10 py-3 text-right text-[11px] font-medium text-gray-500 uppercase tracking-wider">Qty</th>
-              <th className="pl-6 pr-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Total</th>
-              <th className="px-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-3 py-3 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider no-print">Actions</th>
+              <th className="px-3 py-2.5 text-center text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">#</th>
+              <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Sale No.</th>
+              <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Branch</th>
+              <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap truncate">Company</th>
+              <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Period</th>
+              <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap truncate">Encoded By</th>
+              <th className="pl-3 pr-10 py-2.5 text-right text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Qty</th>
+              <th className="pl-6 pr-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Total</th>
+              <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Status</th>
+              <th className="px-3 py-2.5 text-left text-[11px] font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap no-print">Actions</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">

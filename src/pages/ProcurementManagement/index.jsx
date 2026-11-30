@@ -12,61 +12,32 @@ import toast, { Toaster } from 'react-hot-toast';
 const ProcurementManagement = () => {
     const [activeTab, setActiveTab] = useState('irr');
     const [loading, setLoading] = useState(false);
-    const [paymentCounts, setPaymentCounts] = useState({
-        pending: 0,
-        partial: 0,
-        fullPaid: 0,
-        total: 0
-    });
+    const [paymentCounts, setPaymentCounts] = useState({ pending: 0, partial: 0, fullPaid: 0, total: 0 });
     const [irrRequests, setIrrRequests] = useState([]);
     const [rpqRequests, setRpqRequests] = useState([]);
-
-
 
     useEffect(() => {
         if (activeTab === 'po') {
             loadPaymentCounts();
-
-            const interval = setInterval(() => {
-                loadPaymentCounts();
-            }, 30000);
-
+            const interval = setInterval(() => { loadPaymentCounts(); }, 30000);
             return () => clearInterval(interval);
         }
     }, [activeTab]);
-
-
 
     useEffect(() => {
         loadInitialData();
         loadPaymentCounts();
 
-        const handleUpdate = async () => {
-            await loadPaymentCounts();
-        };
-
+        const handleUpdate = async () => { await loadPaymentCounts(); };
         const handleIrrProceededToRpq = async () => {
-            await Promise.all([
-                loadIrrRequests(),
-                loadRpqRequests()
-            ]);
+            await Promise.all([loadIrrRequests(), loadRpqRequests()]);
             setActiveTab('rpq');
         };
-
-        const handleRpqDeleted = async () => {
-            await loadIrrRequests();
-        };
-
+        const handleRpqDeleted = async () => { await loadIrrRequests(); };
         const handleQuotationConfirmed = async () => {
-            await Promise.all([
-                loadRpqRequests(),
-                loadPaymentCounts()
-            ]);
+            await Promise.all([loadRpqRequests(), loadPaymentCounts()]);
         };
-
-        const handleNavigateToPO = () => {
-            setActiveTab('po');
-        };
+        const handleNavigateToPO = () => { setActiveTab('po'); };
 
         window.addEventListener('productUpdated', handleUpdate);
         window.addEventListener('paymentUpdated', handleUpdate);
@@ -85,7 +56,6 @@ const ProcurementManagement = () => {
         };
     }, []);
 
-
     const loadPaymentCounts = async () => {
         try {
             const { getPaymentCounts } = await import('./UploadPaymentManagement');
@@ -99,10 +69,7 @@ const ProcurementManagement = () => {
     const loadInitialData = async () => {
         setLoading(true);
         try {
-            await Promise.all([
-                loadIrrRequests(),
-                loadRpqRequests()
-            ]);
+            await Promise.all([loadIrrRequests(), loadRpqRequests()]);
         } catch (error) {
             console.error('Error loading data:', error);
         } finally {
@@ -137,45 +104,18 @@ const ProcurementManagement = () => {
     };
 
     const handleProceedToRpq = async () => {
-        await Promise.all([
-            loadIrrRequests(),
-            loadRpqRequests()
-        ]);
+        await Promise.all([loadIrrRequests(), loadRpqRequests()]);
         setActiveTab('rpq');
     };
 
     const pendingIrrCount = irrRequests.filter(req => req.status === 'PENDING').length;
-    const pendingRpqCount = rpqRequests.filter(req =>
-        req.status === 'DRAFT' || req.status === 'PENDING'
-    ).length;
+    const pendingRpqCount = rpqRequests.filter(req => req.status === 'DRAFT' || req.status === 'PENDING').length;
 
     const tabs = [
-        {
-            id: 'irr',
-            label: 'Inventory Request',
-            icon: 'FileText',
-            count: irrRequests.length,
-            pendingCount: pendingIrrCount
-        },
-        {
-            id: 'rpq',
-            label: 'Product Quotation',
-            icon: 'Package',
-            count: rpqRequests.length,
-            pendingCount: pendingRpqCount
-        },
-        {
-            id: 'po',
-            label: 'Purchase Orders & Payments',
-            icon: ShoppingCart,
-            count: paymentCounts.total,
-            pendingCount: paymentCounts.pending + paymentCounts.partial
-        },
-        {
-            id: 'costing',
-            label: 'Product Unit Costing',
-            icon: 'BarChart2'
-        }
+        { id: 'irr', label: 'Inventory Request', icon: 'FileText', count: irrRequests.length, pendingCount: pendingIrrCount },
+        { id: 'rpq', label: 'Product Quotation', icon: 'Package', count: rpqRequests.length, pendingCount: pendingRpqCount },
+        { id: 'po', label: 'Purchase Orders & Payments', icon: ShoppingCart, count: paymentCounts.total, pendingCount: paymentCounts.pending + paymentCounts.partial },
+        { id: 'costing', label: 'Product Unit Costing', icon: 'BarChart2' }
     ];
 
     if (loading) {
@@ -187,49 +127,28 @@ const ProcurementManagement = () => {
     }
 
     return (
-        <div className="p-6 max-w-full mx-auto px-8">
+        <div className="h-full flex flex-col overflow-hidden px-2 pb-2 pt-0 lg:px-3 lg:pb-3 max-w-full mx-auto">
             <Toaster position="top-right" />
 
-            {/* Header */}
-            <div className="mb-6">
-                <h1 className="text-3xl font-bold text-gray-900">Procurement Management</h1>
-                <p className="text-gray-600 mt-1">Manage inventory requests, quotations, and purchase orders</p>
+            <div className="mb-2 flex flex-nowrap items-end justify-between gap-x-4 border-b border-gray-200 flex-shrink-0">
+                <h1 className="pb-1 text-base font-semibold text-gray-900 leading-tight whitespace-nowrap">Procurement Management</h1>
+                <ProcurementTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
             </div>
 
-            {/* Tabs Navigation */}
-            <ProcurementTabs
-                tabs={tabs}
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-            />
-
-            {/* Tab Content */}
-            {activeTab === 'irr' && (
-                <InventoryRequestManagement
-                    irrRequests={irrRequests}
-                    onRefresh={loadIrrRequests}
-                    onProceedToRpq={handleProceedToRpq}
-                />
-            )}
-
-            {activeTab === 'rpq' && (
-                <ProductQuotationManagement
-                    rpqRequests={rpqRequests}
-                    onRefresh={loadRpqRequests}
-                />
-            )}
-
-            {activeTab === 'po' && (
-                <div className="mt-6">
-                    <PurchaseOrderManagement />
-                </div>
-            )}
-
-            {activeTab === 'costing' && (
-                <div className="mt-6">
-                    <ProductUnitCostingTab />
-                </div>
-            )}
+            <div className="flex-1 min-h-0 flex flex-col">
+                {activeTab === 'irr' && (
+                    <InventoryRequestManagement
+                        irrRequests={irrRequests}
+                        onRefresh={loadIrrRequests}
+                        onProceedToRpq={handleProceedToRpq}
+                    />
+                )}
+                {activeTab === 'rpq' && (
+                    <ProductQuotationManagement rpqRequests={rpqRequests} onRefresh={loadRpqRequests} />
+                )}
+                {activeTab === 'po' && <PurchaseOrderManagement />}
+                {activeTab === 'costing' && <ProductUnitCostingTab />}
+            </div>
         </div>
     );
 };

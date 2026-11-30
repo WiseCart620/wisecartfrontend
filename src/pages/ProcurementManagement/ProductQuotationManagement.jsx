@@ -7,7 +7,7 @@ import RPQTableRow from './components/RPQTableRow';
 import RPQModal from './components/RPQModal';
 import RPQViewModal from './components/RPQViewModal';
 import Pagination from '../../components/common/Pagination';
-
+import useFitPageSize from '../../hooks/ui/useFitPageSize';
 
 const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh }) => {
     const [rpqRequests, setRpqRequests] = useState(initialRequests || []);
@@ -17,20 +17,11 @@ const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh })
     const [viewingRpq, setViewingRpq] = useState(null);
     const [editingRpq, setEditingRpq] = useState(null);
     const [buttonLoading, setButtonLoading] = useState({});
-    const [expandedRpqRows, setExpandedRpqRows] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage] = useState(10);
+    const [tableRef, itemsPerPage] = useFitPageSize(41);
 
-    useEffect(() => {
-        setRpqRequests(initialRequests || []);
-    }, [initialRequests]);
-
-    const toggleRpqRow = (rpqId) => {
-        setExpandedRpqRows(prev => ({
-            ...prev,
-            [rpqId]: !prev[rpqId]
-        }));
-    };
+    useEffect(() => { setRpqRequests(initialRequests || []); }, [initialRequests]);
+    useEffect(() => { setCurrentPage(1); }, [searchRpq]);
 
     const handleDeleteRpq = async (id) => {
         if (!window.confirm(
@@ -57,66 +48,62 @@ const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh })
         }
     };
 
-
-
-
-    const setButtonLoadingState = (key, value) => {
-        setButtonLoading(prev => ({ ...prev, [key]: value }));
-    };
-
     const formatNumber = (num) => {
         if (!num && num !== 0) return '-';
         return parseInt(num).toLocaleString('en-US');
     };
 
+    const q = searchRpq.toLowerCase();
     const filteredRpqRequests = rpqRequests.filter(req =>
-        req.controlNumber?.toLowerCase().includes(searchRpq.toLowerCase()) ||
-        req.productName?.toLowerCase().includes(searchRpq.toLowerCase())
+        req.controlNumber?.toLowerCase().includes(q) ||
+        req.productName?.toLowerCase().includes(q) ||
+        req.supplierName?.toLowerCase().includes(q) ||
+        (req.items || []).some(i => i.productName?.toLowerCase().includes(q))
     );
 
-    const indexOfLastItem = currentPage * itemsPerPage;
+    const totalPages = Math.max(1, Math.ceil(filteredRpqRequests.length / itemsPerPage));
+    const safePage = Math.min(currentPage, totalPages);
+    const indexOfLastItem = safePage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentRpqRequests = filteredRpqRequests.slice(indexOfFirstItem, indexOfLastItem);
-    const totalPages = Math.ceil(filteredRpqRequests.length / itemsPerPage);
+    
 
     return (
-        <div>
+        <div className="flex-1 min-h-0 flex flex-col">
             <Toaster position="top-right" />
             <LoadingOverlay show={actionLoading} message="Processing..." />
 
-            {/* Search */}
-            <div className="flex-1 relative mb-6">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                <input
-                    type="text"
-                    placeholder="Search by control number or product..."
-                    value={searchRpq}
-                    onChange={(e) => setSearchRpq(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500"
-                />
+            <div className="flex items-center gap-2 mb-2 flex-shrink-0">
+                <div className="relative w-full max-w-xs">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+                    <input
+                        type="text"
+                        placeholder="Search control no., supplier or product..."
+                        value={searchRpq}
+                        onChange={(e) => setSearchRpq(e.target.value)}
+                        className="w-full pl-8 pr-3 h-8 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                    />
+                </div>
             </div>
 
-            {/* RPQ Table */}
-            <div className="bg-white rounded-xl shadow-sm overflow-hidden table-panel">
-                <div className="overflow-x-auto table-fit">
-                    <table className="w-full">
+            <div className="bg-white overflow-hidden table-panel flex-1 min-h-0 flex flex-col">
+                <div ref={tableRef} className="overflow-auto table-fit flex-1 min-h-0">
+                    <table className="w-full table-fixed">
                         <thead className="bg-white border-b">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Control #</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Requestor</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Supplier</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                <th style={{ width: '12%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Control #</th>
+                                <th style={{ width: '14%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Requestor</th>
+                                <th style={{ width: '18%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Supplier</th>
+                                <th className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Product</th>
+                                <th style={{ width: '10%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Date</th>
+                                <th style={{ width: '13%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Status</th>
+                                <th style={{ width: '112px' }} className="px-3 py-2 text-right text-[11px] font-medium text-gray-500 uppercase">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-200">
                             {filteredRpqRequests.length === 0 ? (
                                 <tr>
-                                    <td colSpan="7" className="px-6 py-8 text-center text-gray-500">
-                                        No quotation requests found
-                                    </td>
+                                    <td colSpan="7" className="px-3 py-8 text-center text-sm text-gray-500">No quotation requests found</td>
                                 </tr>
                             ) : (
                                 currentRpqRequests.map((req) => (
@@ -127,8 +114,6 @@ const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh })
                                         setViewingRpq={setViewingRpq}
                                         setEditingRpq={setEditingRpq}
                                         setShowRpqModal={setShowRpqModal}
-                                        expandedRpqRows={expandedRpqRows}
-                                        toggleRpqRow={toggleRpqRow}
                                         buttonLoading={buttonLoading}
                                         formatNumber={formatNumber}
                                     />
@@ -140,31 +125,25 @@ const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh })
             </div>
 
             {filteredRpqRequests.length > 0 && (
-                <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={setCurrentPage}
-                    onNextPage={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                    onPrevPage={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                    showingStart={indexOfFirstItem + 1}
-                    showingEnd={Math.min(indexOfLastItem, filteredRpqRequests.length)}
-                    totalItems={filteredRpqRequests.length}
-                />
+                <div className="flex-shrink-0">
+                    <Pagination
+                        currentPage={safePage}
+                        totalPages={totalPages}
+                        onPageChange={setCurrentPage}
+                        onNextPage={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                        onPrevPage={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                        showingStart={indexOfFirstItem + 1}
+                        showingEnd={Math.min(indexOfLastItem, filteredRpqRequests.length)}
+                        totalItems={filteredRpqRequests.length}
+                    />
+                </div>
             )}
 
-            {/* Modals */}
             {showRpqModal && (
                 <RPQModal
                     editingRpq={editingRpq}
-                    onClose={() => {
-                        setShowRpqModal(false);
-                        setEditingRpq(null);
-                    }}
-                    onSuccess={() => {
-                        setShowRpqModal(false);
-                        setEditingRpq(null);
-                        onRefresh();
-                    }}
+                    onClose={() => { setShowRpqModal(false); setEditingRpq(null); }}
+                    onSuccess={() => { setShowRpqModal(false); setEditingRpq(null); onRefresh(); }}
                 />
             )}
 
@@ -175,13 +154,7 @@ const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh })
                     onRefresh={onRefresh}
                     formatNumber={formatNumber}
                     onConfirmSuccess={() => {
-                        setRpqRequests(prev =>
-                            prev.map(req =>
-                                req.id === viewingRpq.id
-                                    ? { ...req, status: 'CONFIRMED' }
-                                    : req
-                            )
-                        );
+                        setRpqRequests(prev => prev.map(req => req.id === viewingRpq.id ? { ...req, status: 'CONFIRMED' } : req));
                         setViewingRpq(null);
                         onRefresh();
                         window.dispatchEvent(new CustomEvent('navigateToPO'));

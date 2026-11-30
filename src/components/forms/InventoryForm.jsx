@@ -1,6 +1,6 @@
 // src/components/forms/InventoryForm.jsx
-import React, { useState, useEffect } from 'react';
-import { Calendar, User, MessageSquare, Plus, Trash2, Package, AlertCircle } from 'lucide-react';
+import React from 'react';
+import { Trash2, Package, AlertCircle } from 'lucide-react';
 import GroupedSearchableDropdown from '../common/GroupedSearchableDropdown';
 import VariationSearchableDropdown from '../common/VariationSearchableDropdown';
 import { INVENTORY_TYPES } from '../../constants/inventoryTypes';
@@ -12,6 +12,12 @@ const formatQtyInput = (v) => {
 };
 const parseQtyInput = (v) => String(v).replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
 const fmtNum = (n) => Number(n || 0).toLocaleString('en-US');
+
+// shared compact styles
+const labelCls = 'block text-xs font-medium text-gray-600 mb-1';
+const inputCls = 'w-full h-9 px-3 text-sm border border-gray-300 rounded bg-white focus:ring-2 focus:ring-gray-400 focus:border-gray-400 outline-none';
+// shrinks the (unseen) dropdown component's button to match the inputs
+const ddFix = '[&_button]:!min-h-0 [&_button]:!py-1.5 [&_button]:!text-sm';
 
 const InventoryForm = ({
     formData,
@@ -38,61 +44,33 @@ const InventoryForm = ({
 
     const getLocationOptions = (inventoryType, locationType = 'to') => {
         const opts = [];
-
-        if (inventoryType === 'STOCK_IN' && locationType === 'to') {
+        const addWarehouses = () => {
             opts.push({ value: '', label: 'WAREHOUSES', isGroup: true });
             warehouses.forEach(wh => {
                 opts.push({ value: `warehouse|${wh.id}`, label: `${wh.warehouseName} (${wh.warehouseCode})` });
             });
-            return opts;
-        }
+        };
+        const addBranches = () => {
+            opts.push({ value: '', label: 'BRANCHES', isGroup: true });
+            branches.forEach(branch => {
+                opts.push({ value: `branch|${branch.id}`, label: `${branch.branchName} (${branch.branchCode})` });
+            });
+        };
+
+        if (inventoryType === 'STOCK_IN' && locationType === 'to') { addWarehouses(); return opts; }
 
         if (inventoryType === 'RETURN') {
-            if (locationType === 'from') {
-                opts.push({ value: '', label: 'BRANCHES', isGroup: true });
-                branches.forEach(branch => {
-                    opts.push({ value: `branch|${branch.id}`, label: `${branch.branchName} (${branch.branchCode})` });
-                });
-                opts.push({ value: '', label: 'WAREHOUSES', isGroup: true });
-                warehouses.forEach(wh => {
-                    opts.push({ value: `warehouse|${wh.id}`, label: `${wh.warehouseName} (${wh.warehouseCode})` });
-                });
-                return opts;
-            } else {
-                opts.push({ value: '', label: 'WAREHOUSES', isGroup: true });
-                warehouses.forEach(wh => {
-                    opts.push({ value: `warehouse|${wh.id}`, label: `${wh.warehouseName} (${wh.warehouseCode})` });
-                });
-                return opts;
-            }
-        }
-
-        if (inventoryType === 'DAMAGE' && locationType === 'to') {
-            opts.push({ value: '', label: 'WAREHOUSES', isGroup: true });
-            warehouses.forEach(wh => {
-                opts.push({ value: `warehouse|${wh.id}`, label: `${wh.warehouseName} (${wh.warehouseCode})` });
-            });
+            if (locationType === 'from') { addBranches(); addWarehouses(); }
+            else { addWarehouses(); }
             return opts;
         }
 
+        if (inventoryType === 'DAMAGE' && locationType === 'to') { addWarehouses(); return opts; }
+
         if (inventoryType === 'TRANSFER') {
-            if (locationType === 'from') {
-                opts.push({ value: '', label: 'WAREHOUSES', isGroup: true });
-                warehouses.forEach(wh => {
-                    opts.push({ value: `warehouse|${wh.id}`, label: `${wh.warehouseName} (${wh.warehouseCode})` });
-                });
-                return opts;
-            } else {
-                opts.push({ value: '', label: 'WAREHOUSES', isGroup: true });
-                warehouses.forEach(wh => {
-                    opts.push({ value: `warehouse|${wh.id}`, label: `${wh.warehouseName} (${wh.warehouseCode})` });
-                });
-                opts.push({ value: '', label: 'BRANCHES', isGroup: true });
-                branches.forEach(branch => {
-                    opts.push({ value: `branch|${branch.id}`, label: `${branch.branchName} (${branch.branchCode})` });
-                });
-                return opts;
-            }
+            if (locationType === 'from') { addWarehouses(); }
+            else { addWarehouses(); addBranches(); }
+            return opts;
         }
 
         return opts;
@@ -107,125 +85,91 @@ const InventoryForm = ({
         };
 
         if (p.variations && p.variations.length > 0) {
-            return p.variations.map(v => {
-                const uniqueId = `${p.id}_${v.id}`;
-                const truncatedName = truncateProductName(p.productName);
-                const upc = v.upc || p.upc || 'No UPC';
-                const sku = v.sku || p.sku || 'No SKU';
-                const displayName = truncatedName;
-
-                return {
-                    id: uniqueId,
-                    parentProductId: p.id,
-                    variationId: v.id,
-                    originalProductId: p.id,
-                    originalVariationId: v.id,
-                    name: displayName,
-                    subLabel: v.combinationDisplay || 'Variation',
-                    fullName: p.productName,
-                    upc: upc,
-                    sku: sku,
-                    price: v.price || p.price,
-                    isVariation: true
-                };
-            });
-        } else {
-            const uniqueId = `prod_${p.id}`;
-            const truncatedName = truncateProductName(p.productName);
-            const upc = p.upc || 'No UPC';
-            const sku = p.sku || 'No SKU';
-            const displayName = truncatedName;
-
-            return [{
-                id: uniqueId,
+            return p.variations.map(v => ({
+                id: `${p.id}_${v.id}`,
                 parentProductId: p.id,
-                variationId: null,
+                variationId: v.id,
                 originalProductId: p.id,
-                originalVariationId: null,
-                name: displayName,
-                subLabel: 'No variations',
+                originalVariationId: v.id,
+                name: truncateProductName(p.productName),
+                subLabel: v.combinationDisplay || 'Variation',
                 fullName: p.productName,
-                upc: upc,
-                sku: sku,
-                price: p.price,
-                isVariation: false
-            }];
+                upc: v.upc || p.upc || 'No UPC',
+                sku: v.sku || p.sku || 'No SKU',
+                price: v.price || p.price,
+                isVariation: true
+            }));
         }
+        return [{
+            id: `prod_${p.id}`,
+            parentProductId: p.id,
+            variationId: null,
+            originalProductId: p.id,
+            originalVariationId: null,
+            name: truncateProductName(p.productName),
+            subLabel: 'No variations',
+            fullName: p.productName,
+            upc: p.upc || 'No UPC',
+            sku: p.sku || 'No SKU',
+            price: p.price,
+            isVariation: false
+        }];
     });
 
     const getItemStockInfo = (itemIndex, productId, variationId) => {
-        let locationId = null;
-        const actualProductId = productId;
+        const createStockKey = (locId) => variationId
+            ? `${itemIndex}_${productId}_${variationId}_${locId}`
+            : `${itemIndex}_${productId}_${locId}`;
+        const pick = (store, key) => (store && !Array.isArray(store)) ? store[key] : store?.__cache?.[key];
 
-        const createStockKey = (locId) => {
-            return variationId
-                ? `${itemIndex}_${actualProductId}_${variationId}_${locId}`
-                : `${itemIndex}_${actualProductId}_${locId}`;
-        };
-
-        if (formData.fromWarehouseId) {
-            const key = createStockKey(formData.fromWarehouseId);
-            return (warehouseStocks && !Array.isArray(warehouseStocks)) ? warehouseStocks[key] : warehouseStocks?.__cache?.[key];
-        } else if (formData.fromBranchId) {
-            const key = createStockKey(formData.fromBranchId);
-            return (branchStocks && !Array.isArray(branchStocks)) ? branchStocks[key] : branchStocks?.__cache?.[key];
-        } else if (formData.toWarehouseId) {
-            const key = createStockKey(formData.toWarehouseId);
-            return (warehouseStocks && !Array.isArray(warehouseStocks)) ? warehouseStocks[key] : warehouseStocks?.__cache?.[key];
-        } else if (formData.toBranchId) {
-            const key = createStockKey(formData.toBranchId);
-            return (branchStocks && !Array.isArray(branchStocks)) ? branchStocks[key] : branchStocks?.__cache?.[key];
-        }
-
+        if (formData.fromWarehouseId) return pick(warehouseStocks, createStockKey(formData.fromWarehouseId));
+        if (formData.fromBranchId) return pick(branchStocks, createStockKey(formData.fromBranchId));
+        if (formData.toWarehouseId) return pick(warehouseStocks, createStockKey(formData.toWarehouseId));
+        if (formData.toBranchId) return pick(branchStocks, createStockKey(formData.toBranchId));
         return null;
     };
 
+    const gridCols = needsFromLocation ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+    const isDamage = formData.inventoryType === 'DAMAGE';
+
     return (
-        <form className="px-6 py-4 flex-1 min-h-0 overflow-y-auto flex flex-col">
-            <div className="space-y-3">
+        <form className="px-5 py-4 flex-1 min-h-0 overflow-y-auto" onSubmit={(e) => e.preventDefault()}>
+            <div className="space-y-4">
                 {/* Inventory Type */}
                 <div>
-                    <h3 className="text-lg font-semibold mb-4">Inventory Type</h3>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <span className={labelCls}>Inventory Type</span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {INVENTORY_TYPES.map(t => (
                             <button
                                 type="button"
                                 key={t.value}
                                 onClick={() => onInventoryTypeChange(t.value)}
-                                className={`px-4 py-2 rounded border-2 text-left transition ${formData.inventoryType === t.value
-                                    ? `border-${t.color}-500 bg-${t.color}-50 text-${t.color}-700`
-                                    : 'border-gray-200 hover:border-gray-300'
+                                className={`px-3 py-1.5 rounded border text-left text-sm transition ${formData.inventoryType === t.value
+                                    ? 'border-gray-900 bg-gray-100 text-gray-900 font-semibold'
+                                    : 'border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
                                     }`}
                             >
-                                <div className="font-semibold">{t.label}</div>
+                                {t.label}
                             </button>
                         ))}
                     </div>
                 </div>
 
-                {/* Locations */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Locations + details in one compact grid */}
+                <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridCols} gap-3`}>
                     {needsFromLocation && (
-                        <div className="p-5 bg-red-50 rounded border border-red-200">
-                            <label className="block font-medium mb-2 text-red-800">From Location *</label>
+                        <div className={ddFix}>
+                            <label className={labelCls}>From Location *</label>
                             <GroupedSearchableDropdown
                                 options={getLocationOptions(formData.inventoryType, 'from')}
                                 value={formData.fromWarehouseId ? `warehouse|${formData.fromWarehouseId}` : formData.fromBranchId ? `branch|${formData.fromBranchId}` : ''}
                                 onChange={val => onLocationChange('from', val)}
-                                placeholder="Select source location..."
+                                placeholder="Select source..."
                             />
                         </div>
                     )}
-                    <div className={`p-5 rounded border ${formData.inventoryType === 'DAMAGE'
-                        ? 'bg-red-50 border-red-200 col-span-2'
-                        : needsFromLocation
-                            ? 'bg-orange-50 border-orange-200'
-                            : 'bg-orange-50 border-orange-200 col-span-2'
-                        }`}>
-                        <label className={`block font-medium mb-2 ${formData.inventoryType === 'DAMAGE' ? 'text-red-800' : 'text-orange-800'
-                            }`}>
-                            To Location *
-                        </label>
+                    <div className={ddFix}>
+                        <label className={labelCls}>{isDamage ? 'Location of damaged items *' : 'To Location *'}</label>
                         <GroupedSearchableDropdown
                             options={getLocationOptions(formData.inventoryType, 'to')}
                             value={formData.toWarehouseId ? `warehouse|${formData.toWarehouseId}` : formData.toBranchId ? `branch|${formData.toBranchId}` : ''}
@@ -233,15 +177,8 @@ const InventoryForm = ({
                             placeholder="Select destination..."
                         />
                     </div>
-                </div>
-
-                {/* Details */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label className="block font-medium mb-2">
-                            <Calendar className="inline mr-2" size={18} />
-                            Date Processed*
-                        </label>
+                        <label className={labelCls}>Date Processed *</label>
                         <input
                             type="date"
                             value={formData.dateProcessed ? formData.dateProcessed.slice(0, 10) : ''}
@@ -252,118 +189,99 @@ const InventoryForm = ({
                                 setFormData(prev => ({ ...prev, dateProcessed: `${e.target.value}${existingTime}` }));
                             }}
                             required
-                            className="w-full px-4 py-3 border rounded focus:ring-2 focus:ring-orange-500"
+                            className={inputCls}
                         />
                     </div>
                     <div>
-                        <label className="block font-medium mb-2">
-                            <User className="inline mr-2" size={18} />
-                            Processed By *
-                        </label>
+                        <label className={labelCls}>Processed By *</label>
                         <input
                             type="text"
                             value={formData.processedBy}
                             onChange={e => setFormData(prev => ({ ...prev, processedBy: e.target.value }))}
                             required
                             placeholder="Name"
-                            className="w-full px-4 py-3 border rounded focus:ring-2 focus:ring-orange-500"
-                        />
-                    </div>
-                    {(modalMode === 'edit' && selectedInventory?.status === 'PENDING') && (
-                        <div className="md:col-span-2">
-                            <label className="block font-medium mb-2">
-                                <User className="inline mr-2" size={18} />
-                                Confirmed By (Optional - defaults to current user)
-                            </label>
-                            <input
-                                type="text"
-                                value={formData.confirmedBy || ''}
-                                onChange={e => setFormData(prev => ({ ...prev, confirmedBy: e.target.value }))}
-                                placeholder={getCurrentUser() || 'Current User'}
-                                className="w-full px-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500"
-                            />
-                            <p className="text-xs text-gray-500 mt-1">
-                                Leave empty to use current user: {getCurrentUser() || 'Current User'}
-                            </p>
-                        </div>
-                    )}
-                    <div className="md:col-span-2">
-                        <label className="block font-medium mb-2">
-                            <MessageSquare className="inline mr-2" size={18} />
-                            Remarks
-                        </label>
-                        <textarea
-                            rows={3}
-                            value={formData.remarks}
-                            onChange={e => setFormData(prev => ({ ...prev, remarks: e.target.value }))}
-                            className="w-full px-4 py-3 border rounded focus:ring-2 focus:ring-orange-500"
+                            className={inputCls}
                         />
                     </div>
                 </div>
 
-                {/* Products Section */}
+                {(modalMode === 'edit' && selectedInventory?.status === 'PENDING') && (
+                    <div>
+                        <label className={labelCls}>Confirmed By (optional, defaults to {getCurrentUser() || 'current user'})</label>
+                        <input
+                            type="text"
+                            value={formData.confirmedBy || ''}
+                            onChange={e => setFormData(prev => ({ ...prev, confirmedBy: e.target.value }))}
+                            placeholder={getCurrentUser() || 'Current User'}
+                            className={inputCls}
+                        />
+                    </div>
+                )}
+
                 <div>
-                    <div className="mb-4">
-                        <label className="block text-lg font-semibold mb-4">
-                            <Package className="inline mr-2" size={20} />
-                            Add Products *
-                            {(formData.toWarehouseId || formData.toBranchId || formData.fromWarehouseId || formData.fromBranchId) && (
-                                <span className="ml-2 text-sm font-normal text-gray-700">
-                                    (
-                                    {[
-                                        formData.fromWarehouseId && `From: ${warehouses.find(w => w.id === formData.fromWarehouseId)?.warehouseName}`,
-                                        formData.fromBranchId && `From: ${branches.find(b => b.id === formData.fromBranchId)?.branchName}`,
-                                        formData.toWarehouseId && `To: ${warehouses.find(w => w.id === formData.toWarehouseId)?.warehouseName}`,
-                                        formData.toBranchId && `To: ${branches.find(b => b.id === formData.toBranchId)?.branchName}`
-                                    ].filter(Boolean).join(' → ')}
-                                    )
-                                </span>
-                            )}
-                        </label>
+                    <label className={labelCls}>Remarks</label>
+                    <textarea
+                        rows={2}
+                        value={formData.remarks}
+                        onChange={e => setFormData(prev => ({ ...prev, remarks: e.target.value }))}
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-gray-400 focus:border-gray-400 outline-none resize-none"
+                    />
+                </div>
 
-
-
-                        {/* Product Selection Row */}
-                        <div className="mb-4">
-                            <VariationSearchableDropdown
-                                options={productOptions}
-                                value={selectedProductForAdd}
-                                onChange={(value) => setSelectedProductForAdd(value)}
-                                placeholder="Select Product to Add..."
-                                required={false}
-                                formData={formData}
-                                index={-1}
-                                warehouseStocks={warehouseStocks}
-                                branchStocks={branchStocks}
-                                loadingStocks={loadingStocks}
-                                onAddProduct={onAddProduct}
-                            />
-                        </div>
+                {/* Products */}
+                <div>
+                    <div className="flex flex-wrap items-baseline gap-2 mb-1">
+                        <span className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                            <Package size={15} /> Products *
+                        </span>
+                        {(formData.toWarehouseId || formData.toBranchId || formData.fromWarehouseId || formData.fromBranchId) && (
+                            <span className="text-xs text-gray-500">
+                                {[
+                                    formData.fromWarehouseId && `From: ${warehouses.find(w => w.id === formData.fromWarehouseId)?.warehouseName}`,
+                                    formData.fromBranchId && `From: ${branches.find(b => b.id === formData.fromBranchId)?.branchName}`,
+                                    formData.toWarehouseId && `To: ${warehouses.find(w => w.id === formData.toWarehouseId)?.warehouseName}`,
+                                    formData.toBranchId && `To: ${branches.find(b => b.id === formData.toBranchId)?.branchName}`
+                                ].filter(Boolean).join(' → ')}
+                            </span>
+                        )}
                     </div>
 
-                    {/* Items Table */}
+                    <div className="mb-3">
+                        <VariationSearchableDropdown
+                            options={productOptions}
+                            value={selectedProductForAdd}
+                            onChange={(value) => setSelectedProductForAdd(value)}
+                            placeholder="Select Product to Add..."
+                            required={false}
+                            formData={formData}
+                            index={-1}
+                            warehouseStocks={warehouseStocks}
+                            branchStocks={branchStocks}
+                            loadingStocks={loadingStocks}
+                            onAddProduct={onAddProduct}
+                        />
+                    </div>
+
                     {formData.items.length === 0 ? (
-                        <div className="text-center py-10 bg-white rounded text-gray-500 border-2 border-dashed border-gray-300">
-                            <Package size={48} className="mx-auto mb-3 text-gray-400" />
-                            <p className="font-medium">No products added yet</p>
-                            <p className="text-sm">Select a product above and click "Add Product" to start</p>
+                        <div className="text-center py-6 rounded text-gray-500 border border-dashed border-gray-300">
+                            <Package size={28} className="mx-auto mb-1 text-gray-300" />
+                            <p className="text-sm font-medium">No products added yet</p>
+                            <p className="text-xs">Select a product above to start</p>
                         </div>
                     ) : (
-                        <div className="h-[600px] overflow-auto rounded border border-gray-200">
-                            <table className="w-full">
-                                <thead className="bg-white border-b border-gray-200 sticky top-0 z-10">
+                        <div className="max-h-[45vh] overflow-auto rounded border border-gray-200">
+                            <table className="w-full text-sm">
+                                <thead className="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
                                     <tr>
-                                        <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase w-10">Number</th>
-                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Product Name</th>
-                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Variation</th>
-                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">SKU / UPC</th>
-                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Stock</th>
-                                        <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Type</th>
-                                        <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase w-44">Quantity</th>
-                                        <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase w-20">Action</th>
+                                        <th className="px-3 py-2 text-center text-[11px] font-semibold text-gray-500 uppercase w-10">#</th>
+                                        <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase">Product</th>
+                                        <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase">SKU / UPC</th>
+                                        <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase">Stock</th>
+                                        <th className="px-3 py-2 text-center text-[11px] font-semibold text-gray-500 uppercase w-36">Quantity</th>
+                                        <th className="px-3 py-2 text-center text-[11px] font-semibold text-gray-500 uppercase w-12"></th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-200 bg-white">
+                                <tbody className="divide-y divide-gray-100 bg-white">
                                     {formData.items.map((item, i) => {
                                         const liveOption = productOptions.find(opt =>
                                             Number(opt.parentProductId) === Number(item.productId) &&
@@ -382,125 +300,80 @@ const InventoryForm = ({
                                         };
                                         const stockInfo = getItemStockInfo(i, item.productId, item.variationId);
                                         const selectedLocation = formData.fromWarehouseId || formData.fromBranchId || formData.toWarehouseId || formData.toBranchId;
+                                        const exceeds = stockInfo && item.quantity > (stockInfo.availableQuantity ?? stockInfo.quantity) && formData.inventoryType !== 'STOCK_IN';
 
                                         return (
-                                            <tr key={`item-${i}-${item.productId || 'new'}-${item.variationId || 'none'}`} className="hover:bg-white">
-                                                <td className="px-4 py-3 text-center text-sm text-gray-400 font-medium align-top">{i + 1}</td>
-                                                {/* Product Name */}
-                                                <td className="px-4 py-3">
-                                                    {selectedOption ? (
-                                                        <div className="font-semibold text-gray-900">
-                                                            {selectedOption.fullName}
-                                                        </div>
-                                                    ) : (
-                                                        <div className="text-gray-500 italic">Product not found</div>
+                                            <tr key={`item-${i}-${item.productId || 'new'}-${item.variationId || 'none'}`} className="hover:bg-gray-50">
+                                                <td className="px-3 py-2 text-center text-xs text-gray-400 align-top">{i + 1}</td>
+
+                                                <td className="px-3 py-2 align-top">
+                                                    <div className="font-medium text-gray-900 leading-tight">{selectedOption.fullName}</div>
+                                                    {selectedOption.subLabel && selectedOption.subLabel !== 'No variations' && (
+                                                        <div className="text-xs text-gray-500 mt-0.5">{selectedOption.subLabel}</div>
                                                     )}
                                                 </td>
 
-                                                {/* Variation */}
-                                                <td className="px-4 py-3">
-                                                    {selectedOption && selectedOption.subLabel && selectedOption.subLabel !== 'No variations' ? (
-                                                        <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                                                            {selectedOption.subLabel}
-                                                        </span>
-                                                    ) : (
-                                                        <span className="text-sm text-gray-400">None</span>
-                                                    )}
+                                                <td className="px-3 py-2 align-top text-xs text-gray-600 whitespace-nowrap">
+                                                    <div>{selectedOption.sku || 'N/A'}</div>
+                                                    <div className="text-gray-400">{selectedOption.upc || 'N/A'}</div>
                                                 </td>
 
-                                                {/* SKU / UPC */}
-                                                <td className="px-4 py-3 text-left">
-                                                    {selectedOption && (
-                                                        <div className="text-sm space-y-1">
-                                                            <div className="font-medium text-gray-700 whitespace-nowrap">{selectedOption.sku || 'N/A'}</div>
-                                                            <div className="font-medium text-gray-700 whitespace-nowrap">{selectedOption.upc || 'N/A'}</div>
-                                                        </div>
-                                                    )}
-                                                </td>
-
-                                                {/* Stock (Available / Total) */}
-                                                <td className="px-4 py-3">
+                                                <td className="px-3 py-2 align-top">
                                                     {selectedLocation && stockInfo ? (
-                                                        <div className="text-sm space-y-1">
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-gray-600">Available:</span>
-                                                                <span className={`font-bold ${item.quantity > (stockInfo.availableQuantity ?? stockInfo.quantity) && formData.inventoryType !== 'STOCK_IN' ? 'text-red-600' : 'text-gray-700'
-                                                                    }`}>
+                                                        <div className="text-xs space-y-0.5 whitespace-nowrap">
+                                                            <div>
+                                                                <span className="text-gray-500">Available: </span>
+                                                                <span className={`font-semibold ${exceeds ? 'text-red-600' : 'text-gray-800'}`}>
                                                                     {fmtNum(stockInfo.availableQuantity ?? stockInfo.quantity ?? 0)}
                                                                 </span>
                                                             </div>
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="text-gray-600">Total:</span>
-                                                                <span className="font-semibold text-gray-700">{fmtNum(stockInfo.quantity)}</span>
+                                                            <div>
+                                                                <span className="text-gray-500">Total: </span>
+                                                                <span className="font-medium text-gray-700">{fmtNum(stockInfo.quantity)}</span>
+                                                                {stockInfo.reservedQuantity > 0 && (
+                                                                    <span className="text-gray-400"> · Reserved {fmtNum(stockInfo.reservedQuantity)}</span>
+                                                                )}
                                                             </div>
-                                                            {stockInfo.reservedQuantity > 0 && (
-                                                                <div className="flex items-center gap-2">
-                                                                    <span className="text-gray-600">Reserved:</span>
-                                                                    <span className="font-semibold text-gray-700">{fmtNum(stockInfo.reservedQuantity)}</span>
-                                                                </div>
-                                                            )}
-                                                            {item.quantity > (stockInfo.availableQuantity ?? stockInfo.quantity) && formData.inventoryType !== 'STOCK_IN' && (
-                                                                <div className="flex items-center gap-1 text-gray-700 text-xs font-medium mt-1">
-                                                                    <AlertCircle size={12} />
-                                                                    Exceeds stock!
+                                                            {exceeds && (
+                                                                <div className="flex items-center gap-1 text-red-600 font-medium">
+                                                                    <AlertCircle size={11} /> Exceeds stock
                                                                 </div>
                                                             )}
                                                         </div>
                                                     ) : selectedLocation && loadingStocks[`${i}_${item.productId}_${item.variationId}`] ? (
-                                                        <div className="text-xs text-orange-600 italic flex items-center gap-2">
-                                                            <div className="w-3 h-3 border-2 border-orange-600 border-t-transparent rounded-full animate-spin"></div>
+                                                        <div className="text-xs text-gray-500 italic flex items-center gap-1.5">
+                                                            <div className="w-3 h-3 border-2 border-gray-500 border-t-transparent rounded-full animate-spin"></div>
                                                             Loading...
                                                         </div>
                                                     ) : !selectedLocation ? (
-                                                        <div className="text-xs text-yellow-700 italic">
-                                                            Select location
-                                                        </div>
+                                                        <div className="text-xs text-gray-500 italic">Select location</div>
                                                     ) : (
-                                                        <div className="text-xs text-gray-500 italic">
-                                                            No data
-                                                        </div>
+                                                        <div className="text-xs text-gray-400 italic">No data</div>
                                                     )}
                                                 </td>
 
-                                                {/* Product Type */}
-                                                <td className="px-4 py-3">
-                                                    {selectedOption && (
-                                                        selectedOption.isVariation ? (
-                                                            <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                                                                With Variations
-                                                            </span>
-                                                        ) : (
-                                                            <span className="text-sm font-medium text-gray-400 whitespace-nowrap">
-                                                                No Variations
-                                                            </span>
-                                                        )
-                                                    )}
-                                                </td>
-
-                                                {/* Quantity */}
-                                                <td className="px-4 py-3">
+                                                <td className="px-3 py-2 align-top">
                                                     <input
                                                         type="text"
                                                         inputMode="numeric"
                                                         value={formatQtyInput(item.quantity)}
                                                         onChange={e => onItemChange(i, 'quantity', parseQtyInput(e.target.value))}
                                                         required
-                                                        className={`w-full px-3 py-2 border rounded text-center font-semibold min-w-[140px] ${stockInfo && item.quantity > (stockInfo.availableQuantity ?? stockInfo.quantity) && formData.inventoryType !== 'STOCK_IN'
+                                                        className={`w-full h-8 px-2 border rounded text-center text-sm font-semibold outline-none focus:ring-2 focus:ring-gray-400 ${exceeds
                                                             ? 'border-red-300 bg-red-50 text-red-900'
                                                             : 'border-gray-300'
                                                             }`}
                                                     />
                                                 </td>
 
-                                                {/* Action */}
-                                                <td className="px-4 py-3 text-center">
+                                                <td className="px-3 py-2 text-center align-top">
                                                     <button
                                                         type="button"
                                                         onClick={() => onRemoveItem(i)}
-                                                        className="p-2 text-red-600 hover:bg-red-50 rounded transition"
+                                                        className="p-1.5 text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded transition"
                                                         title="Remove item"
                                                     >
-                                                        <Trash2 size={18} />
+                                                        <Trash2 size={15} />
                                                     </button>
                                                 </td>
                                             </tr>

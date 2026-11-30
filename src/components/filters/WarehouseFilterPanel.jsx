@@ -44,7 +44,7 @@ const WarehouseFilterPanel = ({
     <div className="bg-white p-0 py-1 mb-1 flex-shrink-0">
       <div className="flex flex-nowrap items-center gap-1.5">
         {canWarehouse && (
-          <div className="w-52 h-8">
+          <div className="flex-1 min-w-[110px] max-w-[208px] h-8">
             <SearchableWarehouseDropdown
               warehouses={warehouses}
               value={filters.warehouse}
@@ -55,14 +55,14 @@ const WarehouseFilterPanel = ({
         )}
 
         {canQuantity && (
-          <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2">
+          <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2 flex-shrink-0">
             <span className="text-[11px] text-gray-400 whitespace-nowrap pl-0.5">Stock</span>
             <input
               type="number"
               placeholder="Min"
               value={filters.minQty}
               onChange={(e) => updateFilter('minQty', e.target.value)}
-              className="w-16 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-12 h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
             <input
@@ -70,32 +70,32 @@ const WarehouseFilterPanel = ({
               placeholder="Max"
               value={filters.maxQty}
               onChange={(e) => updateFilter('maxQty', e.target.value)}
-              className="w-16 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-12 h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
             />
           </div>
         )}
 
         {canDate && (
-          <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2">
+          <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2 flex-shrink-0">
             <span className="text-[11px] text-gray-400 whitespace-nowrap pl-0.5">Date</span>
             <input
               type="date"
               value={filters.startDate}
               onChange={(e) => updateFilter('startDate', e.target.value)}
-              className="w-32 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-[108px] h-full px-0.5 text-xs border-0 focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
             <input
               type="date"
               value={filters.endDate}
               onChange={(e) => updateFilter('endDate', e.target.value)}
-              className="w-32 h-full px-1.5 text-sm border-0 focus:outline-none focus:ring-0"
+              className="w-[108px] h-full px-0.5 text-xs border-0 focus:outline-none focus:ring-0"
             />
           </div>
         )}
 
         {canProduct && (
-          <div className="w-[300px] max-w-full flex-shrink-0 [&>div>button]:!h-8 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!px-2 [&>div>button]:!text-sm [&>div>button>span]:!truncate [&>div>button>span]:!whitespace-nowrap">
+          <div className="flex-1 min-w-[120px] max-w-[300px] [&>div>button]:!h-8 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!px-2 [&>div>button]:!text-sm [&>div>button>span]:!truncate [&>div>button>span]:!whitespace-nowrap">
             <ProductMultiSelectDropdown
               options={productOptions}
               selectedIds={selectedKeys}

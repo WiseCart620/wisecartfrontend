@@ -75,7 +75,7 @@ const ProductMultiSelectDropdown = ({
                 onClick={() => !disabled && setOpen(o => !o)}
                 className={`w-full min-h-[36px] flex items-center justify-between gap-2 px-3 py-1.5 text-sm text-left border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500 ${disabled ? 'bg-gray-100 cursor-not-allowed text-gray-400' : 'bg-white'}`}
             >
-                <span className={`flex-1 min-w-0 whitespace-normal break-words ${disabled ? 'text-gray-400' : selectedIds.length ? 'text-gray-900' : 'text-gray-400'}`}>
+                <span title={label} className={`flex-1 min-w-0 truncate ${disabled ? 'text-gray-400' : selectedIds.length ? 'text-gray-900' : 'text-gray-400'}`}>
                     {label}
                 </span>
                 <div className="flex items-center gap-1 flex-shrink-0">

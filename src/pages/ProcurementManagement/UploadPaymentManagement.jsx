@@ -8,10 +8,13 @@ import {
 import toast, { Toaster } from 'react-hot-toast';
 import { api } from '../../services/api';
 import LoadingOverlay from '../../components/common/LoadingOverlay';
+import Pagination from '../../components/common/Pagination';
+import useFitPageSize from '../../hooks/ui/useFitPageSize';
 import { getFileUrl, getPlaceholderImage, getFileDownloadUrl } from '../../utils/fileUtils';
 import { philippineBanks } from '../../utils/philippineBanks';
 import ShippingModal from '../../components/modals/ProcurementModals/ShippingModal';
 import OthersModal from '../../components/modals/ProcurementModals/OthersModal';
+import { RowActionsMenu } from '../../components/common/RowPopovers';
 
 
 
@@ -60,6 +63,9 @@ const UploadPaymentManagement = () => {
     const [loading, setLoading] = useState(false);
     const [actionLoading, setActionLoading] = useState(false);
     const [searchPayment, setSearchPayment] = useState('');
+    const [payPage, setPayPage] = useState(1);
+    const [payTableRef, payPageSize] = useFitPageSize(41);
+    const [statusFilter, setStatusFilter] = useState('ALL');
     const [viewingPO, setViewingPO] = useState(null);
     const [editingPO, setEditingPO] = useState(null);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -430,10 +436,12 @@ const UploadPaymentManagement = () => {
         );
     };
 
-    const filteredPaymentOrders = paymentOrders.filter(po =>
+    const searchedPaymentOrders = paymentOrders.filter(po =>
         po.controlNumber?.toLowerCase().includes(searchPayment.toLowerCase()) ||
         (po.items && po.items.some(item => item.productName?.toLowerCase().includes(searchPayment.toLowerCase())))
     );
+
+    const filteredPaymentOrders = searchedPaymentOrders.filter(po => statusFilter === 'ALL' || po.paymentStatus === statusFilter);
 
     if (loading) {
         return (
@@ -446,148 +454,141 @@ const UploadPaymentManagement = () => {
     return (
         <>
             <LoadingOverlay show={isLoadingOverlay} message={loadingMessage} />
-            <div className="p-6 max-w-full mx-auto px-8">
+            <div className="flex-1 min-h-0 flex flex-col">
                 <Toaster position="top-right" />
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">Payment of Purchase Orders</h1>
-                    <p className="text-gray-600 mt-1">Manage purchase order payments</p>
-                </div>
+                {(() => {
+                    const PAY_PAGE_SIZE = payPageSize;
+                    const q = searchPayment.toLowerCase();
+                    const list = paymentOrders.filter(po =>
+                        (po.controlNumber?.toLowerCase().includes(q) ||
+                            (po.items && po.items.some(item => item.productName?.toLowerCase().includes(q)))) &&
+                        (statusFilter === 'ALL' || po.paymentStatus === statusFilter)
+                    );
+                    const totalPages = Math.max(1, Math.ceil(list.length / PAY_PAGE_SIZE));
+                    const safePage = Math.min(payPage, totalPages);
+                    const startIdx = (safePage - 1) * PAY_PAGE_SIZE;
+                    const pageRows = list.slice(startIdx, startIdx + PAY_PAGE_SIZE);
 
-                <div>
-                    <div className="flex-1 relative mb-6">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                        <input
-                            type="text"
-                            placeholder="Search by control number or product..."
-                            value={searchPayment}
-                            onChange={(e) => setSearchPayment(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500"
-                        />
-                    </div>
+                    return (
+                        <>
+                            <div className="flex items-center gap-2 mb-2 flex-shrink-0">
+                                <div className="relative w-full max-w-xs">
+                                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+                                    <input
+                                        type="text"
+                                        placeholder="Search control no. or product..."
+                                        value={searchPayment}
+                                        onChange={(e) => { setSearchPayment(e.target.value); setPayPage(1); }}
+                                        className="w-full pl-8 pr-3 h-8 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                    />
+                                </div>
+                                <select
+                                    value={statusFilter}
+                                    onChange={(e) => { setStatusFilter(e.target.value); setPayPage(1); }}
+                                    className="h-8 px-2 text-sm border border-gray-300 rounded bg-white focus:ring-2 focus:ring-orange-500"
+                                >
+                                    <option value="ALL">All Status</option>
+                                    <option value="PAYMENT_PENDING">Payment Pending</option>
+                                    <option value="PARTIAL_PAID">Partial Paid</option>
+                                    <option value="FULL_PAID">Fully Paid</option>
+                                </select>
+                            </div>
 
-                    <div className="bg-white rounded-xl shadow-sm overflow-hidden table-panel">
-                        <div className="overflow-x-auto table-fit">
-                            <table className="w-full">
-                                <thead className="bg-white border-b">
-                                    <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Control #</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Supplier</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Total Amount (WAC)</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Paid</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Percentage</th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Status</th>
-                                        <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-200">
-                                    {filteredPaymentOrders.length === 0 ? (
-                                        <tr>
-                                            <td colSpan="7" className="px-6 py-8 text-center text-gray-500">
-                                                No payment orders found
-                                            </td>
-                                        </tr>
-                                    ) : (
-                                        filteredPaymentOrders.map((po) => {
-                                            const totalAmountWAC_USD = po.totalAmount || 0;
-
-                                            const productPaidPHP = po.totalPaid || 0;
-                                            const shippingCostPHP = po.shippingCostPhp || 0;
-                                            const otherChargesPHP = po.otherChargesPhp || 0;
-                                            const totalPaidPHP = productPaidPHP + shippingCostPHP + otherChargesPHP;
-
-                                            return (
-                                                <tr key={po.id} className="hover:bg-white">
-                                                    <td className="px-6 py-4 whitespace-nowrap">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-medium text-gray-900">{po.controlNumber}</span>
-                                                            {po.items && po.items.length > 0 && (
-                                                                <button
-                                                                    onClick={() => setViewingProducts(po)} style={ui(user, 'procurement_ui', 'po_products') ? undefined : { display: 'none' }}
-                                                                    className="p-1 text-orange-600 hover:bg-orange-50 rounded transition-colors"
-                                                                    title="View Products"
-                                                                >
-                                                                    <Package size={16} />
-                                                                </button>
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-gray-900 max-w-[180px] truncate" title={po.supplierName}>{po.supplierName}</td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="relative group inline-block">
-                                                            <span className="font-medium text-gray-900 cursor-default">
-                                                                ${formatNumberWithCommas(totalAmountWAC_USD.toFixed(2))}
-                                                            </span>
-                                                            <div className="absolute left-0 top-full mt-1 z-50 hidden group-hover:block bg-gray-800 text-white text-xs rounded px-3 py-2 whitespace-nowrap shadow-lg">
-                                                                <div>Product USD: ${formatNumberWithCommas(totalAmountWAC_USD.toFixed(2))}</div>
-                                                                <div>Paid PHP: ₱{formatNumberWithCommas(totalPaidPHP.toFixed(2))}</div>
-                                                                <div>Product PHP: ₱{formatNumberWithCommas(productPaidPHP.toFixed(2))}</div>
-                                                                <div>Shipping PHP: ₱{formatNumberWithCommas(shippingCostPHP.toFixed(2))}</div>
-                                                                <div>Other PHP: ₱{formatNumberWithCommas(otherChargesPHP.toFixed(2))}</div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-gray-900">
-                                                        ₱{formatNumberWithCommas(totalPaidPHP.toFixed(2))}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <div className="flex items-center gap-2">
-                                                            <div className="bg-gray-200 rounded-full h-2 w-16">
-                                                                <div
-                                                                    className="bg-green-600 rounded-full h-2 transition-all duration-300"
-                                                                    style={{ width: `${po.paymentStatus === 'FULL_PAID' ? 100 : Math.min((po.totalPaidDollar / po.totalAmount) * 100, 100)}%` }} />
-                                                            </div>
-                                                            <span className="text-sm text-gray-600">
-                                                                {po.paymentStatus === 'FULL_PAID' ? '100' : po.totalAmount > 0 ? Math.min((po.totalPaidDollar / po.totalAmount) * 100, 100).toFixed(0) : '0'}%
-                                                            </span>
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-6 py-4">{getPaymentStatusBadge(po.paymentStatus)}</td>
-                                                    <td className="px-6 py-4 text-right">
-                                                        <div className="flex items-center justify-end gap-2">
-                                                            <button
-                                                                onClick={() => handleViewPayments(po)} style={ui(user, 'procurement_ui', 'po_payments') ? undefined : { display: 'none' }}
-                                                                className="p-2 text-orange-600 hover:bg-orange-50 rounded"
-                                                                title="View Payments"
-                                                            >
-                                                                <FileText size={18} />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => { setShippingPO(po); setShowShippingModal(true); }} style={ui(user, 'procurement_ui', 'po_shipping') ? undefined : { display: 'none' }}
-                                                                className="p-2 text-orange-600 hover:bg-orange-50 rounded"
-                                                                title="Shipping Cost"
-                                                            >
-                                                                <Ship size={18} />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => handlePayNow(po)} style={ui(user, 'procurement_ui', 'po_pay') ? undefined : { display: 'none' }}
-                                                                disabled={isLoadingOverlay || po.paymentStatus === 'FULL_PAID'}
-                                                                className="p-2 text-orange-600 hover:bg-orange-50 rounded disabled:opacity-50 disabled:cursor-not-allowed"
-                                                                title={po.paymentStatus === 'FULL_PAID' ? 'Order is fully paid' : 'Product Cost'}
-                                                            >
-                                                                {isLoadingOverlay ? (
-                                                                    <Loader2 className="animate-spin" size={18} />
-                                                                ) : (
-                                                                    <Banknote size={18} />
-                                                                )}
-                                                            </button>
-                                                            <button
-                                                                onClick={() => { setOthersPO(po); setShowOthersModal(true); }} style={ui(user, 'procurement_ui', 'po_other') ? undefined : { display: 'none' }}
-                                                                className="p-2 text-orange-600 hover:bg-orange-50 rounded"
-                                                                title="Other Charges"
-                                                            >
-                                                                <MoreHorizontal size={18} />
-                                                            </button>
-                                                        </div>
-                                                    </td>
+                            <div className="bg-white overflow-hidden table-panel flex-1 min-h-0 flex flex-col">
+                                <div ref={payTableRef} className="overflow-auto table-fit flex-1 min-h-0">
+                                    <table className="w-full table-fixed">
+                                        <thead className="bg-white border-b">
+                                            <tr>
+                                                <th style={{ width: '10%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Control #</th>
+                                                <th className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Supplier</th>
+                                                <th style={{ width: '11%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Total (WAC)</th>
+                                                <th style={{ width: '12%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Paid</th>
+                                                <th style={{ width: '11%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Percentage</th>
+                                                <th style={{ width: '10%' }} className="px-3 py-2 text-left text-[11px] font-medium text-gray-500 uppercase">Status</th>
+                                                <th style={{ width: '112px' }} className="px-3 py-2 text-right text-[11px] font-medium text-gray-500 uppercase">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-200">
+                                            {list.length === 0 ? (
+                                                <tr>
+                                                    <td colSpan="7" className="px-3 py-8 text-center text-sm text-gray-500">No payment orders found</td>
                                                 </tr>
-                                            );
-                                        })
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                                            ) : (
+                                                pageRows.map((po) => {
+                                                    const totalAmountWAC_USD = po.totalAmount || 0;
+                                                    const productPaidPHP = po.totalPaid || 0;
+                                                    const shippingCostPHP = po.shippingCostPhp || 0;
+                                                    const otherChargesPHP = po.otherChargesPhp || 0;
+                                                    const totalPaidPHP = productPaidPHP + shippingCostPHP + otherChargesPHP;
+                                                    const pct = po.paymentStatus === 'FULL_PAID'
+                                                        ? 100
+                                                        : po.totalAmount > 0 ? Math.min((po.totalPaidDollar / po.totalAmount) * 100, 100) : 0;
+
+                                                    return (
+                                                        <tr key={po.id} className="hover:bg-gray-50">
+                                                            <td className="px-3 py-2 text-sm font-medium text-gray-900 truncate" title={po.controlNumber}>{po.controlNumber}</td>
+                                                            <td className="px-3 py-2 text-sm text-gray-900 break-words" title={po.supplierName}>{po.supplierName}</td>
+                                                            <td className="px-3 py-2">
+                                                                <div className="relative group inline-block">
+                                                                    <span className="text-sm font-medium text-gray-900 cursor-default">
+                                                                        ${formatNumberWithCommas(totalAmountWAC_USD.toFixed(2))}
+                                                                    </span>
+                                                                    <div className="absolute left-0 top-full mt-1 z-50 hidden group-hover:block bg-gray-800 text-white text-xs rounded px-3 py-2 whitespace-nowrap shadow-lg">
+                                                                        <div>Product USD: ${formatNumberWithCommas(totalAmountWAC_USD.toFixed(2))}</div>
+                                                                        <div>Paid PHP: ₱{formatNumberWithCommas(totalPaidPHP.toFixed(2))}</div>
+                                                                        <div>Product PHP: ₱{formatNumberWithCommas(productPaidPHP.toFixed(2))}</div>
+                                                                        <div>Shipping PHP: ₱{formatNumberWithCommas(shippingCostPHP.toFixed(2))}</div>
+                                                                        <div>Other PHP: ₱{formatNumberWithCommas(otherChargesPHP.toFixed(2))}</div>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-3 py-2 text-sm text-gray-900 truncate">₱{formatNumberWithCommas(totalPaidPHP.toFixed(2))}</td>
+                                                            <td className="px-3 py-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <div className="bg-gray-200 rounded-full h-1.5 w-12 flex-shrink-0">
+                                                                        <div className="bg-green-600 rounded-full h-1.5 transition-all duration-300" style={{ width: `${pct}%` }} />
+                                                                    </div>
+                                                                    <span className="text-xs text-gray-600">{pct.toFixed(0)}%</span>
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-3 py-2">{getPaymentStatusBadge(po.paymentStatus)}</td>
+                                                            <td className="px-3 py-2 text-right">
+                                                                <RowActionsMenu
+                                                                    primary={{ label: 'View', icon: FileText, onClick: () => handleViewPayments(po), hidden: !ui(user, 'procurement_ui', 'po_payments') }}
+                                                                    items={[
+                                                                        { label: 'Products', icon: Package, onClick: () => setViewingProducts(po), hidden: !(po.items && po.items.length > 0) || !ui(user, 'procurement_ui', 'po_products') },
+                                                                        { label: 'Shipping Cost', icon: Ship, onClick: () => { setShippingPO(po); setShowShippingModal(true); }, hidden: !ui(user, 'procurement_ui', 'po_shipping') },
+                                                                        { label: 'Product Cost', icon: Banknote, onClick: () => handlePayNow(po), disabled: isLoadingOverlay || po.paymentStatus === 'FULL_PAID', hidden: !ui(user, 'procurement_ui', 'po_pay') },
+                                                                        { label: 'Other Charges', icon: MoreHorizontal, onClick: () => { setOthersPO(po); setShowOthersModal(true); }, hidden: !ui(user, 'procurement_ui', 'po_other') },
+                                                                    ]}
+                                                                />
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            {list.length > 0 && (
+                                <div className="flex-shrink-0">
+                                    <Pagination
+                                        currentPage={safePage}
+                                        totalPages={totalPages}
+                                        onPageChange={setPayPage}
+                                        onNextPage={() => setPayPage(p => Math.min(p + 1, totalPages))}
+                                        onPrevPage={() => setPayPage(p => Math.max(p - 1, 1))}
+                                        showingStart={startIdx + 1}
+                                        showingEnd={Math.min(startIdx + PAY_PAGE_SIZE, list.length)}
+                                        totalItems={list.length}
+                                    />
+                                </div>
+                            )}
+                        </>
+                    );
+                })()}
 
                 {viewingPO && (
                     <ViewingModal
@@ -769,7 +770,7 @@ const ViewingModal = ({ po, onClose, onSubmit, getPaymentStatusBadge, getFileUrl
                                 <table className="w-full">
                                     <thead className="bg-gray-100 border-b">
                                         <tr>
-                                            <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
+                                            <th style={{ width: '14%' }} className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
                                             <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">SKU</th>
                                             <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">UPC</th>
                                             <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Variation</th>

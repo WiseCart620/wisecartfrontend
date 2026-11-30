@@ -72,7 +72,7 @@ const ColumnTogglePanel = ({ visible, cols, onChange, onClose }) => {
   return (
     <div
       ref={ref}
-      className="absolute right-0 top-full mt-1 z-30 bg-white border border-gray-200
+      className="absolute right-0 top-full mt-1 z-[60] bg-white border border-gray-200
                  rounded-xl shadow-xl p-4 w-56"
     >
       <div className="flex items-center justify-between mb-3">
@@ -190,7 +190,7 @@ const WarehouseStockTable = ({
             <button
               onClick={() => setShowAudit(true)} style={ui(user, 'inventory_ui', 'ws_audit') ? undefined : { display: 'none' }}
               title="Check the Delivered counter against deliveries"
-              className="flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded border bg-white border-gray-300 text-black hover:bg-gray-100"
+              className="flex items-center gap-1.5 px-2 h-8 text-xs whitespace-nowrap font-medium rounded border bg-white border-gray-300 text-black hover:bg-gray-100"
             >
               <PackageCheck size={13} />
               Audit Delivered
@@ -198,7 +198,7 @@ const WarehouseStockTable = ({
           )}
           <button
             onClick={() => setShowColPanel((v) => !v)} style={ui(user, 'inventory_ui', 'ws_movements') ? undefined : { display: 'none' }}
-            className={`flex items-center gap-1.5 px-3 h-8 text-xs font-medium rounded border transition
+            className={`flex items-center gap-1.5 px-2 h-8 text-xs whitespace-nowrap font-medium rounded border transition
               ${showColPanel || anyMovVisible
                 ? 'bg-gray-100 border-gray-400 text-black'
                 : 'bg-white border-gray-300 text-black hover:bg-gray-50'

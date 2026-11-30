@@ -661,10 +661,10 @@ const InventoryManagement = () => {
 
   return (
     <>
-      <div className="h-full flex flex-col overflow-hidden p-2 lg:p-3 max-w-full mx-auto">
+      <div className="h-full flex flex-col overflow-hidden px-2 pb-2 pt-0 lg:px-3 lg:pb-3 max-w-full mx-auto">
         <Toaster position="top-right" />
 
-        <div className="mb-2 flex flex-nowrap items-end justify-between gap-x-4 border-b border-gray-200 flex-shrink-0">
+        <div className="mb-1 flex flex-nowrap items-end justify-between gap-x-4 border-b border-gray-200 flex-shrink-0">
           <div className="pb-1">
             <h1 className="text-lg font-semibold text-gray-900 leading-tight">Inventory Records</h1>
           </div>
@@ -713,7 +713,7 @@ const InventoryManagement = () => {
               showVariationFilter={showVariationFilter}
               setShowVariationFilter={setShowVariationFilter}
               extra={
-                <div className="w-[260px] flex-shrink-0 [&>div>button]:!h-7 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!px-2 [&>div>button]:!text-xs [&>div>button>span]:!truncate [&>div>button>span]:!whitespace-nowrap">
+                <div className="flex-1 min-w-[110px] max-w-[260px] [&>div>button]:!h-7 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!px-2 [&>div>button]:!text-xs [&>div>button>span]:!truncate [&>div>button>span]:!whitespace-nowrap">
                   <label className="block text-[10px] text-gray-500 leading-tight">Product / UPC / SKU</label>
                   <ProductMultiSelectDropdown
                     options={productFilterOptions}

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   Package, Truck, Warehouse, ShoppingCart, Users, LayoutGrid,
   UserPlus, PackageSearch, PackageOpen, ChevronRight, ChevronLeft, ChevronDown,
-  Factory, ClipboardList, X, BookOpen, FileText,
+  Factory, ClipboardList, X, BookOpen, BarChart3, FileText,
   Briefcase, Coins, Landmark, CalendarDays, Percent, Wallet, Gift,
   LogOut, Shield, Search, Clock, FileSpreadsheet
 } from 'lucide-react';
@@ -12,7 +12,7 @@ import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../contex
 import { pageAllowed } from '../../utils/sidebarAccess';
 
 // File lives in /public, so it is served from the site root. Spaces and brackets are URL-encoded.
-const LOGO_SRC = '/WISECART%20Logo%20(8).png';
+const LOGO_SRC = '/wisecart-logo.png';
 
 const allMainMenuItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -48,6 +48,7 @@ const dataEntryItems = [
 const salesSubItems = [
   { to: '/sales', label: 'All Sales', icon: ShoppingCart, end: true, permAction: 'view' },
   { to: '/sales/journal', label: 'Sales Journal', icon: BookOpen, permAction: 'invoice' },
+  { to: '/sales/report', label: 'Sales Report', icon: BarChart3, permAction: 'report' },
 ];
 
 const deliveriesSubItems = [
@@ -244,7 +245,7 @@ const Sidebar = ({ isOpen, toggle }) => {
             <img
               src={LOGO_SRC}
               alt="WiseCart"
-              className={`flex-shrink-0 object-contain rounded-lg bg-white shadow-md ${sidebarCollapsed ? 'w-11 h-11' : 'w-[52px] h-[52px]'}`}
+              className={`flex-shrink-0 object-contain rounded-lg ${sidebarCollapsed ? 'w-11 h-11' : 'w-[52px] h-[52px]'}`}
             />
             {!sidebarCollapsed && (
               <div className="flex flex-col min-w-0 leading-none">

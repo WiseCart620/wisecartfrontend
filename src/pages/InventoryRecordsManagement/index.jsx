@@ -1,5 +1,5 @@
 // src/pages/InventoryRecordsManagement/index.jsx
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Plus, Check, X, AlertTriangle, Package, ShoppingCart } from 'lucide-react';
 import LoadingOverlay from '../../components/common/LoadingOverlay';
 import InventoryFilters from '../../components/filters/InventoryFilters';
@@ -491,7 +491,26 @@ const InventoryRecordsManagement = () => {
   } = useInventory();
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const tableAreaRef = useRef(null);
+
+  useEffect(() => {
+    const el = tableAreaRef.current;
+    if (!el) return;
+    let timer;
+    const calc = () => {
+      const head = el.querySelector('thead')?.offsetHeight || 45;
+      const row = el.querySelector('tbody tr')?.offsetHeight || 55;
+      const foot = 42; // page totals row
+      const n = Math.floor((el.clientHeight - head - foot) / row);
+      setItemsPerPage(Math.max(5, Math.min(100, n)));
+    };
+    const onResize = () => { clearTimeout(timer); timer = setTimeout(calc, 200); };
+    calc();
+    const ro = new ResizeObserver(onResize);
+    ro.observe(el);
+    return () => { clearTimeout(timer); ro.disconnect(); };
+  }, []);
 
   const buildFilterParams = () => ({
     inventoryType: typeFilter,
@@ -515,6 +534,7 @@ const InventoryRecordsManagement = () => {
     );
   }, [
     hasProductFilter ? 0 : currentPage,
+    itemsPerPage,
     debouncedSearchTerm,
     statusFilter,
     typeFilter,
@@ -530,7 +550,7 @@ const InventoryRecordsManagement = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [
-    searchTerm, statusFilter, typeFilter, fromWarehouseFilter, toWarehouseFilter,
+    itemsPerPage, searchTerm, statusFilter, typeFilter, fromWarehouseFilter, toWarehouseFilter,
     fromBranchFilter, toBranchFilter, startDateFilter, endDateFilter,
     JSON.stringify(productFilters),
   ]);
@@ -1038,18 +1058,14 @@ const InventoryRecordsManagement = () => {
       <DeleteErrorModal message={deleteErrorMessage} onClose={() => setDeleteErrorMessage(null)} />
       <Toast toasts={toasts} removeToast={removeToast} />
 
-      <div className="min-h-full bg-white p-2 sm:p-3 lg:p-4">
-        <div className="max-w-full mx-auto">
-          <div className="mb-4">
-            <h1 className="text-3xl font-bold text-gray-900 mb-1">Inventory Records Management</h1>
-            <p className="text-sm text-gray-600">Track and manage inventory movements</p>
-          </div>
-
-          <div className="flex justify-between items-center mb-4">
+      <div className="h-full min-h-0 flex flex-col overflow-hidden bg-white px-2 pb-2 pt-0 sm:px-3 sm:pb-3 lg:px-4 lg:pb-4">
+        <div className="max-w-full w-full mx-auto flex flex-col flex-1 min-h-0">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h1 className="text-xl font-bold text-gray-900">Inventory Records Management</h1>
             {canCreate && (
-              <button onClick={() => handleOpenModal('create')} className="flex items-center gap-2 px-3 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 transition-colors shadow-sm font-medium text-sm">
-                <Plus size={16} />
-                <span>New Inventory Record</span>
+              <button onClick={() => handleOpenModal('create')} className="shrink-0 h-8 flex items-center gap-1.5 px-2.5 bg-orange-600 text-white rounded hover:bg-orange-700 transition-colors shadow-sm font-medium text-xs whitespace-nowrap">
+                <Plus size={13} />
+                <span>New Inventory</span>
               </button>
             )}
           </div>
@@ -1076,6 +1092,7 @@ const InventoryRecordsManagement = () => {
             ) : null}
           />
 
+          <div ref={tableAreaRef} className="flex-1 min-h-[260px] overflow-auto [&>div]:!overflow-visible [&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-gray-50">
           <InventoryTable
             inventories={currentInventories}
             onView={(inventory) => handleOpenModal('view', inventory)}
@@ -1091,8 +1108,10 @@ const InventoryRecordsManagement = () => {
             canEdit={canEdit}
             canDelete={canDelete}
             isLoading={loading}
+            canConfirm={canConfirm}
             productFilters={productFilters}
           />
+          </div>
           {totalCount > 0 && (
             <Pagination
               currentPage={currentPage} totalPages={totalPages}

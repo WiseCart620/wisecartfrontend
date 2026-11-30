@@ -179,7 +179,7 @@ const BranchStockExportButton = ({ fetchData }) => {
       <button
         onClick={handleExportCSV} style={ui(user, 'inventory_ui', 'cs_csv') ? undefined : { display: 'none' }}
         disabled={exportingCsv || exportingPdf}
-        className="flex items-center gap-1.5 h-8 px-3 bg-white text-gray-700 border border-gray-300 rounded hover:bg-white hover:border-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm whitespace-nowrap"
+        className="flex items-center gap-1.5 h-8 px-2 bg-white text-gray-700 border border-gray-300 rounded hover:bg-white hover:border-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs whitespace-nowrap"
       >
         {exportingCsv ? <Loader2 size={14} className="animate-spin" /> : <FileSpreadsheet size={14} />}
         <span>{exportingCsv ? 'Preparing...' : 'Export CSV'}</span>
@@ -187,7 +187,7 @@ const BranchStockExportButton = ({ fetchData }) => {
       <button
         onClick={handleExportPDF} style={ui(user, 'inventory_ui', 'cs_print') ? undefined : { display: 'none' }}
         disabled={exportingCsv || exportingPdf}
-        className="flex items-center gap-1.5 h-8 px-3 bg-white text-gray-700 border border-gray-300 rounded hover:bg-white hover:border-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm whitespace-nowrap"
+        className="flex items-center gap-1.5 h-8 px-2 bg-white text-gray-700 border border-gray-300 rounded hover:bg-white hover:border-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-xs whitespace-nowrap"
       >
         {exportingPdf ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />}
         <span>{exportingPdf ? 'Preparing...' : 'Print / PDF'}</span>
