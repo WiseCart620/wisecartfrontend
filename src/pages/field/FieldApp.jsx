@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, History, CameraOff } from 'lucide-react';
+import { Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, History, CameraOff, Download } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { registerPlugin } from '@capacitor/core';
+import { registerPlugin, CapacitorHttp } from '@capacitor/core';
 import { quietRequest } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -57,6 +57,17 @@ const ringAlarm = (rounds = 4) => {
 // ---- lunch alarm when the app is closed (native Android plugin: exact alarm + full-screen intent)
 const isNative = () => !!window.Capacitor?.isNativePlatform?.();
 const LunchAlarm = registerPlugin('LunchAlarm');
+// ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
+const APP_BUILD = 3;
+const UPDATE_URL = 'https://erp.wisecart.ph/app/field-version.json';
+const checkAppUpdate = async () => {
+    if (!isNative()) return null;
+    try {
+        const r = await CapacitorHttp.get({ url: UPDATE_URL + '?t=' + Date.now(), headers: { 'Cache-Control': 'no-cache' } });
+        const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+        return d && Number(d.build) > APP_BUILD ? d : null;
+    } catch { return null; }
+};
 const cancelLunchAlarm = async () => { if (!isNative()) return; try { await LunchAlarm.cancel(); } catch { /* ignore */ } };
 const stopLunchRing = async () => { if (!isNative()) return; try { await LunchAlarm.stop(); } catch { /* ignore */ } };
 const scheduleLunchAlarm = async (fireAt) => {
@@ -366,7 +377,7 @@ const FieldApp = () => {
     const [formError, setFormError] = useState('');
     const [notice, setNotice] = useState(null);      // { type: 'unlinked' | 'expired' }
     const [askLogout, setAskLogout] = useState(false); const [alarm, setAlarm] = useState(null);
-    const [lunchMin, setLunchMin] = useState(60); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
+    const [lunchMin, setLunchMin] = useState(60); const [update, setUpdate] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
     const [openDates, setOpenDates] = useState(() => new Set([phDate(), phDate().slice(0, 7), `${phDate().slice(0, 7)}-${cutoffOf(phDate())}`]));
     const flushing = useRef(false);
@@ -576,6 +587,15 @@ const FieldApp = () => {
         LocalNotifications.addListener('localNotificationReceived', () => { if (document.visibilityState === 'visible') cancelLunchAlarm(); }).then(h => subs.push(h));
         LocalNotifications.addListener('localNotificationActionPerformed', () => cancelLunchAlarm()).then(h => subs.push(h));
         return () => subs.forEach(h => h.remove());
+    }, []);
+    useEffect(() => {
+        if (!isNative()) return undefined;
+        let alive = true;
+        const run = () => checkAppUpdate().then(d => { if (alive && d) setUpdate(d); });
+        run();
+        const onVis = () => { if (document.visibilityState === 'visible') run(); };
+        document.addEventListener('visibilitychange', onVis);
+        return () => { alive = false; document.removeEventListener('visibilitychange', onVis); };
     }, []);
     const showLunch = !open && !lunchStarted && phMinutes() >= lunchWin[0] && phMinutes() < lunchWin[1];
     const mins = (v) => Math.max(0, Math.round(((v.timeOut ? +new Date(v.timeOut) : tick) - +new Date(v.timeIn)) / 60000));
@@ -847,6 +867,22 @@ const FieldApp = () => {
                     <div className="mt-4 text-7xl font-extrabold tabular-nums">{lunchSecLeft < 0 ? '+' : ''}{lunchClock}</div>
                     <p className="mt-3 text-lg">{alarm === 'over' ? 'Time in now. This counts as late.' : 'Time in before it ends.'}</p>
                     <button type="button" onClick={() => { setAlarm(null); cancelLunchAlarm(); }} className="mt-10 w-full max-w-xs rounded-2xl bg-white text-red-700 font-bold text-lg py-4">Turn off alarm</button>
+                </div>
+            )}
+            {update && (
+                <div className="fixed inset-0 z-[80] bg-stone-900/60 flex items-center justify-center p-6">
+                    <div role="alertdialog" aria-modal="true" className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+                        <div className="p-6 text-center">
+                            <div className="mx-auto w-14 h-14 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center"><Download size={28} /></div>
+                            <h2 className="mt-4 text-xl font-bold text-stone-900">New version available</h2>
+                            <p className="mt-2 text-sm text-stone-600">{update.notes || 'A new version of the app is ready. Download and install it to keep everything working.'}</p>
+                            <p className="mt-3 text-xs text-stone-500">When the download finishes, tap the file to install. If Android asks, allow installs from your browser.</p>
+                        </div>
+                        <div className="px-6 pb-6 space-y-2">
+                            <Btn className="w-full" onClick={async () => { try { await LunchAlarm.openUrl({ url: update.url }); } catch { window.open(update.url, '_blank'); } }}><Download size={18} /> Download update</Btn>
+                            {!update.force && <Btn variant="ghost" className="w-full" onClick={() => setUpdate(null)}>Later</Btn>}
+                        </div>
+                    </div>
                 </div>
             )}
             {askLogout && (

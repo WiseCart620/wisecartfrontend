@@ -131,7 +131,53 @@ const NoticeModal = ({ title, message, tone = 'error', items, onClose }) => {
       </div>
     </div>, document.body);
 };
-System.Management.Automation.Internal.Host.InternalHostconst ConfirmModal = ({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, onConfirm, onCancel }) => {
+// toasts raised on this page are moved into one modal; the toast itself is removed so nothing shows in the corner
+const ToastModalHost = () => {
+  const { toasts } = useToasterStore();
+  const [items, setItems] = useState([]);
+  const [seen] = useState(() => new Set());
+  useEffect(() => {
+    const fresh = toasts.filter((t) => t.visible && t.type !== 'loading' && !seen.has(t.id));
+    if (!fresh.length) return;
+    fresh.forEach((t) => seen.add(t.id));
+    setItems((p) => [...p, ...fresh.map((t) => ({ id: t.id, type: t.type, text: typeof t.message === 'function' ? t.message(t) : t.message }))]);
+    fresh.forEach((t) => toast.remove(t.id));
+  }, [toasts, seen]);
+  useEffect(() => {
+    const clear = () => setItems([]);
+    window.addEventListener('dtr-notice-open', clear);
+    return () => window.removeEventListener('dtr-notice-open', clear);
+  }, []);
+  const close = useCallback(() => setItems([]), []);
+  useEffect(() => {
+    if (!items.length) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [items.length, close]);
+  if (!items.length) return null;
+  const hasError = items.some((i) => i.type === 'error');
+  return createPortal(
+    <div className="fixed inset-0 z-[400] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onClick={close} role="presentation">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="notice-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
+        <div className="p-6 flex gap-4">
+          <div className={`h-11 w-11 shrink-0 rounded-full flex items-center justify-center ${hasError ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}>
+            {hasError ? <AlertCircle size={24} /> : <CheckCircle2 size={24} />}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 id="notice-title" className="text-base font-semibold text-gray-900">{hasError ? 'Something went wrong' : 'Success'}</h2>
+            <div className="mt-1.5 space-y-2 max-h-[50vh] overflow-y-auto">
+              {items.map((i) => <p key={i.id} className="text-sm leading-relaxed text-gray-600 whitespace-pre-line">{i.text}</p>)}
+            </div>
+          </div>
+        </div>
+        <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+          <button autoFocus onClick={close} className="px-5 py-2 rounded-lg bg-orange-600 text-white text-sm font-medium hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-300">OK</button>
+        </div>
+      </div>
+    </div>, document.body);
+};
+const ConfirmModal = ({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false, onConfirm, onCancel }) => {
   const [busy, setBusy] = useState(false);
   return createPortal(
     <div className="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-4" onClick={() => !busy && onCancel()}>
