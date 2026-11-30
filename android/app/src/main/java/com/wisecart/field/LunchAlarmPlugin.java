@@ -65,6 +65,17 @@ public class LunchAlarmPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void version(PluginCall call) {
+        try {
+            android.content.pm.PackageInfo p = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+            long code = Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode;
+            JSObject r = new JSObject();
+            r.put("build", code);
+            call.resolve(r);
+        } catch (Exception e) { call.reject("no version"); }
+    }
+
+    @PluginMethod
     public void openUrl(PluginCall call) {
         String url = call.getString("url");
         if (url == null || !url.startsWith("https://")) { call.reject("Invalid url"); return; }

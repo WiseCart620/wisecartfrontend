@@ -58,14 +58,15 @@ const ringAlarm = (rounds = 4) => {
 const isNative = () => !!window.Capacitor?.isNativePlatform?.();
 const LunchAlarm = registerPlugin('LunchAlarm');
 // ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
-const APP_BUILD = 5;
+const APP_BUILD = 7;
 const UPDATE_URL = 'https://erp.wisecart.ph/app/field-version.json';
 const checkAppUpdate = async () => {
     if (!isNative()) return null;
     try {
         const r = await CapacitorHttp.get({ url: UPDATE_URL + '?t=' + Date.now(), headers: { 'Cache-Control': 'no-cache' } });
         const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
-        return d && Number(d.build) > APP_BUILD ? d : null;
+        let cur = APP_BUILD; try { const v = await LunchAlarm.version(); cur = Number(v.build) || APP_BUILD; } catch { /* old APK */ }
+        return d && Number(d.build) > cur ? d : null;
     } catch { return null; }
 };
 const cancelLunchAlarm = async () => { if (!isNative()) return; try { await LunchAlarm.cancel(); } catch { /* ignore */ } };

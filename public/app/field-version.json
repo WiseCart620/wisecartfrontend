@@ -1,6 +1,6 @@
 {
     "url":  "https://erp.wisecart.ph/app/wisecart-field.apk",
-    "build":  5,
+    "build":  7,
     "force":  false,
-    "notes":  "Popup test: build 5"
+    "notes":  "Update popup now works"
 }
