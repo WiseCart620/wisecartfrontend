@@ -15,6 +15,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+// popup test build 8
 @CapacitorPlugin(name = "LunchAlarm")
 public class LunchAlarmPlugin extends Plugin {
 
