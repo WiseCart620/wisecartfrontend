@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Upload, Trash2, MapPin, Send, Plus, X, ExternalLink, ChevronRight, Download } from 'lucide-react';
+import { Eye, Upload, Trash2, MapPin, Send, Plus, X, ExternalLink, ChevronRight, Download, Clock } from 'lucide-react';
 import toast, { useToasterStore } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { api } from '../../services/api';
@@ -33,11 +33,11 @@ const t12 = (ldt) => {
   return `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
 };
 // office (biometric) punches after 6:00 PM are counted only until 6:00 PM
-const capOut = (v) => (v.source === 'BIO' && v.timeOut && v.timeOut.slice(11, 16) > '18:00' ? v.timeOut.slice(0, 11) + '18:00:00' : v.timeOut);
+const SHIFT = { fieldStart: '09:00', fieldEnd: '18:00', officeStart: '08:00', officeEnd: '17:00' }; const capOut = (v) => (v.source === 'BIO' && v.timeOut && v.timeOut.slice(11, 16) > SHIFT.officeEnd ? v.timeOut.slice(0, 11) + SHIFT.officeEnd + ':00' : v.timeOut);
 // time inside the shift window: office 9:00-18:00, field 10:00-19:00
 const inShift = (v) => {
   if (!v.timeIn || !v.timeOut) return null;
-  const [s, e] = v.source === 'BIO' ? ['09:00', '18:00'] : ['10:00', '19:00'];
+  const [s, e] = v.source === 'BIO' ? [SHIFT.officeStart, SHIFT.officeEnd] : [SHIFT.fieldStart, SHIFT.fieldEnd];
   const day = v.timeIn.slice(0, 11);
   const a = v.timeIn.slice(11, 16) < s ? day + s + ':00' : v.timeIn;
   const b = v.timeOut.slice(11, 16) > e ? day + e + ':00' : v.timeOut;
@@ -770,6 +770,52 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
 };
 
 // ------------------------------------------------------------------ Page
+const ShiftModal = ({ onClose, onSaved }) => {
+  const [f, setF] = useState(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { api.get('/dtr/shift-config').then(r => { if (r.success) setF(r.data); }).catch(() => toast.error('Failed to load shift hours')); }, []);
+  const set = (k, v) => setF(p => ({ ...p, [k]: v }));
+  const save = async () => {
+    setSaving(true);
+    try {
+      const r = await api.post('/dtr/shift-config', { ...f, lunchMinutes: Number(f.lunchMinutes) || 0 });
+      toast.success('Shift hours saved');
+      onSaved(r.data || f);
+    } catch (e) { toast.error(e.message || 'Failed to save'); } finally { setSaving(false); }
+  };
+  const pair = (label, a, b) => (
+    <div>
+      <div className="text-sm font-semibold text-gray-900 mb-2">{label}</div>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Start"><input type="time" className={inputCls} value={f[a]} onChange={(e) => set(a, e.target.value)} /></Field>
+        <Field label="End"><input type="time" className={inputCls} value={f[b]} onChange={(e) => set(b, e.target.value)} /></Field>
+      </div>
+    </div>
+  );
+  return (
+    <Modal title="Shift hours" subtitle="Used for late, undertime, overtime and shift time. Existing records are recomputed with the new times." onClose={onClose} maxW="max-w-xl">
+      {!f ? <p className="text-gray-500">Loading...</p> : (
+        <div className="space-y-5">
+          {pair('Field workers', 'fieldStart', 'fieldEnd')}
+          {pair('Office / non-field (biometrics)', 'officeStart', 'officeEnd')}
+          <div>
+            <div className="text-sm font-semibold text-gray-900 mb-2">Lunch</div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Lunch break starts at"><input type="time" className={inputCls} value={f.lunchStart} onChange={(e) => set('lunchStart', e.target.value)} /></Field>
+              <Field label="Lunch minutes"><input type="number" min="0" max="240" className={inputCls} value={f.lunchMinutes} onChange={(e) => set('lunchMinutes', e.target.value)} /></Field>
+              <Field label="Lunch button opens (field app)"><input type="time" className={inputCls} value={f.lunchOpen} onChange={(e) => set('lunchOpen', e.target.value)} /></Field>
+              <Field label="Lunch button closes (field app)"><input type="time" className={inputCls} value={f.lunchClose} onChange={(e) => set('lunchClose', e.target.value)} /></Field>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-4 border-t">
+            <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded text-sm">Cancel</button>
+            <button onClick={save} disabled={saving} className="px-4 py-2 bg-orange-600 text-white rounded text-sm hover:bg-orange-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+};
 const DtrInner = () => {
   const { user } = useAuth();
   const canEdit = ui(user, 'dtr_ui', 'dtr_edit');
@@ -786,7 +832,7 @@ const DtrInner = () => {
   const [loading, setLoading] = useState(true);
   const [viewEmp, setViewEmp] = useState(null);
   const [editor, setEditor] = useState(null);
-  const [showBio, setShowBio] = useState(false);
+  const [showBio, setShowBio] = useState(false); const [showShift, setShowShift] = useState(false); const [, setShiftVer] = useState(0);
   const [fieldConfirm, setFieldConfirm] = useState(null);
   const [fieldSaving, setFieldSaving] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -802,6 +848,7 @@ const DtrInner = () => {
     } catch { toast.error('Failed to load DTR'); } finally { setLoading(false); }
   }, [from, to]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { api.get('/dtr/shift-config').then(r => { if (r.success && r.data) { Object.assign(SHIFT, r.data); setShiftVer(v => v + 1); } }).catch(() => { }); }, []);
 
   const shown = rows.filter(r => (!onlyField || r.fieldWorker)
     && (!name || r.employeeName.toLowerCase().includes(name.toLowerCase())))
@@ -969,6 +1016,7 @@ const DtrInner = () => {
           <div className="flex-1 min-w-[200px]"><label className="block text-xs font-medium text-gray-700 mb-1">Employee</label>
             <SearchableSelect allLabel="All employees" allowCustom placeholder="All employees" searchPlaceholder="Search employee..."
               value={name} options={rows.map(r => ({ value: r.employeeName, label: r.employeeName }))} onChange={(v) => setName(v || '')} /></div>
+          {canEdit && (<button onClick={() => setShowShift(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Clock size={16} /> Shift hours</button>)}
           {canEdit && (<button onClick={() => setShowBio(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Upload size={16} /> Import Biometrics</button>)}
           <button onClick={exportAll} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Download size={16} /> Export PDF</button>
           <label className="flex items-center gap-2 text-sm text-gray-700 pb-2 cursor-pointer">
@@ -1070,6 +1118,7 @@ const DtrInner = () => {
       {confirm && <ConfirmModal title={confirm.title} message={confirm.message} confirmLabel={confirm.confirmLabel} cancelLabel={confirm.cancelLabel} danger={confirm.danger}
         onConfirm={confirm.run} onCancel={() => setConfirm(null)} />}
       {notice && <NoticeModal title={notice.title} message={notice.message} tone={notice.tone} items={notice.items} onClose={() => setNotice(null)} />}
+      {showShift && <ShiftModal onClose={() => setShowShift(false)} onSaved={(c) => { Object.assign(SHIFT, c); setShowShift(false); setShiftVer(v => v + 1); load(); }} />}
       {showBio && <BiometricImport onClose={() => setShowBio(false)} onDone={() => { setShowBio(false); load(); }} />}
       {viewEmp && <DtrView emp={viewEmp} from={from} to={to} canEdit={canEdit} canPost={canPost} canDelete={canDelete} onChanged={load}
         onEdit={(d) => setEditor({ emp: viewEmp, date: d })} onClose={() => setViewEmp(null)} />}

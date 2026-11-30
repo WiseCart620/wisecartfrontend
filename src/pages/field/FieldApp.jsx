@@ -20,7 +20,7 @@ const travelMins = (g, list, i) => {
     const m = Math.round((b - a) / 60000);
     return m > 0 ? m : null;
 };
-const EMPTY = { place: '', purpose: '', validatedBy: '' };
+const EMPTY = { place: '', purpose: '', validatedBy: '' }; const toMin = (s) => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 
 // ---- lunch alarm (Web Audio, no sound file needed)
 let audioCtx = null;
@@ -343,7 +343,7 @@ const FieldApp = () => {
     const [formError, setFormError] = useState('');
     const [notice, setNotice] = useState(null);      // { type: 'unlinked' | 'expired' }
     const [askLogout, setAskLogout] = useState(false);
-    const [lunchMin, setLunchMin] = useState(60);
+    const [lunchMin, setLunchMin] = useState(60); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
     const [openDates, setOpenDates] = useState(() => new Set([phDate(), phDate().slice(0, 7), `${phDate().slice(0, 7)}-${cutoffOf(phDate())}`]));
     const flushing = useRef(false);
@@ -379,7 +379,7 @@ const FieldApp = () => {
         if (r.success) {
             setNotice(n => (n && n.type === 'unlinked' ? null : n));
             const d = r.data.day;
-            if (r.data.lunchMinutes) setLunchMin(r.data.lunchMinutes);
+            if (r.data.lunchMinutes) setLunchMin(r.data.lunchMinutes); quietRequest('/dtr/shift-config').then(c => { if (c.success && c.data) { const w = [toMin(c.data.lunchOpen), toMin(c.data.lunchClose)]; setLunchWin(w); localStorage.setItem('fieldLunchWin', JSON.stringify(w)); } });
             pullHistory();
             updateDay(() => ({
                 date: phDate(),
@@ -535,7 +535,7 @@ const FieldApp = () => {
         try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch { /* ignore */ }
         ringAlarm(key === 'warn' ? 4 : 6);
     }, [onLunch, lunchWarn, lunchOver, day.lunchStart, uid]);
-    const showLunch = !open && !lunchStarted && phMinutes() >= 10 * 60 && phMinutes() < 19 * 60;
+    const showLunch = !open && !lunchStarted && phMinutes() >= lunchWin[0] && phMinutes() < lunchWin[1];
     const mins = (v) => Math.max(0, Math.round(((v.timeOut ? +new Date(v.timeOut) : tick) - +new Date(v.timeIn)) / 60000));
     const totalMins = day.visits.reduce((s, v) => s + mins(v), 0);
     const todayGroup = { date: phDate(), visits: day.visits, lunchStart: day.lunchStart, isToday: true };
