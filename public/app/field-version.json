@@ -1,6 +1,6 @@
 {
     "url":  "https://erp.wisecart.ph/app/wisecart-field.apk",
-    "build":  3,
+    "build":  4,
     "force":  false,
-    "notes":  "Lunch alarm and auto-open. Please update."
+    "notes":  "Demo update: the app header now shows the build number."
 }

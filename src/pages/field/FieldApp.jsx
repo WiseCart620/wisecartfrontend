@@ -58,7 +58,7 @@ const ringAlarm = (rounds = 4) => {
 const isNative = () => !!window.Capacitor?.isNativePlatform?.();
 const LunchAlarm = registerPlugin('LunchAlarm');
 // ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
-const APP_BUILD = 3;
+const APP_BUILD = 4;
 const UPDATE_URL = 'https://erp.wisecart.ph/app/field-version.json';
 const checkAppUpdate = async () => {
     if (!isNative()) return null;
@@ -693,7 +693,7 @@ const FieldApp = () => {
                     <div className="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center">{initials}</div>
                     <div className="min-w-0 flex-1">
                         <div className="font-semibold text-stone-900 truncate">{name}</div>
-                        <div className="text-xs text-stone-500">{new Date().toLocaleDateString('en-PH', { timeZone: PH, weekday: 'long', month: 'long', day: 'numeric' })}</div>
+                        <div className="text-xs text-stone-500">{new Date().toLocaleDateString('en-PH', { timeZone: PH, weekday: 'long', month: 'long', day: 'numeric' })}{isNative() ? ` · Build ${APP_BUILD}` : ''}</div>
                     </div>
                     <span className={`flex items-center gap-1 text-xs font-medium ${online ? 'text-emerald-700' : 'text-orange-700'}`}>
                         {online ? <Wifi size={15} /> : <WifiOff size={15} />}{online ? 'Online' : 'Offline'}
