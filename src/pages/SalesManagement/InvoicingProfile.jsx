@@ -124,6 +124,8 @@ const fmtDate = (d) =>
 
 // EWT counts toward settlement only when the invoice itself carries no EWT.
 let CHARGE_DED = {};
+let CASH_PAID = {};
+const getCashPaid = (profile) => (CASH_PAID[profile.id] != null ? CASH_PAID[profile.id] : getTotalSettled(profile));
 const settledOf = (profile, p) =>
     Number(p.amount || 0) + (Number(profile.withholdingTax) > 0 ? 0 : Number(p.ewtAmount || 0)) - Number(CHARGE_DED[p.id] || 0);
 
@@ -173,7 +175,7 @@ const BalanceTooltip = ({ profile, onClick }) => {
             )}
             {payments.length > 0 && (
                 <div className="text-xs text-black text-right mt-0.5 tabular-nums">
-                    {payments.length} payment{payments.length > 1 ? 's' : ''} · ₱{fmt(paid)}
+                    {payments.length} payment{payments.length > 1 ? 's' : ''} · ₱{fmt(getCashPaid(profile))}
                 </div>
             )}
 
@@ -232,7 +234,7 @@ const BalanceTooltip = ({ profile, onClick }) => {
                     {payments.length > 0 && (
                         <div className="px-4 py-3 bg-white border-t border-gray-100 space-y-1.5">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] text-gray-500">Total paid</span>
+                                <span className="text-[11px] text-gray-500">Settled (cash + EWT + deductions)</span>
                                 <span className="text-xs font-semibold text-emerald-600 tabular-nums">₱{fmt(paid)}</span>
                             </div>
                             <div className="flex items-center justify-between">
@@ -583,7 +585,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
     const redTotal = redRows.reduce((s, x) => s + x.amount, 0);
     const proof = items.find((p) => p.proofFilePath);
     const dedSum = buildDvDedRows(dvRef, dvCharges, profiles, null, items[0].id).reduce((s, x) => s + x.amount, 0);
-    const netDv = Math.round((sumNet - dedSum) * 100) / 100;
+    const netDv = Math.round((sumNet + redTotal - dedSum) * 100) / 100;
     const colCls = 'grid grid-cols-[1.1fr_1fr_1fr_0.8fr_1fr_44px] gap-2 items-center';
 
     return (
@@ -2279,6 +2281,46 @@ const InvoicingProfile = ({ onBack }) => {
         return out;
     }, [profiles, allCharges]);
     CHARGE_DED = dedMap;
+    // Cash actually received per invoice = what the DV headers show (payments after reductions,
+    // less the invoice's share of each DV's deductions: earlier-DV reductions + freight / fees).
+    const cashMap = useMemo(() => {
+        const norm = (s) => String(s || '').trim().toLowerCase();
+        const gross = (pay) => (pay.grossAmount != null ? Number(pay.grossAmount) : Number(pay.amount || 0));
+        const reduced = {};
+        profiles.forEach(pr => (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
+            const m = /^reduced by dv\s+(.+)$/i.exec(String(c.label || '').trim());
+            if (m) reduced[norm(m[1])] = (reduced[norm(m[1])] || 0) + Number(c.amount || 0);
+        })));
+        const freight = {};
+        allCharges.forEach(c => { const k = norm(c.dvNumber) + '|' + c.companyId; freight[k] = (freight[k] || 0) + Number(c.amount || 0); });
+        const grossBy = {};
+        profiles.forEach(pr => (pr.payments || []).forEach(pay => {
+            const ref = norm(pay.referenceNumber);
+            if (!ref || Number(pay.amount || 0) <= 0) return;
+            const k = ref + '|' + pr.companyId;
+            grossBy[k] = (grossBy[k] || 0) + gross(pay);
+        }));
+        const out = {};
+        profiles.forEach(pr => {
+            let cash = 0;
+            const mine = {};
+            (pr.payments || []).forEach(pay => {
+                cash += Number(pay.amount || 0) + (pay.charges || []).reduce((s, c) => (/^reduced by dv/i.test(String(c.label || '').trim()) ? s + Number(c.amount || 0) : s), 0);
+                const ref = norm(pay.referenceNumber);
+                if (!ref || Number(pay.amount || 0) <= 0) return;
+                mine[ref] = (mine[ref] || 0) + gross(pay);
+            });
+            Object.keys(mine).forEach(ref => {
+                const total = grossBy[ref + '|' + pr.companyId];
+                if (!total) return;
+                const ded = (reduced[ref] || 0) + (freight[ref + '|' + pr.companyId] || 0);
+                cash -= (ded * mine[ref]) / total;
+            });
+            out[pr.id] = Math.round(cash * 100) / 100;
+        });
+        return out;
+    }, [profiles, allCharges]);
+    CASH_PAID = cashMap;
 
     const closeDateEdit = () => { setEditingDateId(null); setEditingDateValue(''); };
 
@@ -2507,10 +2549,11 @@ const InvoicingProfile = ({ onBack }) => {
                 withholdingTax: acc.withholdingTax + Number(p.withholdingTax || 0),
                 totalAmountDue: acc.totalAmountDue + Number(p.totalAmountDue || 0),
                 paid: acc.paid + paid,
+                cash: acc.cash + getCashPaid(p),
                 balance: acc.balance + bal,
                 cos: acc.cos + cos,
             };
-        }, { vatableSales: 0, vat: 0, withholdingTax: 0, totalAmountDue: 0, paid: 0, balance: 0, cos: 0 });
+        }, { vatableSales: 0, vat: 0, withholdingTax: 0, totalAmountDue: 0, paid: 0, cash: 0, balance: 0, cos: 0 });
     }, [filtered, cosData]);
 
     const fmtPeriod = (profile) => {
@@ -2775,7 +2818,10 @@ const InvoicingProfile = ({ onBack }) => {
                                                 <td className="px-4 py-3 text-xs text-right whitespace-nowrap">
                                                     {totalPaid > 0 ? (
                                                         <>
-                                                            <span className="text-emerald-600 font-medium">₱{fmt(totalPaid)}</span>
+                                                            <span className="text-emerald-600 font-medium">₱{fmt(getCashPaid(p))}</span>
+                                                            {totalPaid - getCashPaid(p) > 0.004 && (
+                                                                <div className="text-[10px] text-gray-500" title="EWT credited and deductions (freight, earlier DVs) that settle the invoice but were not paid in cash">+ ₱{fmt(totalPaid - getCashPaid(p))} EWT / deductions</div>
+                                                            )}
                                                             {getOverpaidAmount(p) > 0 && (
                                                                 <div className="text-orange-600 font-medium">⚠ +₱{fmt(getOverpaidAmount(p))} over</div>
                                                             )}
@@ -2928,7 +2974,7 @@ const InvoicingProfile = ({ onBack }) => {
                                     <td className="px-4 py-2 text-xs font-semibold text-black text-right whitespace-nowrap">₱{fmt(totals.withholdingTax)}</td>
                                     <td className="px-4 py-2 text-xs font-semibold text-black text-right whitespace-nowrap">₱{fmt(totals.totalAmountDue)}</td>
                                     <td colSpan={2}></td>
-                                    <td className="px-4 py-2 text-xs font-semibold text-black text-right whitespace-nowrap">₱{fmt(totals.paid)}</td>
+                                    <td className="px-4 py-2 text-xs font-semibold text-black text-right whitespace-nowrap">₱{fmt(totals.cash)}</td>
                                     <td className="px-4 py-2 text-xs font-semibold text-black text-right whitespace-nowrap">₱{fmt(totals.balance)}</td>
                                     <td className="px-4 py-2 text-xs font-semibold text-black text-right whitespace-nowrap">₱{fmt(totals.cos)}</td>
                                     <td></td>
