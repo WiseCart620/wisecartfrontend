@@ -316,11 +316,11 @@ const buildDvDedRows = (ref, charges, profiles, p = null, payId = null) => {
     return rows;
 };
 
-const DvDeductions = ({ dv, profiles = [], p = null, skip = false, fallback = null, payId = null, netBase = null }) => {
+const DvDeductions = ({ dv, profiles = [], p = null, skip = false, fallback = null, payId = null, netBase = null, extra = [] }) => {
     const ref = String(dv || '').trim();
     const charges = useDvCharges(ref);
     if (!ref || skip) return fallback;
-    const rows = buildDvDedRows(ref, charges, profiles, p, payId);
+    const rows = buildDvDedRows(ref, charges, profiles, p, payId).concat(p ? [] : extra.map((x) => ({ doc: x.doc, ref: x.ref, amount: x.amount })));
     if (!rows.length && !p) return fallback;
     const ded = rows.reduce((s, x) => s + x.amount, 0);
     const mainGross = p ? (p.grossAmount != null ? Number(p.grossAmount) : Number(p.amount)) : 0;
@@ -585,7 +585,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
     const redTotal = redRows.reduce((s, x) => s + x.amount, 0);
     const proof = items.find((p) => p.proofFilePath);
     const dedSum = buildDvDedRows(dvRef, dvCharges, profiles, null, items[0].id).reduce((s, x) => s + x.amount, 0);
-    const netDv = Math.round((sumNet + redTotal - dedSum) * 100) / 100;
+    const netDv = Math.round((sumNet - dedSum) * 100) / 100;
     const colCls = 'grid grid-cols-[1.1fr_1fr_1fr_0.8fr_1fr_44px] gap-2 items-center';
 
     return (
@@ -599,7 +599,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
                         <div className="flex items-baseline gap-2">
                             <span className="text-sm font-bold text-emerald-700">{P}{fmt(netDv)}</span>
                             <span className="text-[10px] text-gray-400">{items.length === 1 ? '1 item in DV' : items.length + ' items in one DV'}</span>
-                            {dedSum > 0 && <span className="text-[10px] text-gray-400">after {P}{fmt(dedSum)} deductions</span>}
+                            {(dedSum + redTotal) > 0 && <span className="text-[10px] text-gray-400">after {P}{fmt(dedSum + redTotal)} deductions</span>}
                             {anyReduced && <span className="text-[10px] text-amber-600">reduced by a later DV</span>}
                         </div>
                         <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
@@ -675,7 +675,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
                         </div>
                     </div>
                     <div className="px-4 pb-3 border-t border-gray-100">
-                        <DvDeductions dv={dv} profiles={profiles} payId={items[0].id} netBase={netDv} />
+                        <DvDeductions dv={dv} profiles={profiles} payId={items[0].id} netBase={netDv} extra={redRows} />
                         <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mt-2.5 mb-1.5">Proof of Payment</div>
                         {proof ? (
                             <ProofImage filePath={proof.proofFilePath} fileName={proof.proofFileName} />
