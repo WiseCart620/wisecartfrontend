@@ -2313,42 +2313,33 @@ const InvoicingProfile = ({ onBack }) => {
     // less the invoice's share of each DV's deductions: earlier-DV reductions + freight / fees).
     const cashMap = useMemo(() => {
         const norm = (s) => String(s || '').trim().toLowerCase();
-        const gross = (pay) => (pay.grossAmount != null ? Number(pay.grossAmount) : Number(pay.amount || 0));
-        const reduced = {};
-        profiles.forEach(pr => (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
-            const m = /^reduced by dv\s+(.+)$/i.exec(String(c.label || '').trim());
-            if (m) reduced[norm(m[1])] = (reduced[norm(m[1])] || 0) + Number(c.amount || 0);
-        })));
-        const freight = {};
-        allCharges.forEach(c => { const k = norm(c.dvNumber) + '|' + c.companyId; freight[k] = (freight[k] || 0) + Number(c.amount || 0); });
-        const grossBy = {};
-        profiles.forEach(pr => (pr.payments || []).forEach(pay => {
-            const ref = norm(pay.referenceNumber);
-            if (!ref || Number(pay.amount || 0) <= 0) return;
-            const k = ref + '|' + pr.companyId;
-            grossBy[k] = (grossBy[k] || 0) + gross(pay);
-        }));
+        const byDv = {};
+        allCharges.forEach(c => { const k = norm(c.dvNumber); (byDv[k] = byDv[k] || []).push(c); });
+        const dedOf = (ref, p, payId) => buildDvDedRows(ref, byDv[norm(ref)] || [], profiles, p, payId).reduce((s, x) => s + x.amount, 0);
         const out = {};
         profiles.forEach(pr => {
             let cash = 0;
-            const mine = {};
-            (pr.payments || []).forEach(pay => {
-                cash += Number(pay.amount || 0);
-                const ref = norm(pay.referenceNumber);
-                if (!ref || Number(pay.amount || 0) <= 0) return;
-                mine[ref] = (mine[ref] || 0) + gross(pay);
-            });
-            Object.keys(mine).forEach(ref => {
-                const total = grossBy[ref + '|' + pr.companyId];
-                if (!total) return;
-                const ded = (reduced[ref] || 0) + (freight[ref + '|' + pr.companyId] || 0);
-                cash -= (ded * mine[ref]) / total;
+            groupPayments(pr.payments).forEach(g => {
+                const key = String(g.key || '').trim();
+                const grouped = g.items.length > 1 || g.items.some(x => reducedOfPay(x) > 0);
+                if (grouped) {
+                    const sumNet = g.items.reduce((s, x) => s + Number(x.amount || 0), 0);
+                    cash += Math.round((sumNet - dedOf(key, null, g.items[0].id)) * 100) / 100;
+                    return;
+                }
+                const p = g.items[0];
+                const ref = String(p.referenceNumber || '').trim();
+                const isRev = (p.charges || []).some(c => /^(Reversal of DV|Reduced by DV)/.test(String(c.label || '')));
+                if (!ref || isRev || Number(p.amount || 0) < 0) { cash += Number(p.amount || 0); return; }
+                const ded = dedOf(ref, p, p.id);
+                if (ded === 0) { cash += Number(p.amount || 0); return; }
+                const gross = p.grossAmount != null ? Number(p.grossAmount) : Number(p.amount || 0);
+                cash += gross - Number(p.ewtAmount || 0) - ded;
             });
             out[pr.id] = Math.round(cash * 100) / 100;
         });
         return out;
-    }, [profiles, allCharges]);
-    CASH_PAID = cashMap;
+    }, [profiles, allCharges]);    CASH_PAID = cashMap;
 
     const closeDateEdit = () => { setEditingDateId(null); setEditingDateValue(''); };
 
