@@ -285,18 +285,40 @@ const useDvCharges = (ref) => {
 const buildDvDedRows = (ref, charges, profiles, p = null, payId = null) => {
     const rows = [];
     if (!ref) return rows;
+    const nr = (s) => String(s || '').trim().toLowerCase();
+    const gOf = (pay) => (pay.grossAmount != null ? Number(pay.grossAmount) : Number(pay.amount || 0));
     const key = ('reduced by dv ' + ref).toLowerCase();
-    profiles.forEach(pr => (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
-        if (String(c.label || '').trim().toLowerCase() === key) {
-            rows.push({ doc: String(pay.referenceNumber || ''), ref: String(c.refNote || pr.invoiceNumber || ''), amount: Number(c.amount || 0) });
-        }
-    })));
     const ownId = payId != null ? payId : (p ? p.id : null);
     const ownerPr = profiles.find(x => (x.payments || []).some(y => y.id === ownId));
     const ownCo = ownerPr ? ownerPr.companyId : null;
+    const isLine = (pr) => (pr.payments || []).some(pay => nr(pay.referenceNumber) === nr(ref) && Number(pay.amount || 0) >= 0);
+    // later-DV reductions: only on the invoice that owns the reduced payment
+    profiles.forEach(pr => {
+        if (ownerPr && pr.id !== ownerPr.id && isLine(pr)) return;
+        (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
+            if (String(c.label || '').trim().toLowerCase() === key) {
+                rows.push({ doc: String(pay.referenceNumber || ''), ref: String(c.refNote || pr.invoiceNumber || ''), amount: Number(c.amount || 0) });
+            }
+        }));
+    });
+    // freight / fees: split across the invoices of this DV by gross
+    let share = 1;
+    if (ownerPr) {
+        let mine = 0, tot = 0;
+        profiles.forEach(pr => {
+            if (ownCo != null && pr.companyId != null && Number(pr.companyId) !== Number(ownCo)) return;
+            (pr.payments || []).forEach(pay => {
+                if (nr(pay.referenceNumber) !== nr(ref) || Number(pay.amount || 0) < 0) return;
+                const g = gOf(pay);
+                tot += g;
+                if (pr.id === ownerPr.id) mine += g;
+            });
+        });
+        if (tot > 0 && mine > 0) share = mine / tot;
+    }
     charges.filter(c => ownCo == null || c.companyId == null || Number(c.companyId) === Number(ownCo)).forEach(c => {
         const x = parseCharge(c.label);
-        rows.push({ doc: x.doc, ref: x.ref, amount: Number(c.amount || 0) });
+        rows.push({ doc: x.doc, ref: x.ref, amount: Math.round(Number(c.amount || 0) * share * 100) / 100 });
     });
     if (p) {
         (p.charges || []).forEach(c => {
@@ -315,7 +337,6 @@ const buildDvDedRows = (ref, charges, profiles, p = null, payId = null) => {
     }
     return rows;
 };
-
 const DvDeductions = ({ dv, profiles = [], p = null, skip = false, fallback = null, payId = null, netBase = null, extra = [] }) => {
     const ref = String(dv || '').trim();
     const charges = useDvCharges(ref);
@@ -385,35 +406,7 @@ const NetAmount = ({ p, profiles = [], skip = false }) => {
         return () => { alive = false; };
     }, [ref]);
     if (!ref || skip || Number(p.amount) < 0) return <>₱{fmt(p.amount)}</>;
-    const parse = (label) => {
-        const parts = String(label || '').trim().split(/\s+/);
-        const hasDoc = parts.length > 1 && /^\d{4,}$/.test(parts[parts.length - 1]);
-        let doc = hasDoc ? parts[parts.length - 1] : '';
-        let r = hasDoc ? parts.slice(0, -1).join(' ') : parts.join(' ');
-        if (!doc) { const m = /^(.*?)\s*#(\S+)$/.exec(r); if (m) { r = m[1]; doc = m[2]; } }
-        return { doc, r };
-    };
-    const seen = {};
-    let ded = 0;
-    const add = (doc, r, amt) => { const k = doc + '|' + r + '|' + amt; if (seen[k]) return; seen[k] = 1; ded += amt; };
-    const key = ('reduced by dv ' + ref).toLowerCase();
-    profiles.forEach(pr => (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
-        if (String(c.label || '').trim().toLowerCase() === key) add(String(pay.referenceNumber || ''), String(c.refNote || pr.invoiceNumber || ''), Number(c.amount || 0));
-    })));
-    const owner = profiles.find(x => (x.payments || []).some(y => y.id === p.id));
-    const ownCo = owner ? owner.companyId : null;
-    charges.filter(c => ownCo == null || c.companyId == null || Number(c.companyId) === Number(ownCo)).forEach(c => {
-        const x = parse(c.label);
-        add(x.doc, x.r, Number(c.amount || 0));
-    });
-    (p.charges || []).forEach(c => {
-        const lbl = String(c.label || '').trim();
-        if (!lbl || /^(Reduced by DV|Deducted DV|Reversal of DV)/i.test(lbl)) return;
-        const amt = Number(c.amount || 0);
-        if (charges.some(cc => String(cc.label || '').trim() === lbl && Number(cc.amount || 0) === amt)) return;
-        const x = parse(lbl);
-        add(x.doc, x.r, amt);
-    });
+    const ded = buildDvDedRows(ref, charges, profiles, p, p.id).reduce((s, x) => s + x.amount, 0);
     if (ded === 0) return <>₱{fmt(p.amount)}</>;
     const gross = p.grossAmount != null ? Number(p.grossAmount) : Number(p.amount);
     const net = gross - Number(p.ewtAmount || 0) - ded;
