@@ -609,7 +609,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
                     </div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                    {isAdmin && !anyReduced && (
+                    {isAdmin && (
                         <button
                             onClick={(e) => { e.stopPropagation(); onEdit(); }}
                             title="Edit this DV"
@@ -1496,7 +1496,18 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
         })));
         return out;
     })();
-    const [amount, setAmount] = useState(isEditing ? String(r2(editSet.reduce((s, pm) => s + Number(pm.amount || 0), 0) - reducedTotal)) : '');
+    const lockedReds = [];
+    if (isEditing) {
+        editSet.forEach(pm => reducedList(pm).forEach(c => lockedReds.push({
+            payId: pm.id,
+            itemRef: String(pm.itemRef || '').trim(),
+            doc: String(c.label || '').trim().replace(/^reduced by dv\s*/i, ''),
+            ref: String(c.refNote || '').trim(),
+            amount: Number(c.amount || 0),
+        })));
+    }
+    const lockedTotal = lockedReds.reduce((s, x) => s + x.amount, 0);
+    const [amount, setAmount] = useState(isEditing ? String(r2(editSet.reduce((s, pm) => s + Number(pm.amount || 0), 0) + lockedTotal - reducedTotal)) : '');
     const [dvNumber, setDvNumber] = useState(isEditing ? (editingPayment.referenceNumber || '') : '');
     const [date, setDate] = useState(isEditing ? (editingPayment.paymentDate || '') : new Date().toISOString().split('T')[0]);
     const [applyEwt, setApplyEwt] = useState(isEditing ? editEwt > 0 : true);
@@ -1753,6 +1764,10 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
             dvNumber: dvNumber.trim(),
             paymentDate: date,
             dvAmount: r2(pn(amount)),
+            ...(lockedReds.length ? { rewrite: {
+                deletes: editSet.map(pm => ({ profileId: profile.id, paymentId: pm.id })),
+                keep: lockedReds.map(x => ({ invoiceProfileId: profile.id, itemRef: x.itemRef, laterDv: x.doc, amount: x.amount, refNote: x.ref })),
+            } } : {}),
             deductions: active.filter(c => c.isDed && c.kind !== 'split' && c.kind !== 'direct').map(c => {
                 const amt = Math.abs(c.gross);
                 if (c.kind === 'dv') return { label: `${c.docNo} ${c.ref}`.trim(), amount: amt, refNote: String(c.ref || '').trim() };
@@ -1789,7 +1804,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                 : ' Some removed payments could not be put back. Record them again.';
         };
         try {
-            for (const pm of editSet) {
+            for (const pm of (lockedReds.length ? [] : editSet)) {
                 const delRes = await api.delete(`/invoice-profiles/${profile.id}/payments/${pm.id}`);
                 if (!delRes.success) {
                     const extra = await putBack();
@@ -1930,6 +1945,19 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                                         </div>
                                     );
                                 })}
+                                {lockedReds.map((x, i) => (
+                                    <div key={'locked-' + i} className={`${gridCls} px-3 py-2 border-t border-gray-100 bg-gray-50 items-center`} title="Taken by a later DV. Edit or delete that DV to change it.">
+                                        <div className="font-mono text-xs truncate text-gray-500">{x.doc}</div>
+                                        <div className="text-xs font-semibold truncate text-gray-500">{x.ref || '-'}</div>
+                                        <div className="text-right text-xs tabular-nums text-gray-400">({fmt(x.amount)})</div>
+                                        <div className="text-right text-xs text-gray-400">-</div>
+                                        <div className="text-right text-xs font-bold tabular-nums text-gray-400">({fmt(x.amount)})</div>
+                                        <div className="text-center text-xs text-gray-400">{'\uD83D\uDD12'}</div>
+                                    </div>
+                                ))}
+                                {lockedReds.length > 0 && (
+                                    <div className="px-3 py-1.5 text-[11px] text-gray-500 bg-gray-50 border-t border-gray-100">Locked rows were taken by a later DV and are not counted in the totals below. Edit that DV to change them.</div>
+                                )}
                                 <div className={`${gridCls} px-3 py-2 bg-gray-50 border-t-2 border-gray-300 text-xs font-bold`}>
                                     <div className={showDate ? 'col-span-3 text-right pr-2' : 'col-span-2 text-right pr-2'}>Total</div>
                                     <div className="text-right tabular-nums">{fmt(sumGross)}</div>
@@ -3143,7 +3171,7 @@ const InvoicingProfile = ({ onBack }) => {
                 />
             )}
 
-            {paymentProfile && editingPayment && !hasLinkCharge(editingPayment) && (
+            {paymentProfile && editingPayment && (!hasLinkCharge(editingPayment) || !!editingGroup) && (
                 <SinglePaymentModal profile={paymentProfile} profiles={profiles} editingPayment={editingPayment} groupPayments={editingGroup}
                     onClose={() => { setPaymentProfile(null); setEditingPayment(null); }}
                     onSaved={(updatedList, reload) => {
@@ -3154,7 +3182,7 @@ const InvoicingProfile = ({ onBack }) => {
                 />
             )}
 
-            {paymentProfile && editingPayment && hasLinkCharge(editingPayment) && (
+            {paymentProfile && editingPayment && hasLinkCharge(editingPayment) && !editingGroup && (
                 <PaymentModal
                     profile={paymentProfile}
                     profiles={profiles}
