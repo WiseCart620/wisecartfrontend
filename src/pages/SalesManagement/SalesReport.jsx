@@ -36,7 +36,7 @@ const buildCoverage = (sales, profiles, includeExtra) => {
         const mk = `${cid}|${ym}`;
         let m = months.get(mk);
         if (!m) {
-            m = { cid, company: s.company?.companyName || 'Unknown company', year: Number(s.year), month: Number(s.month), salesCount: 0, items: new Map(), extra: 0 };
+            m = { cid, company: s.company?.companyName || 'Unknown company', year: Number(s.year), month: Number(s.month), salesCount: 0, items: new Map(), extra: 0, extraLines: [], adjLines: [] };
             months.set(mk, m);
         }
         m.salesCount += 1;
@@ -53,7 +53,7 @@ const buildCoverage = (sales, profiles, includeExtra) => {
         });
     });
 
-    const adjByKey = {};
+    const adjByKey = {}; const adjLinesByKey = {};
     profiles.forEach((p) => {
         if (!p.startYear || !p.startMonth) return;
         const pc = Number(p.companyId);
@@ -82,18 +82,18 @@ const buildCoverage = (sales, profiles, includeExtra) => {
                 const mk = `${pc}|${a}`;
                 let m = months.get(mk);
                 if (!m) {
-                    m = { cid: pc, company: p.companyName || 'Unknown company', year: Math.floor((a - 1) / 12), month: ((a - 1) % 12) + 1, salesCount: 0, items: new Map(), extra: 0 };
+                    m = { cid: pc, company: p.companyName || 'Unknown company', year: Math.floor((a - 1) / 12), month: ((a - 1) % 12) + 1, salesCount: 0, items: new Map(), extra: 0, extraLines: [], adjLines: [] };
                     months.set(mk, m);
                 }
-                m.extra += remA;
+                m.extra += remA; m.extraLines.push({ inv: p.invoiceNumber || ('#' + p.id), name: it.productName || '-', variation: vd, qty: remQ, amt: remA });
             }
         });
         const adj = (p.items || [])
             .filter((it) => it.variationDisplay === 'Adjustment')
             .reduce((s, it) => s + (Number(it.totalAmount) || 0), 0);
-        if (adj < 0 && includeExtra) { const ak = `${pc}|${a}`; adjByKey[ak] = (adjByKey[ak] || 0) + adj; }
+        if (adj < 0 && includeExtra) { const ak = `${pc}|${a}`; adjByKey[ak] = (adjByKey[ak] || 0) + adj; (adjLinesByKey[ak] = adjLinesByKey[ak] || []).push(...(p.items || []).filter((it) => it.variationDisplay === 'Adjustment').map((it) => ({ inv: p.invoiceNumber || ('#' + p.id), name: it.productName || 'Adjustment', amt: Number(it.totalAmount) || 0 }))); }
     });
-    Object.keys(adjByKey).forEach((k) => { const am = months.get(k); if (am) am.extra = Math.max(0, am.extra + adjByKey[k]); });
+    Object.keys(adjByKey).forEach((k) => { const am = months.get(k); if (am) { am.adjLines = adjLinesByKey[k] || []; am.extra = Math.max(0, am.extra + adjByKey[k]); } });
 
     const rows = [];
     let totalGap = 0;
@@ -111,7 +111,7 @@ const buildCoverage = (sales, profiles, includeExtra) => {
             }
         });
         products.sort((x, y) => y.missA - x.missA);
-        const row = { cid: m.cid, company: m.company, year: m.year, month: m.month, salesCount: m.salesCount, sold: r2(sold), gap: r2(gap), covered: r2(sold - gap), extra: r2(m.extra), products };
+        const row = { cid: m.cid, company: m.company, year: m.year, month: m.month, salesCount: m.salesCount, sold: r2(sold), gap: r2(gap), covered: r2(sold - gap), extra: r2(m.extra), extraLines: m.extraLines, adjLines: m.adjLines || [], products };
         if (row.gap > 0.004) { totalGap += row.gap; gapRows += 1; }
         rows.push(row);
     });
@@ -148,7 +148,7 @@ const SalesReport = ({ onBack, filterData, companies, branches, allProductOption
     const [openNijProducts, setOpenNijProducts] = useState({});
     const [coverage, setCoverage] = useState(null);
     const [showCoverage, setShowCoverage] = useState(false);
-    const [openCov, setOpenCov] = useState({});
+    const [openCov, setOpenCov] = useState({}); const [openJo, setOpenJo] = useState({});
     const [openReportYears, setOpenReportYears] = useState({});
     const isReportYearOpen = (y) => openReportYears[y] === true;
     const reportMoney = (n) => `₱${(Number(n) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -1310,9 +1310,62 @@ const SalesReport = ({ onBack, filterData, companies, branches, allProductOption
                                                         <td className="px-4 py-2 text-right text-gray-800">{reportMoney(r.sold)}</td>
                                                         <td className="px-4 py-2 text-right text-gray-800">{reportMoney(r.covered)}</td>
                                                         <td className={`px-4 py-2 text-right font-semibold ${hasGap ? 'text-red-700' : 'text-gray-400'}`}>{hasGap ? reportMoney(r.gap) : '—'}</td>
-                                                        <td className={`px-4 py-2 text-right ${r.extra > 0.004 ? 'text-amber-700 font-semibold' : 'text-gray-400'}`}>{r.extra > 0.004 ? reportMoney(r.extra) : '—'}</td>
+                                                        <td className={`px-4 py-2 text-right ${r.extra > 0.004 ? 'text-amber-700 font-semibold' : 'text-gray-400'}`}>
+    {(r.extraLines.length > 0 || r.adjLines.length > 0) ? (
+        <button type="button" className="underline decoration-dotted underline-offset-2" title="Show how this amount is calculated"
+            onClick={(e) => { e.stopPropagation(); setOpenJo(prev => ({ ...prev, [k]: !(prev[k] === true) })); }}>
+            {r.extra > 0.004 ? reportMoney(r.extra) : '\u2014'}
+        </button>
+    ) : (r.extra > 0.004 ? reportMoney(r.extra) : '\u2014')}
+</td>
                                                     </tr>
-                                                    {open && (
+                                                    {openJo[k] === true && (
+    <tr>
+        <td colSpan={7} className="p-0 bg-white">
+            <div className="mx-6 my-2 rounded border border-amber-200 overflow-hidden">
+                <table className="w-full text-xs">
+                    <thead className="bg-amber-100 border-b border-amber-200">
+                        <tr>
+                            <th className="px-3 py-2 text-left font-semibold text-gray-700">Invoice</th>
+                            <th className="px-3 py-2 text-left font-semibold text-gray-700">Product</th>
+                            <th className="px-3 py-2 text-left font-semibold text-gray-700">Variation</th>
+                            <th className="px-3 py-2 text-right font-semibold text-gray-700">Extra qty</th>
+                            <th className="px-3 py-2 text-right font-semibold text-gray-700">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-amber-100 bg-white">
+                        {r.extraLines.slice().sort((x, y) => y.amt - x.amt).map((l, i) => (
+                            <tr key={'x' + i}>
+                                <td className="px-3 py-2 font-mono">{l.inv}</td>
+                                <td className="px-3 py-2 text-gray-900">{l.name}</td>
+                                <td className="px-3 py-2 text-gray-600">{l.variation || ''}</td>
+                                <td className="px-3 py-2 text-right">{Number(l.qty).toLocaleString()}</td>
+                                <td className="px-3 py-2 text-right">{reportMoney(l.amt)}</td>
+                            </tr>
+                        ))}
+                        <tr className="bg-gray-50 font-semibold">
+                            <td className="px-3 py-2" colSpan={3}>Extra units not matched to a sale</td>
+                            <td className="px-3 py-2 text-right">{r.extraLines.reduce((s, l) => s + l.qty, 0).toLocaleString()}</td>
+                            <td className="px-3 py-2 text-right">{reportMoney(r.extraLines.reduce((s, l) => s + l.amt, 0))}</td>
+                        </tr>
+                        {r.adjLines.map((l, i) => (
+                            <tr key={'a' + i}>
+                                <td className="px-3 py-2 font-mono">{l.inv}</td>
+                                <td className="px-3 py-2 text-gray-900" colSpan={3}>Adjustment: {l.name}</td>
+                                <td className="px-3 py-2 text-right text-red-600">{reportMoney(l.amt)}</td>
+                            </tr>
+                        ))}
+                        <tr className="bg-amber-50 font-bold">
+                            <td className="px-3 py-2" colSpan={4}>Journal only (extra units plus adjustments, never below zero)</td>
+                            <td className="px-3 py-2 text-right">{reportMoney(r.extra)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </td>
+    </tr>
+)}
+{open && (
                                                         <tr>
                                                             <td colSpan={7} className="p-0 bg-white">
                                                                 <div className="mx-6 my-2 rounded border border-gray-200 overflow-hidden">
