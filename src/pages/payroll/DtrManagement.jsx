@@ -35,9 +35,21 @@ const t12 = (ldt) => {
 // office (biometric) punches after 6:00 PM are counted only until 6:00 PM
 const SHIFT = { fieldStart: '09:00', fieldEnd: '18:00', officeStart: '08:00', officeEnd: '17:00' }; const capOut = (v) => (v.source === 'BIO' && v.timeOut && v.timeOut.slice(11, 16) > SHIFT.officeEnd ? v.timeOut.slice(0, 11) + SHIFT.officeEnd + ':00' : v.timeOut);
 // time inside the shift window: office 9:00-18:00, field 10:00-19:00
-const inShift = (v) => {
+const isRestDay = (s) => { const g = new Date(s.slice(0, 10) + 'T00:00:00').getDay(); return g === 0 || g === 6; };
+// shift window of a day: the normal one, or the moved one when HR approved the early time-in
+const shiftOf = (v, d) => {
+  const [s0, e0] = v.source === 'BIO' ? [SHIFT.officeStart, SHIFT.officeEnd] : [SHIFT.fieldStart, SHIFT.fieldEnd];
+  if (!d || !d.earlyApproved || !d.firstIn) return [s0, e0];
+  const toM = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+  const fi = hhmm(d.firstIn);
+  if (toM(fi) >= toM(s0)) return [s0, e0];
+  const end = toM(e0) - (toM(s0) - toM(fi));
+  return [fi, pad(Math.floor(end / 60)) + ':' + pad(end % 60)];
+};
+const inShift = (v, d) => {
   if (!v.timeIn || !v.timeOut) return null;
-  const [s, e] = v.source === 'BIO' ? [SHIFT.officeStart, SHIFT.officeEnd] : [SHIFT.fieldStart, SHIFT.fieldEnd];
+  if (isRestDay(v.timeIn)) return dur(v.timeIn, v.timeOut);   // Sat/Sun: no shift window
+  const [s, e] = shiftOf(v, d);
   const day = v.timeIn.slice(0, 11);
   const a = v.timeIn.slice(11, 16) < s ? day + s + ':00' : v.timeIn;
   const b = v.timeOut.slice(11, 16) > e ? day + e + ':00' : v.timeOut;
@@ -156,25 +168,49 @@ const ToastModalHost = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [items.length, close]);
   if (!items.length) return null;
-  const hasError = items.some((i) => i.type === 'error');
-  const single = !hasError && items.length === 1 && String(items[0].text || '').length <= 60;
-  const title = hasError ? 'Something went wrong' : single ? items[0].text : 'Success';
+  const rows = [];
+  items.forEach((i) => {
+    const text = String(i.text || '');
+    const kind = i.type === 'error' ? 'error' : 'success';
+    const hit = rows.find((r) => r.kind === kind && r.text === text);
+    if (hit) hit.n += 1; else rows.push({ kind, text, n: 1 });
+  });
+  rows.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'success' ? -1 : 1));
+  const okN = rows.filter((r) => r.kind === 'success').reduce((s, r) => s + r.n, 0);
+  const errN = rows.filter((r) => r.kind === 'error').reduce((s, r) => s + r.n, 0);
+  const hasError = errN > 0;
+  const mixed = hasError && okN > 0;
+  const single = !hasError && rows.length === 1 && rows[0].n === 1 && rows[0].text.length <= 60;
+  const title = mixed ? 'Completed with issues' : hasError ? 'Something went wrong' : single ? rows[0].text : 'Success';
+  const summary = mixed ? `${okN} succeeded, ${errN} failed` : null;
+  const tone = mixed ? 'bg-amber-50 text-amber-600' : hasError ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600';
   return createPortal(
-    <div className="fixed inset-0 z-[400] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onClick={close} role="presentation">
-      <div role="alertdialog" aria-modal="true" aria-labelledby="notice-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="p-6 flex gap-4">
-          <div className={`h-11 w-11 shrink-0 rounded-full flex items-center justify-center ${hasError ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'}`}>
-            {hasError ? <AlertCircle size={24} /> : <CheckCircle2 size={24} />}
+    <div className="fixed inset-0 z-[400] bg-slate-900/40 flex items-center justify-center p-4" onClick={close} role="presentation">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="notice-title" className="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-4 pt-4">
+          <div className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center ${tone}`}>
+            {hasError ? <AlertCircle size={20} /> : <CheckCircle2 size={20} />}
           </div>
-          <div className="min-w-0 flex-1">
-            <h2 id="notice-title" className="text-base font-semibold text-gray-900">{title}</h2>
-            <div className="mt-1.5 space-y-2 max-h-[50vh] overflow-y-auto">
-              {!single && items.map((i) => <p key={i.id} className="text-sm leading-relaxed text-gray-600 whitespace-pre-line">{i.text}</p>)}
-            </div>
+          <div className="min-w-0">
+            <h2 id="notice-title" className="text-sm font-semibold text-gray-900 leading-tight">{title}</h2>
+            {summary && <p className="text-xs text-gray-500 mt-0.5">{summary}</p>}
           </div>
         </div>
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end">
-          <button autoFocus onClick={close} className="px-5 py-2 rounded-lg bg-orange-600 text-white text-sm font-medium hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-300">OK</button>
+        {!single && (
+          <ul className="mx-4 mt-3 border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-[50vh] overflow-y-auto">
+            {rows.map((r, i) => (
+              <li key={i} className="flex items-start gap-2 px-3 py-2 text-sm text-gray-700">
+                {r.kind === 'error'
+                  ? <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-500" />
+                  : <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-green-500" />}
+                <span className="whitespace-pre-line min-w-0 flex-1">{r.text}</span>
+                {r.n > 1 && <span className="shrink-0 text-xs font-medium text-gray-400">×{r.n}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex justify-end px-4 py-3">
+          <button autoFocus onClick={close} className="px-4 py-1.5 rounded-md bg-orange-600 text-white text-sm font-medium hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-300">OK</button>
         </div>
       </div>
     </div>, document.body);
@@ -314,7 +350,13 @@ const Totals = ({ list }) => (
 
 // early time-in counts as overtime only when the employee timed out at or after the shift end
 const shiftEndOf = (d) => (d.visits.some((v) => v.source === 'BIO') ? SHIFT.officeEnd : SHIFT.fieldEnd);
-const earlyCounts = (d) => !!(d.earlyApproved && !d.incomplete && d.lastOut && hhmm(d.lastOut) >= shiftEndOf(d));
+const earlyEnd = (d) => {
+  const [s, e] = d.visits.some((v) => v.source === 'BIO') ? [SHIFT.officeStart, SHIFT.officeEnd] : [SHIFT.fieldStart, SHIFT.fieldEnd];
+  const toM = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+  const end = toM(hhmm(d.firstIn)) + toM(e) - toM(s);
+  return t12('2000-01-01T' + pad(Math.floor(end / 60)) + ':' + pad(end % 60) + ':00');
+};
+const earlyCounts = (d) => !!d.earlyApproved;
 // paid leave counts as a full 8-hour day of work
 const workedOf = (d) => ((d.absent === 'PAID' || d.absent === 'HOLIDAY' || d.absent === 'SPECIAL_PAID') ? 480 : d.halfDay === 'PAID' ? d.workedMinutes + 240 : d.workedMinutes);
 
@@ -418,7 +460,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
     setConfirm({
       title: approve ? 'Approve early time-in' : 'Disapprove early time-in',
       message: approve
-        ? `${emp.employeeName} timed in ${hm(d.earlyMinutes)} before the shift on ${fmtDay(d.date)}.\n\nIf approved, this time becomes overtime only when the employee times out at ${end} or later. You can then post it with Post overtime.`
+        ? `${emp.employeeName} timed in ${hm(d.earlyMinutes)} before the shift on ${fmtDay(d.date)}.\n\nIf approved, the shift moves earlier and starts when they timed in. They are expected to time out when the moved shift ends, and only time after that is overtime.`
         : `The early time-in of ${fmtDay(d.date)} will no longer count toward overtime for ${emp.employeeName}.`,
       confirmLabel: approve ? 'Approve' : 'Disapprove',
       run: async () => {
@@ -476,7 +518,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
               {d.halfDay && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.halfDay === 'PAID' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{halfDayText(d)}</span>}
               {d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${(d.absent === 'PAID' || d.absent === 'HOLIDAY') ? 'bg-green-50 text-green-700' : d.absent === 'PENDING' ? 'bg-amber-50 text-amber-700' : (d.absent === 'SPECIAL' || d.absent === 'SPECIAL_PAID') ? 'bg-sky-50 text-sky-700' : 'bg-red-50 text-red-700'}`}>{absentText(d)}</span>}
               {d.incomplete && <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-700">Missing time-out</span>}
-              {d.earlyMinutes > 0 && <span className={`px-2 py-0.5 rounded text-xs font-medium ${earlyCounts(d) ? 'bg-green-50 text-green-700' : d.earlyApproved ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'}`}>Early in {hm(d.earlyMinutes)}: {earlyCounts(d) ? 'Approved, counted as overtime' : d.earlyApproved ? `Approved: overtime only if timed out at ${t12('2000-01-01T' + shiftEndOf(d) + ':00')} or later` : 'Waiting for HR'}</span>}
+              {d.earlyMinutes > 0 && <span className={`px-2 py-0.5 rounded text-xs font-medium ${earlyCounts(d) ? 'bg-green-50 text-green-700' : d.earlyApproved ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'}`}>Early in {hm(d.earlyMinutes)}: {d.earlyApproved ? `Approved: shift starts at ${t12(d.firstIn)}, ends ${earlyEnd(d)}` : 'Waiting for HR'}</span>}
               {d.posted && <span className="px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700">Posted</span>}
               {d.holiday && !d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.holidayType === 'SPECIAL' ? 'bg-sky-50 text-sky-700' : 'bg-green-50 text-green-700'}`}>{d.holidayType === 'SPECIAL' ? 'Special day' : 'Regular holiday'}: {d.holiday}</span>}
               {d.holidayOwn && (isHolAbs(d.absent) || d.holiday) && <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">This employee only</span>}
@@ -578,7 +620,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
                     <td className="px-3 py-2 whitespace-nowrap">{t12(r.v.timeIn)}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{r.v.timeOut ? t12(r.v.timeOut) : <span className="text-amber-600">—</span>}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{r.v.timeOut ? hm(dur(r.v.timeIn, capOut(r.v))) : ''}</td>
-                    <td className="px-2 py-2 whitespace-nowrap">{r.v.timeOut ? hm(inShift(r.v)) : ''}</td>
+                    <td className="px-2 py-2 whitespace-nowrap">{r.v.timeOut ? hm(inShift(r.v, d)) : ''}</td>
                     {!office && (<><td className="px-3 py-2 truncate">{r.v.validatedBy || '—'}</td>
                     <td className="px-3 py-2"><DtrImage path={r.v.signaturePath} className="h-10 w-24 object-contain bg-white border border-gray-200 rounded cursor-zoom-in" onClick={setBig} /></td>
                     <td className="px-3 py-2"><DtrImage path={r.v.photoPath} className="h-10 w-10 object-cover rounded cursor-zoom-in" onClick={setBig} /></td>
@@ -661,7 +703,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
         <div className="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-4" onClick={() => setOtDay(null)}>
           <div className="bg-white rounded-xl p-5 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
             <div className="font-semibold text-gray-900">Post overtime</div>
-            <p className="text-sm text-gray-600 mt-1">{fmtDay(otDay.date)} · {hm(otDay.overtimeAvailable)} outside the shift (after it ends{earlyCounts(otDay) ? ', plus the approved early time-in' : ''}). It goes to Pay Entries as pending.</p>
+            <p className="text-sm text-gray-600 mt-1">{fmtDay(otDay.date)} · {hm(otDay.overtimeAvailable)} outside the shift (after it ends). It goes to Pay Entries as pending.</p>
             <label className="block text-xs font-medium text-gray-700 mt-4 mb-1">Overtime type</label>
             <select className={inputCls} value={otType} onChange={(e) => setOtType(e.target.value)}>
               {OT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -690,6 +732,7 @@ const EMPTY_ROW = { id: null, timeIn: '', timeOut: '', place: '', purpose: '', v
 const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
   const [date, setDate] = useState(initialDate || '');
   const [lunch, setLunch] = useState('');
+  const [lunchEnd, setLunchEnd] = useState('');
   const [rows, setRows] = useState([{ ...EMPTY_ROW }]);
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -706,6 +749,7 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
         ? { name: d.absentLeave || 'Holiday', type: (d.absent === 'SPECIAL' || d.absent === 'SPECIAL_PAID') ? 'SPECIAL' : 'REGULAR', paid: d.absent === 'SPECIAL_PAID', own: !!d.holidayOwn }
         : d.holiday ? { name: d.holiday, type: d.holidayType || 'REGULAR', own: !!d.holidayOwn } : null);
       setLunch(d && d.lunchStart ? hhmm(d.lunchStart) : '');
+      setLunchEnd(d && d.lunchStart && d.lunchEnd ? hhmm(d.lunchEnd) : '');
       setRows(d && d.visits.length ? d.visits.map(v => ({
         id: v.id, timeIn: hhmm(v.timeIn), timeOut: hhmm(v.timeOut),
         place: v.place || '', purpose: v.purpose || '', validatedBy: v.validatedBy || '',
@@ -739,7 +783,7 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
     setSaving(true);
     try {
       await api.post('/dtr/day/save', {
-        employeeId: emp.employeeId, date, lunchStart: lunch || null, office,
+        employeeId: emp.employeeId, date, lunchStart: lunch || null, lunchEnd: lunch && lunchEnd ? lunchEnd : null, office,
         visits: visits.map(r => ({ ...r, timeOut: r.timeOut || null })),
       });
       if (file) {
@@ -755,13 +799,16 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
   };
 
   return (
-    <Modal title={`${office ? 'Edit DTR' : 'Upload / Edit DTR'} · ${emp.employeeName}`} subtitle={office ? 'Office worker: edit the time in and time out, and attach the biometrics as proof' : 'Use this for the handwritten DTR of stores with no signal'} onClose={onClose} maxW="max-w-4xl">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+    <Modal title={`${office ? 'Edit DTR' : 'Upload / Edit DTR'} · ${emp.employeeName}`} subtitle={office ? 'Office worker: edit the time in, time out and lunch, and attach the biometrics as proof' : 'Use this for the handwritten DTR of stores with no signal'} onClose={onClose} maxW="max-w-4xl">
+      <div className={`grid grid-cols-1 gap-4 mb-4 md:grid-cols-4`}>
         <Field label="Date" required>
           <input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        {!office && (<><Field label="Lunch break started (optional)">
+        {(<><Field label="Lunch break started (optional)">
           <input type="time" className={inputCls} value={lunch} onChange={(e) => setLunch(e.target.value)} />
+        </Field>
+        <Field label="Lunch break finished (optional)">
+          <input type="time" className={inputCls} value={lunchEnd} onChange={(e) => setLunchEnd(e.target.value)} />
         </Field>
         </>)}
         <Field label={office ? 'Proof of biometrics (photo / PDF)' : 'Scan / photo of written DTR'}>
