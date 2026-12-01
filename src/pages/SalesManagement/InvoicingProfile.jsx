@@ -2333,7 +2333,7 @@ const InvoicingProfile = ({ onBack }) => {
             let cash = 0;
             const mine = {};
             (pr.payments || []).forEach(pay => {
-                cash += Number(pay.amount || 0) + (pay.charges || []).reduce((s, c) => (/^reduced by dv/i.test(String(c.label || '').trim()) ? s + Number(c.amount || 0) : s), 0);
+                cash += Number(pay.amount || 0);
                 const ref = norm(pay.referenceNumber);
                 if (!ref || Number(pay.amount || 0) <= 0) return;
                 mine[ref] = (mine[ref] || 0) + gross(pay);
