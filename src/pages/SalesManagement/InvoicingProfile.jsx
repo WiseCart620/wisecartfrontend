@@ -282,7 +282,7 @@ const useDvCharges = (ref) => {
     return charges;
 };
 
-const buildDvDedRows = (ref, charges, profiles, p = null, payId = null) => {
+const buildDvDedRows = (ref, charges, profiles, p = null, payId = null, withInfo = false) => {
     const rows = [];
     if (!ref) return rows;
     const nr = (s) => String(s || '').trim().toLowerCase();
@@ -296,8 +296,8 @@ const buildDvDedRows = (ref, charges, profiles, p = null, payId = null) => {
     profiles.forEach(pr => {
         if (ownerPr && pr.id !== ownerPr.id && isLine(pr)) return;
         (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
-            if (false && String(c.label || '').trim().toLowerCase() === key) {
-                rows.push({ doc: String(pay.referenceNumber || ''), ref: String(c.refNote || pr.invoiceNumber || ''), amount: Number(c.amount || 0) });
+            if (withInfo && String(c.label || '').trim().toLowerCase() === key) {
+                const d0 = String(pay.referenceNumber || ''); const r0 = String(c.refNote || pr.invoiceNumber || ''); const ex = rows.find(x => x.info && x.doc === d0 && x.ref === r0); if (ex) ex.amount = Math.round((ex.amount + Number(c.amount || 0)) * 100) / 100; else rows.push({ doc: d0, ref: r0, amount: Number(c.amount || 0), info: true });
             }
         }));
     });
@@ -341,9 +341,9 @@ const DvDeductions = ({ dv, profiles = [], p = null, skip = false, fallback = nu
     const ref = String(dv || '').trim();
     const charges = useDvCharges(ref);
     if (!ref || skip) return fallback;
-    const rows = buildDvDedRows(ref, charges, profiles, p, payId).concat(p ? [] : extra.map((x) => ({ doc: x.doc, ref: x.ref, amount: x.amount })));
+    const rows = buildDvDedRows(ref, charges, profiles, p, payId, true).concat(p ? [] : extra.map((x) => ({ doc: x.doc, ref: x.ref, amount: x.amount })));
     if (!rows.length && !p) return fallback;
-    const ded = rows.reduce((s, x) => s + x.amount, 0);
+    const ded = rows.filter(x => !x.info).reduce((s, x) => s + x.amount, 0);
     const mainGross = p ? (p.grossAmount != null ? Number(p.grossAmount) : Number(p.amount)) : 0;
     const mainEwt = p ? Number(p.ewtAmount || 0) : 0;
     const mainAmt = mainGross - mainEwt;
@@ -368,7 +368,7 @@ const DvDeductions = ({ dv, profiles = [], p = null, skip = false, fallback = nu
                     </div>
                 )}
                 {rows.map((x, i) => (
-                    <div key={i} className={colCls + ' px-3 py-2 border-b border-gray-100'}>
+                    <div key={i} title={x.info ? 'For reference only. Not deducted from this DV.' : undefined} className={colCls + ' px-3 py-2 border-b border-gray-100' + (x.info ? ' opacity-50' : '')}>
                         <div className="font-mono truncate">{x.doc || '—'}</div>
                         <div className="font-semibold truncate">{x.ref || '—'}</div>
                         <div className="text-right tabular-nums text-red-600">{neg(x.amount)}</div>
