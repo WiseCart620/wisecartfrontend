@@ -568,13 +568,20 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
     const sumGross = items.reduce((s, p) => s + grossOf(p), 0);
     const sumEwt = items.reduce((s, p) => s + Number(p.ewtAmount || 0), 0);
     const sumNet = items.reduce((s, p) => s + Number(p.amount || 0), 0);
-    const redRows = [];
-    items.forEach((p) => reducedList(p).forEach((c, k) => redRows.push({
+    const redRaw = [];
+    items.forEach((p) => reducedList(p).forEach((c, k) => redRaw.push({
         id: String(p.id) + '-' + String(c.id != null ? c.id : k),
         doc: String(c.label || '').trim().replace(/^reduced by dv\s*/i, ''),
         ref: String(c.refNote || '').trim(),
         amount: Number(c.amount || 0),
     })));
+    const redMap = {};
+    redRaw.forEach((x) => {
+        const k = x.doc;
+        if (redMap[k]) redMap[k].amount = Math.round((redMap[k].amount + x.amount) * 100) / 100;
+        else redMap[k] = { ...x };
+    });
+    const redRows = Object.values(redMap);
     const redTotal = redRows.reduce((s, x) => s + x.amount, 0);
     const proof = items.find((p) => p.proofFilePath);
     const dedSum = buildDvDedRows(dvRef, dvCharges, profiles, null, items[0].id).reduce((s, x) => s + x.amount, 0);
