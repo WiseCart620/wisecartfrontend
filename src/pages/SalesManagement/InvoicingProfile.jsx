@@ -599,7 +599,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
                         <div className="flex items-baseline gap-2">
                             <span className="text-sm font-bold text-emerald-700">{P}{fmt(netDv)}</span>
                             <span className="text-[10px] text-gray-400">{items.length === 1 ? '1 item in DV' : items.length + ' items in one DV'}</span>
-                            {(dedSum + redTotal) > 0 && <span className="text-[10px] text-gray-400">after {P}{fmt(dedSum + redTotal)} deductions</span>}
+                            {dedSum > 0 && <span className="text-[10px] text-gray-400">after {P}{fmt(dedSum)} deductions</span>}
                             {anyReduced && <span className="text-[10px] text-amber-600">reduced by a later DV</span>}
                         </div>
                         <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
@@ -675,7 +675,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
                         </div>
                     </div>
                     <div className="px-4 pb-3 border-t border-gray-100">
-                        <DvDeductions dv={dv} profiles={profiles} payId={items[0].id} netBase={netDv} extra={redRows} />
+                        <DvDeductions dv={dv} profiles={profiles} payId={items[0].id} netBase={netDv} />
                         <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide mt-2.5 mb-1.5">Proof of Payment</div>
                         {proof ? (
                             <ProofImage filePath={proof.proofFilePath} fileName={proof.proofFileName} />
