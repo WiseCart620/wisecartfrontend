@@ -87,6 +87,13 @@ const buildCoverage = (sales, profiles, includeExtra) => {
                 m.extra += remA;
             }
         });
+        const adj = (p.items || [])
+            .filter((it) => it.variationDisplay === 'Adjustment')
+            .reduce((s, it) => s + (Number(it.totalAmount) || 0), 0);
+        if (adj < 0 && includeExtra) {
+            const am = months.get(`${pc}|${a}`);
+            if (am) am.extra = Math.max(0, am.extra + adj);
+        }
     });
 
     const rows = [];
