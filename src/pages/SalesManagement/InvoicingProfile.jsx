@@ -641,12 +641,12 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
                                         <div className="text-right tabular-nums text-red-500">{Number(p.ewtAmount) > 0 ? '(' + fmt(p.ewtAmount) + ')' : D}</div>
                                         <div className="text-right tabular-nums font-semibold">{fmt(Number(p.amount || 0) + red)}</div>
                                         <div className="flex items-center justify-end gap-1">
-                                            {isAdmin && red > 0 && (
+                                            {false && isAdmin && red > 0 && (
                                                 <button onClick={() => onEditReduced && onEditReduced(p)} title="Edit this item" className="text-gray-400 hover:text-black">
                                                     <Pencil size={12} />
                                                 </button>
                                             )}
-                                            {isAdmin && red <= 0 && (
+                                            {false && isAdmin && red <= 0 && (
                                                 <button onClick={() => onDelete(p.id)} title="Delete this item" className="text-gray-400 hover:text-red-600">
                                                     <Trash2 size={12} />
                                                 </button>
