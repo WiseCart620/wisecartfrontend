@@ -89,9 +89,6 @@ const SalesFilters = ({
   return (
     <div className="py-1 mb-1 flex-shrink-0">
       <div className="flex flex-col gap-1.5">
-
-        {/* Top row: action buttons + search */}
-        <h1 className="text-lg font-semibold text-gray-900 leading-tight">Sales Management</h1>
         <div className="flex flex-row gap-2 items-center justify-between">
           <div className="flex flex-wrap gap-2">
             {canCreate && (
