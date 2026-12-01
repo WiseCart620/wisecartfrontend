@@ -522,12 +522,17 @@ const PaymentEntry = ({ p, idx, onDelete, onEdit, onEditReduced, isAdmin, profil
     );
 };
 
+const isReducedCharge = (c) => /^reduced by dv/i.test(String((c && c.label) || '').trim());
+const reducedList = (p) => (p.charges || []).filter(isReducedCharge);
+const reducedOfPay = (p) => reducedList(p).reduce((s, c) => s + Number(c.amount || 0), 0);
+
 const groupPayments = (payments) => {
     const out = [];
     const byKey = {};
     (payments || []).forEach((p, index) => {
         const key = String(p.referenceNumber || '').trim();
-        const plain = key && Number(p.amount) > 0 && !(p.charges || []).length;
+        // a payment reduced by a later DV stays in its own DV group
+        const plain = key && Number(p.amount) >= 0 && (p.charges || []).every(isReducedCharge);
         if (!plain) { out.push({ key: '', items: [p], index }); return; }
         if (byKey[key]) { byKey[key].items.push(p); return; }
         const g = { key, items: [p], index };
@@ -537,14 +542,25 @@ const groupPayments = (payments) => {
     return out;
 };
 
-const DvGroupEntry = ({ dv, items, onDelete, onEdit, isAdmin, profiles }) => {
+const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, profiles }) => {
     const [isOpen, setIsOpen] = useState(true);
+    const P = '\u20B1';
+    const D = '\u2014';
     const grossOf = (p) => (p.grossAmount != null ? Number(p.grossAmount) : Number(p.amount));
+    const anyReduced = items.some((p) => reducedOfPay(p) > 0);
     const sumGross = items.reduce((s, p) => s + grossOf(p), 0);
     const sumEwt = items.reduce((s, p) => s + Number(p.ewtAmount || 0), 0);
     const sumNet = items.reduce((s, p) => s + Number(p.amount || 0), 0);
-    const proof = items.find(p => p.proofFilePath);
-    const colCls = 'grid grid-cols-[1.1fr_1fr_1fr_0.8fr_1fr_20px] gap-2 items-center';
+    const redRows = [];
+    items.forEach((p) => reducedList(p).forEach((c, k) => redRows.push({
+        id: String(p.id) + '-' + String(c.id != null ? c.id : k),
+        doc: String(c.label || '').trim().replace(/^reduced by dv\s*/i, ''),
+        ref: String(c.refNote || '').trim(),
+        amount: Number(c.amount || 0),
+    })));
+    const redTotal = redRows.reduce((s, x) => s + x.amount, 0);
+    const proof = items.find((p) => p.proofFilePath);
+    const colCls = 'grid grid-cols-[1.1fr_1fr_1fr_0.8fr_1fr_44px] gap-2 items-center';
 
     return (
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
@@ -555,8 +571,9 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, isAdmin, profiles }) => {
                     </div>
                     <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-2">
-                            <span className="text-sm font-bold text-emerald-700">₱{fmt(sumNet)}</span>
-                            <span className="text-[10px] text-gray-400">{items.length} items in one DV</span>
+                            <span className="text-sm font-bold text-emerald-700">{P}{fmt(sumNet)}</span>
+                            <span className="text-[10px] text-gray-400">{items.length === 1 ? '1 item in DV' : items.length + ' items in one DV'}</span>
+                            {anyReduced && <span className="text-[10px] text-amber-600">reduced by a later DV</span>}
                         </div>
                         <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
                             <span>{fmtDate(items[0].paymentDate)}</span>
@@ -565,7 +582,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, isAdmin, profiles }) => {
                     </div>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
-                    {isAdmin && (
+                    {isAdmin && !anyReduced && (
                         <button
                             onClick={(e) => { e.stopPropagation(); onEdit(); }}
                             title="Edit this DV"
@@ -587,27 +604,43 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, isAdmin, profiles }) => {
                             <div className={`${colCls} px-3 py-2 bg-gray-50 border-b border-gray-200 text-[10px] font-semibold tracking-wide text-gray-600 uppercase`}>
                                 <div>Doc No.</div><div>Ref. No.</div><div className="text-right">Gross</div><div className="text-right">EWT</div><div className="text-right">Amount</div><div></div>
                             </div>
-                            {items.map((p) => (
-                                <div key={p.id} className={`${colCls} px-3 py-2 border-b border-gray-100`}>
-                                    <div className="font-mono truncate">{p.docNumber || '—'}</div>
-                                    <div className="truncate"><div className="font-semibold truncate">{p.itemRef || '—'}</div>{p.itemDate && <div className="text-[10px] text-gray-500">{fmtDate(p.itemDate)}</div>}</div>
-                                    <div className="text-right tabular-nums">{fmt(grossOf(p))}</div>
-                                    <div className="text-right tabular-nums text-red-500">{Number(p.ewtAmount) > 0 ? '(' + fmt(p.ewtAmount) + ')' : '—'}</div>
-                                    <div className="text-right tabular-nums font-semibold">{fmt(p.amount)}</div>
-                                    {isAdmin ? (
-                                        <button
-                                            onClick={() => onDelete(p.id)}
-                                            title="Delete this item"
-                                            className="text-gray-400 hover:text-red-600"
-                                        >
-                                            <Trash2 size={12} />
-                                        </button>
-                                    ) : <div></div>}
+                            {items.map((p) => {
+                                const red = reducedOfPay(p);
+                                return (
+                                    <div key={p.id} className={`${colCls} px-3 py-2 border-b border-gray-100`}>
+                                        <div className="font-mono truncate">{p.docNumber || D}</div>
+                                        <div className="truncate"><div className="font-semibold truncate">{p.itemRef || D}</div>{p.itemDate && <div className="text-[10px] text-gray-500">{fmtDate(p.itemDate)}</div>}</div>
+                                        <div className="text-right tabular-nums">{fmt(grossOf(p))}</div>
+                                        <div className="text-right tabular-nums text-red-500">{Number(p.ewtAmount) > 0 ? '(' + fmt(p.ewtAmount) + ')' : D}</div>
+                                        <div className="text-right tabular-nums font-semibold">{fmt(Number(p.amount || 0) + red)}</div>
+                                        <div className="flex items-center justify-end gap-1">
+                                            {isAdmin && red > 0 && (
+                                                <button onClick={() => onEditReduced && onEditReduced(p)} title="Edit this item" className="text-gray-400 hover:text-black">
+                                                    <Pencil size={12} />
+                                                </button>
+                                            )}
+                                            {isAdmin && red <= 0 && (
+                                                <button onClick={() => onDelete(p.id)} title="Delete this item" className="text-gray-400 hover:text-red-600">
+                                                    <Trash2 size={12} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                            {redRows.map((x) => (
+                                <div key={x.id} className={`${colCls} px-3 py-2 border-b border-gray-100`}>
+                                    <div className="font-mono truncate">{x.doc || D}</div>
+                                    <div className="font-semibold truncate" title={x.ref}>{x.ref || D}</div>
+                                    <div className="text-right tabular-nums text-red-600">({fmt(x.amount)})</div>
+                                    <div className="text-right tabular-nums text-red-500">{D}</div>
+                                    <div className="text-right tabular-nums font-semibold text-red-600">({fmt(x.amount)})</div>
+                                    <div></div>
                                 </div>
                             ))}
                             <div className={`${colCls} px-3 py-2 bg-gray-50 border-t-2 border-gray-300 font-bold`}>
                                 <div className="col-span-2 text-right pr-2">Total</div>
-                                <div className="text-right tabular-nums">{fmt(sumGross)}</div>
+                                <div className="text-right tabular-nums">{fmt(sumGross - redTotal)}</div>
                                 <div className="text-right tabular-nums">({fmt(sumEwt)})</div>
                                 <div className="text-right tabular-nums">{fmt(sumNet)}</div>
                                 <div></div>
@@ -675,15 +708,16 @@ const DetailModal = ({ profile, profiles = [], onClose, onAddPayment, onEditPaym
                         <div className="text-sm text-gray-400 italic mb-4">No payments recorded yet.</div>
                     ) : (
                         <div className="space-y-2 mb-4">
-                            {groupPayments(profile.payments).map((g) => (g.items.length > 1 ? (
+                            {groupPayments(profile.payments).map((g) => ((g.items.length > 1 || g.items.some((x) => reducedOfPay(x) > 0)) ? (
                                 <DvGroupEntry
                                     key={'g-' + g.key}
+                                    onEditReduced={(payment) => onEditReduced(profile, payment)}
                                     profiles={profiles}
                                     dv={g.key}
                                     items={g.items}
                                     isAdmin={isAdmin}
                                     onDelete={(paymentId) => onDeletePayment(profile.id, paymentId)}
-                                    onEdit={() => { onClose(); onEditPayment(profile, g.items[0], g.items); }}
+                                    onEdit={() => { onEditPayment(profile, g.items[0], g.items); }}
                                 />
                             ) : (
                                 <PaymentEntry
@@ -693,7 +727,7 @@ const DetailModal = ({ profile, profiles = [], onClose, onAddPayment, onEditPaym
                                     idx={g.index}
                                     isAdmin={isAdmin}
                                     onDelete={(paymentId) => onDeletePayment(profile.id, paymentId)}
-                                    onEdit={(payment) => { onClose(); onEditPayment(profile, payment); }}
+                                    onEdit={(payment) => { onEditPayment(profile, payment); }}
                                     onEditReduced={(payment) => onEditReduced(profile, payment)}
                                 />
                             )))}
@@ -881,6 +915,7 @@ const PaymentModal = ({ profile, profiles = [], editingPayment, onClose, onSaved
             <div className="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl">
                 <div className="p-5 border-b border-gray-100 flex justify-between items-center">
                     <div>
+                        {isEditing && <button type="button" onClick={onClose} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800 mb-1"><ArrowLeft size={12} />Back to payment history</button>}
                         <div className="font-medium text-black">{isEditing ? 'Edit payment' : 'Record payment'}</div>
                         <div className="text-xs text-gray-500 mt-0.5">{profile.soldTo}</div>
                     </div>
@@ -1151,7 +1186,7 @@ const DvPaymentModal = ({ profiles, onClose, onSaved, presetProfile }) => {
             else if (!(gross > 0)) out.error = 'Enter a gross amount.';
             else {
                 const key = out.profile.id + '|' + ref.toLowerCase();
-                const dupSaved = (out.profile.payments || []).some(p => String(p.itemRef || '').trim().toLowerCase() === ref.toLowerCase() && !deductedDvs.has(String(p.referenceNumber || '').trim().toLowerCase()));
+                const dupSaved = (out.profile.payments || []).some(p => String(p.itemRef || '').trim().toLowerCase() === ref.toLowerCase() && !deductedDvs.has(String(p.referenceNumber || '').trim().toLowerCase()) && !(p.charges || []).some((c) => String(c.label || '').trim().toLowerCase() === 'reduced by dv ' + dvNumber.trim().toLowerCase()));
                 if (seenRefs.has(key)) out.error = ref + ' is listed twice in this DV.';
                 else if (dupSaved) out.error = ref + ' is already recorded on invoice ' + out.profile.invoiceNumber + '.';
                 seenRefs.add(key);
@@ -1426,6 +1461,14 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
         return Object.entries(m).map(([docNo, amt]) => ({ docNo, ref: inv[docNo] || '', gross: String(-amt), ewt: '', ewtOn: false, fee: false, direct: false, split: false, itemDate: '' }));
     })();
     const reducedTotal = reducedRows.reduce((s, r) => s + Math.abs(Number(r.gross)), 0);
+    const dvDeds = (() => {
+        if (!isEditing || !editRef || !othersInDv) return [];
+        const out = [];
+        profiles.forEach(pr => (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
+            if (String(c.label || '').trim().toLowerCase() === reducedKey) out.push({ doc: String(pay.referenceNumber || ''), ref: String(c.refNote || pr.invoiceNumber || ''), amount: Number(c.amount || 0) });
+        })));
+        return out;
+    })();
     const [amount, setAmount] = useState(isEditing ? String(r2(editSet.reduce((s, pm) => s + Number(pm.amount || 0), 0) - reducedTotal)) : '');
     const [dvNumber, setDvNumber] = useState(isEditing ? (editingPayment.referenceNumber || '') : '');
     const [date, setDate] = useState(isEditing ? (editingPayment.paymentDate || '') : new Date().toISOString().split('T')[0]);
@@ -1471,6 +1514,39 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
     const [error, setError] = useState('');
     const fileRef = useRef();
 
+    const [dedRows, setDedRows] = useState(() => dvDeds.map((x) => ({ doc: String(x.doc || ''), ref: String(x.ref || ''), amount: String(x.amount) })));
+    const [dedSaving, setDedSaving] = useState(false);
+    const [dedError, setDedError] = useState('');
+    const dedDocs = new Set(dedRows.map((r) => String(r.doc || '').trim().toLowerCase()).filter(Boolean));
+    const dedTotal = dedRows.reduce((s, r) => s + pn(r.amount), 0);
+    const setDed = (i, patch) => { setDedError(''); setDedRows((prev) => prev.map((x, k) => (k === i ? { ...x, ...patch } : x))); };
+    const saveDeductions = async () => {
+        setDedError('');
+        const list = dedRows
+            .filter((r) => String(r.doc || '').trim() || String(r.ref || '').trim() || String(r.amount || '').trim())
+            .map((r) => ({ doc: String(r.doc || '').trim(), ref: String(r.ref || '').trim(), amount: r2(pn(r.amount)) }));
+        for (const r of list) {
+            if (!REF_RE.test(r.doc)) { setDedError('Doc No. must be the earlier DV number (6 or more digits).'); return; }
+            if (!(r.amount > 0)) { setDedError('Enter an amount above 0 for each deduction.'); return; }
+        }
+        setDedSaving(true);
+        try {
+            const res = await api.put('/invoice-profiles/dv/' + encodeURIComponent(editRef) + '/deductions', {
+                deductions: list.map((r) => ({ label: (r.doc + ' ' + r.ref).trim(), amount: r.amount, refNote: r.ref })),
+            });
+            if (res.success) {
+                toast.success('Deductions updated');
+                onSaved(res.data?.data || res.data, true);
+                onClose();
+            } else {
+                setDedError(res.message || res.error || 'Failed to update the deductions.');
+            }
+        } catch {
+            setDedError('Failed to update the deductions. Please try again.');
+        } finally {
+            setDedSaving(false);
+        }
+    };
     const others = (profile.payments || []).filter(p => !editSet.some(e => e.id === p.id));
     const totalPaid = others.reduce((s, p) => s + settledOf(profile, p), 0);
     const rawBalance = Number(profile.totalAmountDue) - totalPaid;
@@ -1512,7 +1588,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                 const key = out.profile.id + '|' + ref.toLowerCase();
                 const dupSaved = (out.profile.payments || []).some(p =>
                     !editSet.some(e => e.id === p.id) &&
-                    String(p.itemRef || '').trim().toLowerCase() === ref.toLowerCase() && !deductedDvs.has(String(p.referenceNumber || '').trim().toLowerCase()));
+                    String(p.itemRef || '').trim().toLowerCase() === ref.toLowerCase() && reducedList(p).length === 0 && Number(p.amount) > 0 && !dedDocs.has(String(p.referenceNumber || '').trim().toLowerCase()) && !deductedDvs.has(String(p.referenceNumber || '').trim().toLowerCase()) && !(p.charges || []).some((c) => String(c.label || '').trim().toLowerCase() === 'reduced by dv ' + dvNumber.trim().toLowerCase()));
                 if (seenRefs.has(key)) out.error = ref + ' is listed twice.';
                 else if (dupSaved) out.error = ref + ' is already recorded on invoice ' + out.profile.invoiceNumber + '.';
                 seenRefs.add(key);
@@ -1665,6 +1741,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
             <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl">
                 <div className="p-5 border-b border-gray-100 flex justify-between items-center">
                     <div>
+                        {isEditing && <button type="button" onClick={onClose} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800 mb-1"><ArrowLeft size={12} />Back to payment history</button>}
                         <div className="font-medium text-black">{isEditing ? 'Edit payment' : 'Record payment'}</div>
                         <div className="text-xs text-gray-500 mt-0.5">{profile.soldTo}{profile.invoiceNumber ? ` · ${profile.invoiceNumber}` : ''}</div>
                     </div>
@@ -1796,6 +1873,34 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                             )}
                         </div>
 
+                        {isEditing && othersInDv && (
+                            <div className="border border-amber-200 bg-amber-50 rounded-lg p-3 space-y-2">
+                                <div className="flex items-center justify-between">
+                                    <div className="text-xs font-semibold text-amber-900">Deductions of DV {editRef} from earlier DVs</div>
+                                    <button type="button" onClick={() => setDedRows(prev => [...prev, { doc: '', ref: '', amount: '' }])} className="text-xs text-orange-600 hover:text-orange-800 font-medium">+ Add deduction</button>
+                                </div>
+                                <div className="text-[11px] text-amber-800">These apply to the whole DV, not only this invoice. Save them here, separately from the items above.</div>
+                                {dedRows.length > 0 && (
+                                    <div className="grid grid-cols-[1.2fr_1.2fr_1fr_24px] gap-2 text-[10px] font-semibold uppercase tracking-wide text-gray-600">
+                                        <div>Doc No. (earlier DV)</div><div>Ref. No.</div><div className="text-right">Amount</div><div></div>
+                                    </div>
+                                )}
+                                {dedRows.length === 0 && <div className="text-[11px] text-gray-500 italic">No deductions.</div>}
+                                {dedRows.map((r, i) => (
+                                    <div key={i} className="grid grid-cols-[1.2fr_1.2fr_1fr_24px] gap-2 items-center">
+                                        <input value={r.doc} onChange={(e) => setDed(i, { doc: e.target.value.replace(/\s+/g, '') })} placeholder="3700001167" className="h-9 w-full px-2 border border-gray-300 rounded text-xs font-mono bg-white" />
+                                        <input value={r.ref} onChange={(e) => setDed(i, { ref: e.target.value })} placeholder="Ref. No." className="h-9 w-full px-2 border border-gray-300 rounded text-xs font-semibold bg-white" />
+                                        <input value={r.amount} onChange={(e) => setDed(i, { amount: e.target.value })} inputMode="decimal" placeholder="0.00" className="h-9 w-full px-2 border border-gray-300 rounded text-xs text-right tabular-nums bg-white" />
+                                        <button type="button" aria-label="Remove deduction" onClick={() => setDedRows(prev => prev.filter((_, k) => k !== i))} className="w-6 h-9 text-gray-500 hover:text-red-600 text-base">&times;</button>
+                                    </div>
+                                ))}
+                                {dedError && <div className="bg-red-50 border border-red-200 rounded p-2 text-xs text-red-700 font-medium">{dedError}</div>}
+                                <div className="flex items-center justify-between pt-1">
+                                    <span className="text-xs font-semibold text-amber-900">Total ({fmt(dedTotal)})</span>
+                                    <button type="button" onClick={saveDeductions} disabled={dedSaving} className="px-3 py-1.5 bg-[#2CA01C] text-white rounded text-xs font-medium hover:bg-[#268d19] transition disabled:opacity-40">{dedSaving ? 'Saving...' : 'Save deductions'}</button>
+                                </div>
+                            </div>
+                        )}
                         {error && <div className="bg-red-50 border border-red-200 rounded p-2.5 text-xs text-red-700 font-medium">{error}</div>}
                     </div>
                 </div>
@@ -1858,6 +1963,7 @@ const EditReducedModal = ({ profile, payment, onClose, onSaved }) => {
             <div className="bg-white rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl">
                 <div className="p-5 border-b border-gray-100 flex justify-between items-start">
                     <div>
+                        <button type="button" onClick={onClose} className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-800 mb-1"><ArrowLeft size={12} />Back to payment history</button>
                         <div className="font-medium text-black">Edit payment</div>
                         <div className="text-xs text-gray-500 mt-0.5">
                             {profile.soldTo}{profile.invoiceNumber ? ` · ${profile.invoiceNumber}` : ''}
@@ -2829,9 +2935,9 @@ const InvoicingProfile = ({ onBack }) => {
                 );
             })()}
 
-            {detailProfile && (
+            {detailProfile && !paymentProfile && (
                 <DetailModal
-                    profile={detailProfile}
+                    profile={profiles.find((x) => x.id === detailProfile.id) || detailProfile}
                     profiles={profiles}
                     isAdmin={isAdmin}
                     onClose={() => setDetailProfile(null)}
