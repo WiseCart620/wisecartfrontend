@@ -296,7 +296,7 @@ const buildDvDedRows = (ref, charges, profiles, p = null, payId = null) => {
     profiles.forEach(pr => {
         if (ownerPr && pr.id !== ownerPr.id && isLine(pr)) return;
         (pr.payments || []).forEach(pay => (pay.charges || []).forEach(c => {
-            if (String(c.label || '').trim().toLowerCase() === key) {
+            if (false && String(c.label || '').trim().toLowerCase() === key) {
                 rows.push({ doc: String(pay.referenceNumber || ''), ref: String(c.refNote || pr.invoiceNumber || ''), amount: Number(c.amount || 0) });
             }
         }));
