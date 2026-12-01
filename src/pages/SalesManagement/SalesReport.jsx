@@ -53,6 +53,7 @@ const buildCoverage = (sales, profiles, includeExtra) => {
         });
     });
 
+    const adjByKey = {};
     profiles.forEach((p) => {
         if (!p.startYear || !p.startMonth) return;
         const pc = Number(p.companyId);
@@ -90,11 +91,9 @@ const buildCoverage = (sales, profiles, includeExtra) => {
         const adj = (p.items || [])
             .filter((it) => it.variationDisplay === 'Adjustment')
             .reduce((s, it) => s + (Number(it.totalAmount) || 0), 0);
-        if (adj < 0 && includeExtra) {
-            const am = months.get(`${pc}|${a}`);
-            if (am) am.extra = Math.max(0, am.extra + adj);
-        }
+        if (adj < 0 && includeExtra) { const ak = `${pc}|${a}`; adjByKey[ak] = (adjByKey[ak] || 0) + adj; }
     });
+    Object.keys(adjByKey).forEach((k) => { const am = months.get(k); if (am) am.extra = Math.max(0, am.extra + adjByKey[k]); });
 
     const rows = [];
     let totalGap = 0;
