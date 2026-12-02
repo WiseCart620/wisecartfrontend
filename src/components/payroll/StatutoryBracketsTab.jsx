@@ -24,6 +24,7 @@ const StatutoryBracketsTab = ({ canCreate, canEdit, canDelete }) => {
     const [form, setForm] = useState(EMPTY);
     const [editing, setEditing] = useState(null);
     const [copyTo, setCopyTo] = useState('');
+    const [formOpen, setFormOpen] = useState(false);
 
     const loadYears = async () => {
         try {
@@ -65,7 +66,7 @@ const StatutoryBracketsTab = ({ canCreate, canEdit, canDelete }) => {
     };
 
     const startEdit = (b) => {
-        setEditing(b);
+        setEditing(b); setFormOpen(true);
         setForm({
             salaryFrom: b.salaryFrom ?? '', salaryTo: b.salaryTo ?? '',
             employeeRate: pct(b.employeeRate), employerRate: pct(b.employerRate),
@@ -157,9 +158,9 @@ const StatutoryBracketsTab = ({ canCreate, canEdit, canDelete }) => {
             </div>
 
             {(canCreate || canEdit) && (
-                <form onSubmit={submit} className="bg-white rounded-xl shadow-sm p-5 grid grid-cols-2 md:grid-cols-4 gap-4 items-end">
-                    <div className="col-span-full text-sm font-semibold text-gray-900">
-                        {editing ? 'Edit bracket' : `New ${agency} bracket for ${year}`}
+                <form onSubmit={submit} className={`bg-white border border-gray-200 rounded-xl shadow-sm p-3 grid grid-cols-2 md:grid-cols-4 gap-x-3 gap-y-2 items-end ${formOpen ? '' : '[&>*:not(.sb-head)]:hidden'}`}>
+                    <div onClick={() => setFormOpen(o => !o)} className="sb-head col-span-full flex items-center justify-between cursor-pointer select-none text-sm font-semibold text-gray-900">
+                        <span>{editing ? 'Edit bracket' : `New ${agency} bracket for ${year}`}</span><span className="text-xs font-medium text-orange-600">{formOpen ? 'Hide' : 'Show'}</span>
                     </div>
                     <Field label="Salary From" required><MoneyInput className={inputCls} value={form.salaryFrom} onChange={set('salaryFrom')} /></Field>
                     <Field label="Salary To (blank = and over)"><MoneyInput className={inputCls} value={form.salaryTo} onChange={set('salaryTo')} /></Field>

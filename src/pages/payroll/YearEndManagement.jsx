@@ -10,7 +10,7 @@ const YearEndManagementInner = () => {
   const canManage = can(user, 'employees', 'manage');
 
   return (
-    <PageShell title="Year-End" subtitle="13th month pay">
+    <PageShell title="Year-End" subtitle="13th month pay" action={<div id="yearend-filters" className="flex items-center" />}>
       <Toaster position="top-right" />
       <ThirteenthMonthTab canManage={canManage} />
     </PageShell>

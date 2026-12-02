@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronRight, UserCheck, UserX, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../services/api';
@@ -142,6 +143,8 @@ const ThirteenthMonthTab = ({ canManage }) => {
   const [expanded, setExpanded] = useState(() => new Set());
   const [photos, setPhotos] = useState({});
   const [showInfo, setShowInfo] = useState(false);
+  const [slot, setSlot] = useState(null);
+  useEffect(() => { setSlot(document.getElementById('yearend-filters')); }, []);
   useEffect(() => {
     api.get('/employees').then(r => {
       if (r.success) setPhotos(Object.fromEntries((r.data || []).map(e => [e.employeeId, e.photoUrl])));
@@ -224,7 +227,7 @@ const ThirteenthMonthTab = ({ canManage }) => {
 
   return (
     <div>
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4 flex flex-wrap items-center justify-between gap-3">
+      {slot && createPortal(<div className="flex flex-wrap items-center justify-end gap-3 pb-1.5">
         <div className="flex items-center gap-2 text-sm">
           <span className="text-gray-600">Year</span>
           <input type="number" className="w-24 px-3 py-2 border border-gray-300 rounded"
@@ -249,9 +252,9 @@ const ThirteenthMonthTab = ({ canManage }) => {
             ))}
           </div>
         </div>
-      </div>
+      </div>, slot)}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
         <StatCard label="Employees" value={items.length} />
         <StatCard label="Included in payroll" value={`${included.length} of ${eligibleItems.length}`} />
         <StatCard label="Total 13th month (included)" value={money(totalComputed)} />

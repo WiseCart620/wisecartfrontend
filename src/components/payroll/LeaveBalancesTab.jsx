@@ -204,8 +204,8 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
             <input type="number" className={inputCls} value={year} onChange={(e) => setYear(Number(e.target.value))} />
           </Field>
           <div className="flex gap-2">
-            <button onClick={expandAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100">Expand all</button>
-            <button onClick={collapseAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100">Collapse all</button>
+            <button onClick={expandAll} className="px-3 py-2 text-xs whitespace-nowrap border border-gray-300 rounded hover:bg-gray-100">Expand all</button>
+            <button onClick={collapseAll} className="px-3 py-2 text-xs whitespace-nowrap border border-gray-300 rounded hover:bg-gray-100">Collapse all</button>
           </div>
         </div>
 

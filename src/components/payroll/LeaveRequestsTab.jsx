@@ -420,7 +420,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
                   {isOpen && (
                     <tr>
                       <td colSpan="5" className="p-0 bg-gray-50 border-b border-gray-200">
-                        <div className="px-4 sm:px-6 py-4 border-l-2 border-orange-500">
+                        <div className="isolate [&_th]:!static px-4 sm:px-6 py-3 border-l-2 border-orange-500">
                           <div className="flex gap-5 border-b border-gray-200 overflow-x-auto" role="tablist"
                             aria-label={`Leave types for ${g.name}`}>
                             {tabs.map(t => {

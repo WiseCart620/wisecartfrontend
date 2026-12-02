@@ -1118,8 +1118,8 @@ const DtrInner = () => {
   return (
     <PageShell title="DTR" subtitle="Daily time record of field workers and staff" action={canPost && (<button onClick={postAll} className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700"><Send size={16} /> Post to Pay Entries</button>)}>
       <ToastModalHost />
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-wrap items-end gap-3">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2 !overflow-visible">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-2 flex flex-wrap items-end gap-2 !overflow-visible !flex-wrap">
           <div className="min-w-[150px]"><label className="block text-xs font-medium text-gray-700 mb-1">Month</label>
             <SearchableSelect typeable={false} value={month} options={MONTHS} onChange={(v) => setMonth(v || month)} /></div>
           <div className="min-w-[110px]"><label className="block text-xs font-medium text-gray-700 mb-1">Year</label>
