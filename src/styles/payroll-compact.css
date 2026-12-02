@@ -96,3 +96,16 @@
     font-size: 12px;
   }
 }
+
+/* pagination: arrows and page numbers all the same height */
+.payroll-page .tbl-card > :not(.tbl-scroll) button {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 2.25rem !important;
+  min-width: 2.25rem !important;
+  padding: 0 .6rem !important;
+  font-size: .875rem !important;
+  line-height: 1 !important;
+}
