@@ -311,7 +311,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
       {/* Filters */}
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
         <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-col md:flex-row md:flex-wrap gap-4 md:items-end">
-          <Field label="Employee" className="flex-1">
+          <Field label="Employee" className="w-full md:w-64">
             <SearchableSelect
               allLabel="All employees" allowCustom placeholder="All employees"
               searchPlaceholder="Search employee..."
@@ -320,11 +320,11 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
               onChange={(v) => setSearch(v || '')}
             />
           </Field>
-          <Field label="From">
+          <Field label="From" className="w-full md:w-40">
             <input type="date" className={inputCls} value={fFrom} max={fTo || undefined}
               onChange={(e) => setFFrom(e.target.value)} />
           </Field>
-          <Field label="To">
+          <Field label="To" className="w-full md:w-40">
             <input type="date" className={inputCls} value={fTo} min={fFrom || undefined}
               onChange={(e) => setFTo(e.target.value)} />
           </Field>
@@ -336,7 +336,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
           )}
           {canCreate && (
             <button onClick={openForm}
-              className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm whitespace-nowrap">
+              className="md:ml-auto flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm whitespace-nowrap">
               <Plus size={18} /> File Leave
             </button>
           )}
