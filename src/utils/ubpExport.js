@@ -78,7 +78,7 @@ export const buildUbpXlsx = async (templateBuf, { remarks, sourceAccount, lines 
     const i = r - FIRST_DATA_ROW;
     if (i < lines.length) {
       const l = lines[i];
-      const vals = ['', l.name, '', '', '', Number(Number(l.amount).toFixed(2)), '', '2', 'Salary for Period', ''];
+      const vals = ['', '', '', '', '', Number(Number(l.amount).toFixed(2)), '', '2', 'Salary for Period', ''];
       vals[accountCol] = String(l.account ?? '').replace(/\s+/g, '');  // account number: no spaces
       vals[otherRemarksCol] = l.name;                                   // employee name in Other Remarks
       rows.push(buildRow(r, i % 2 === 0 ? EVEN : ODD, vals));
