@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { Plus, Check, X as XIcon, Ban, Trash2, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../services/api';
@@ -82,6 +82,12 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
   const [selIds, setSelIds] = useState([]);
   const [alloc, setAlloc] = useState({});
   const [expanded, setExpanded] = useState(() => new Set());
+  const headRef = useRef(null);
+  const [hh, setHh] = useState(40);
+  useLayoutEffect(() => {
+    const h = headRef.current ? headRef.current.offsetHeight : 0;
+    if (h && h !== hh) setHh(h);
+  });
   const [tabByEmp, setTabByEmp] = useState({});
   const locks = useRunLocks();
   const lockedReq = (t) => isLockedOn(locks, (employees || []).find(e => e.employeeId === t.employeeId)?.scheduleId, String(t.dateFrom), String(t.dateTo)); // employeeId -> selected leave type ('' = all)
@@ -369,7 +375,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
 
         <div className="overflow-auto w-full tbl-scroll">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="[&>tr>th]:sticky [&>tr>th]:top-0 [&>tr>th]:z-20 [&>tr>th]:h-10 [&>tr>th]:bg-gray-50 [&>tr>th]:shadow-[inset_0_-1px_0_0_#e5e7eb]">
+            <thead ref={headRef} className="[&>tr>th]:sticky [&>tr>th]:top-0 [&>tr>th]:z-20 [&>tr>th]:bg-gray-50 [&>tr>th]:shadow-[inset_0_-1px_0_0_#e5e7eb]">
               <tr className="text-xs font-medium text-gray-500">
                 <th className="w-10 px-3" />
                 <th className="px-4 py-3 text-left">Employee</th>
@@ -391,8 +397,8 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
               ...g.types.map(x => ({ name: x.name, label: x.name, count: x.count }))];
               return (
                 <tbody key={g.id}>
-                  <tr onClick={() => toggle(g.id)} aria-expanded={isOpen}
-                    className={`cursor-pointer [&>td]:sticky [&>td]:top-10 [&>td]:z-10 [&>td]:shadow-[inset_0_-1px_0_0_#e5e7eb] ${isOpen ? '[&>td]:bg-orange-50' : '[&>td]:bg-white hover:[&>td]:bg-gray-50'}`}>
+                  <tr onClick={() => toggle(g.id)} aria-expanded={isOpen} style={{ '--hh': hh + 'px' }}
+                    className={`cursor-pointer [&>td]:sticky [&>td]:top-[var(--hh)] [&>td]:z-10 [&>td]:shadow-[inset_0_-1px_0_0_#e5e7eb] ${isOpen ? '[&>td]:bg-orange-50' : '[&>td]:bg-white hover:[&>td]:bg-gray-50'}`}>
                     <td className="px-3 py-3.5 text-center">
                       <ChevronRight size={16} className={`text-gray-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                     </td>

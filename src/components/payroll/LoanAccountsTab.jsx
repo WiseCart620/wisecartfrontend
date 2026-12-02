@@ -515,10 +515,10 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
 
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden w-full tbl-card">
         <div className="overflow-auto w-full tbl-scroll">
-          <table className="w-full min-w-[960px] text-sm">
+          <table className="w-full min-w-[820px] text-sm">
             <thead className="[&>tr>th]:sticky [&>tr>th]:top-0 [&>tr>th]:z-20 [&>tr>th]:h-10 [&>tr>th]:bg-gray-50 [&>tr>th]:shadow-[inset_0_-1px_0_0_#e5e7eb]">
               <tr>
-                {[groupBy === 'agency' ? 'Agency / Loan' : 'Employee / Loan', 'Amount', 'Term', 'Paid', 'Balance', 'Status'].map(h => (
+                {[groupBy === 'agency' ? 'Agency / Loan' : 'Employee / Loan', 'Amount', 'Paid', 'Balance', 'Status'].map(h => (
                   <th key={h} className="px-4 text-left text-xs font-medium text-gray-500 whitespace-nowrap">{h}</th>
                 ))}
                 
@@ -526,9 +526,9 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
             </thead>
 
             {loading ? (
-              <tbody><tr><td colSpan="6" className="px-4 py-10 text-center text-gray-500">Loading...</td></tr></tbody>
+              <tbody><tr><td colSpan="5" className="px-4 py-10 text-center text-gray-500">Loading...</td></tr></tbody>
             ) : filtered.length === 0 ? (
-              <tbody><tr><td colSpan="6" className="px-4 py-12 text-center text-gray-500">
+              <tbody><tr><td colSpan="5" className="px-4 py-12 text-center text-gray-500">
                 {hasFilters ? 'No loans match the filters' : 'No loans yet. Click Add Loan to create the first one.'}
               </td></tr></tbody>
             ) : pageItems.map(g => {
@@ -570,7 +570,6 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                       <div className="font-semibold text-gray-900 tabular-nums">{money(tot.amount)}</div>
                       {monthly > 0 && <div className="text-xs text-gray-500 tabular-nums">{money(monthly)} per month</div>}
                     </td>
-                    <td className="px-4 py-3" />
                     <td className="px-4 py-3 whitespace-nowrap text-gray-700 tabular-nums">{money(tot.paid)}</td>
                     <td className="px-4 py-3 whitespace-nowrap font-semibold text-gray-900 tabular-nums">{money(tot.bal)}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
