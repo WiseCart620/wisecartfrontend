@@ -1215,7 +1215,6 @@ const DvPaymentModal = ({ profiles, onClose, onSaved, presetProfile }) => {
                 const key = out.profile.id + '|' + ref.toLowerCase();
                 const dupSaved = (out.profile.payments || []).some(p => String(p.itemRef || '').trim().toLowerCase() === ref.toLowerCase() && !deductedDvs.has(String(p.referenceNumber || '').trim().toLowerCase()) && !(p.charges || []).some((c) => String(c.label || '').trim().toLowerCase() === 'reduced by dv ' + dvNumber.trim().toLowerCase()));
                 if (seenRefs.has(key)) out.error = ref + ' is listed twice in this DV.';
-                else if (dupSaved) out.error = ref + ' is already recorded on invoice ' + out.profile.invoiceNumber + '.';
                 seenRefs.add(key);
                 if (!out.error) {
                     const n = (out.profile.payments || []).filter(p => Number(p.amount) > 0).length + 1;
@@ -1683,7 +1682,6 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                     !editSet.some(e => e.id === p.id) &&
                     String(p.itemRef || '').trim().toLowerCase() === ref.toLowerCase() && reducedList(p).length === 0 && Number(p.amount) > 0 && !dedDocs.has(String(p.referenceNumber || '').trim().toLowerCase()) && !deductedDvs.has(String(p.referenceNumber || '').trim().toLowerCase()) && !(p.charges || []).some((c) => String(c.label || '').trim().toLowerCase() === 'reduced by dv ' + dvNumber.trim().toLowerCase()));
                 if (seenRefs.has(key)) out.error = ref + ' is listed twice.';
-                else if (dupSaved) out.error = ref + ' is already recorded on invoice ' + out.profile.invoiceNumber + '.';
                 seenRefs.add(key);
             }
             return out;
