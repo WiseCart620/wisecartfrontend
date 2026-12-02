@@ -313,7 +313,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
                 <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {loading ? (
                 <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               ) : grouped.length === 0 ? (

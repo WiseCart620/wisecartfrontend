@@ -346,7 +346,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
       {/* payslips table */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-auto max-h-[65vh] tbl-scroll">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_0_#e5e7eb]">
+          <thead className="sticky top-0 z-10 bg-white shadow-[0_1px_0_0_#f3f4f6]">
             <tr>
               <th className="px-5 py-3 w-10">
                 <input
@@ -365,7 +365,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
                 <th key={i} className={`px-5 py-3 ${al} text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap`}>{h}</th>)}
             </tr>
           </thead>
-          <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+          <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
             {slips.map(s => {
               const stat = s.deductions.filter(d => STATUTORY.includes(d.deductionType)).reduce((a, d) => a + Number(d.amount), 0);
               const tax = Number(s.withholdingTax || 0);

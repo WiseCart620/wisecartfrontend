@@ -375,7 +375,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
 
         <div className="overflow-auto w-full tbl-scroll">
           <table className="w-full min-w-[640px] text-sm">
-            <thead ref={headRef} className="[&>tr>th]:sticky [&>tr>th]:top-0 [&>tr>th]:z-20 [&>tr>th]:bg-gray-50 [&>tr>th]:shadow-[inset_0_-1px_0_0_#e5e7eb]">
+            <thead ref={headRef} className="[&>tr>th]:sticky [&>tr>th]:top-0 [&>tr>th]:z-20 [&>tr>th]:bg-gray-50 [&>tr>th]:shadow-[inset_0_-1px_0_0_#f3f4f6]">
               <tr className="text-xs font-medium text-gray-500">
                 <th className="w-10 px-3" />
                 <th className="px-4 py-3 text-left">Employee</th>
@@ -398,7 +398,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
               return (
                 <tbody key={g.id}>
                   <tr onClick={() => toggle(g.id)} aria-expanded={isOpen} style={{ '--hh': hh + 'px' }}
-                    className={`cursor-pointer [&>td]:sticky [&>td]:top-[var(--hh)] [&>td]:z-10 [&>td]:shadow-[inset_0_-1px_0_0_#e5e7eb] ${isOpen ? '[&>td]:bg-orange-50' : '[&>td]:bg-white hover:[&>td]:bg-gray-50'}`}>
+                    className={`cursor-pointer [&>td]:sticky [&>td]:top-[var(--hh)] [&>td]:z-10 [&>td]:shadow-[inset_0_-1px_0_0_#f3f4f6] ${isOpen ? '[&>td]:bg-orange-50' : '[&>td]:bg-white hover:[&>td]:bg-gray-50'}`}>
                     <td className="px-3 py-3.5 text-center">
                       <ChevronRight size={16} className={`text-gray-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                     </td>

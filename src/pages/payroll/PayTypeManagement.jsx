@@ -215,7 +215,7 @@ const PayTypeManagementInner = () => {
                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {visibleItems.length === 0 ? (
                 <tr><td colSpan="6" className="px-6 py-8 text-center text-gray-500">No pay types yet</td></tr>
               ) : pageItems.map(p => (

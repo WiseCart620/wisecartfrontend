@@ -516,7 +516,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden w-full tbl-card">
         <div className="overflow-auto w-full tbl-scroll">
           <table className="w-full min-w-[820px] text-sm">
-            <thead className="[&>tr>th]:sticky [&>tr>th]:top-0 [&>tr>th]:z-20 [&>tr>th]:h-10 [&>tr>th]:bg-gray-50 [&>tr>th]:shadow-[inset_0_-1px_0_0_#e5e7eb]">
+            <thead className="[&>tr>th]:sticky [&>tr>th]:top-0 [&>tr>th]:z-20 [&>tr>th]:h-10 [&>tr>th]:bg-gray-50 [&>tr>th]:shadow-[inset_0_-1px_0_0_#f3f4f6]">
               <tr>
                 {[groupBy === 'agency' ? 'Agency / Loan' : 'Employee / Loan', 'Amount', 'Paid', 'Balance', 'Status'].map(h => (
                   <th key={h} className="px-4 text-left text-xs font-medium text-gray-500 whitespace-nowrap">{h}</th>
@@ -549,7 +549,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
               return (
                 <tbody key={g.employeeId}>
                   <tr onClick={(e) => setPop({ x: e.clientX, y: e.clientY, group: g })} title="Click to see loans"
-                    className={`cursor-pointer [&>td]:sticky [&>td]:top-10 [&>td]:z-10 [&>td]:shadow-[inset_0_-1px_0_0_#e5e7eb] ${isOpen ? '[&>td]:bg-gray-50' : '[&>td]:bg-white hover:[&>td]:bg-gray-50'}`}>
+                    className={`cursor-pointer [&>td]:sticky [&>td]:top-10 [&>td]:z-10 [&>td]:shadow-[inset_0_-1px_0_0_#f3f4f6] ${isOpen ? '[&>td]:bg-gray-50' : '[&>td]:bg-white hover:[&>td]:bg-gray-50'}`}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <ChevronRight size={16} className={`text-gray-400 transition-transform flex-shrink-0 ${isOpen ? 'rotate-90' : ''}`} />
@@ -870,7 +870,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                         <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Balance After</th>
                       </tr>
                     </thead>
-                    <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                    <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                       {payments.length === 0 ? (
                         <tr><td colSpan="3" className="px-4 py-6 text-center text-gray-500">No payments yet.</td></tr>
                       ) : payments.map(p => (

@@ -1155,7 +1155,7 @@ const DtrInner = () => {
                 <th className="px-4 py-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-t [&>tr>td]:border-gray-200">
+            <tbody className="[&>tr>td]:border-t [&>tr>td]:border-gray-100">
               {loading ? <tr><td colSpan="9" className="px-5 py-10 text-center text-gray-500">Loading...</td></tr>
                 : shown.length === 0 ? <tr><td colSpan="9" className="px-5 py-10 text-center text-gray-500">No employees</td></tr>
                   : shown.map(r => {

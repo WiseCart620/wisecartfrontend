@@ -309,7 +309,7 @@ const PayrollRunManagementInner = () => {
                 <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {loading ? (
                 <tr><td colSpan="7" className="px-5 py-12 text-center text-gray-500">Loading...</td></tr>
               ) : filteredRuns.length === 0 ? (

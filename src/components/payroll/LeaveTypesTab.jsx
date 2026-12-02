@@ -108,7 +108,7 @@ const LeaveTypesTab = ({ leaveTypes, canCreate, canEdit, canDelete, onChanged })
                 ))}
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {filteredTypes.length === 0 ? (
                 <tr><td colSpan="5" className="px-4 py-8 text-center text-gray-500">No leave types yet</td></tr>
               ) : pageItems.map(t => (

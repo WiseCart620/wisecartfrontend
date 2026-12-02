@@ -297,7 +297,7 @@ const ThirteenthMonthTab = ({ canManage }) => {
                 ))}
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {loading ? (
                 <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               ) : visible.length === 0 ? (

@@ -166,7 +166,7 @@ const AnnualMonitoringTab = () => {
                     <th className={thR}>Payable / (Refund)</th>
                   </tr>
                 </thead>
-                <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                   {loading ? (
                     <tr><td colSpan="5" className="px-5 py-12 text-center text-gray-500">Loading...</td></tr>
                   ) : whtRows.length === 0 ? (
@@ -241,7 +241,7 @@ const AnnualMonitoringTab = () => {
                     <th className={thR}>Total</th>
                   </tr>
                 </thead>
-                <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                   {loading ? (
                     <tr><td colSpan="5" className="px-5 py-12 text-center text-gray-500">Loading...</td></tr>
                   ) : people.length === 0 ? (
@@ -274,7 +274,7 @@ const AnnualMonitoringTab = () => {
                                     <th className="py-1.5 text-right font-medium">Total</th>
                                   </tr>
                                 </thead>
-                                <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                                <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                                   {p.agencies.map((r, i) => (
                                     <tr key={`${r.agencyName}-${i}`}>
                                       <td className="py-2 font-medium text-gray-800">{agencyLabel(r.agencyName)}</td>

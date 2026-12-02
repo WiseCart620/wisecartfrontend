@@ -132,7 +132,7 @@ const StatutoryBracketsTab = ({ canCreate, canEdit, canDelete }) => {
                                 ))}
                             </tr>
                         </thead>
-                        <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                        <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                             {rows.length === 0 ? (
                                 <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">No brackets for {year}. The latest earlier year is used until you add some.</td></tr>
                             ) : pageItems.map(b => (

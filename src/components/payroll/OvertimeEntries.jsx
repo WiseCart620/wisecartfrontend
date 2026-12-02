@@ -614,7 +614,7 @@ const OvertimeEntries = ({ canEdit }) => {
                                 <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                        <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                             {groups.length === 0 ? (
                                 <tr><td colSpan="6" className="px-4 py-12 text-center text-gray-500">No entries for this period</td></tr>
                             ) : pageItems.map(g => {

@@ -2740,7 +2740,7 @@ const InvoicingProfile = ({ onBack }) => {
                                 })}
                             </tr>
                         </thead>
-                        <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                        <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                             {loading ? (
                                 <tr>
                                     <td colSpan={14} className="px-4 py-10 text-center text-gray-400 text-sm">

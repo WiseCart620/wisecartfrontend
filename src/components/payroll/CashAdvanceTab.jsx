@@ -348,7 +348,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 
               </tr>
             </thead>
-            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+            <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {loading ? (
                 <tr><td colSpan="8" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               ) : filtered.length === 0 ? (
@@ -630,7 +630,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                           <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Remarks</th>
                         </tr>
                       </thead>
-                      <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                      <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                         {v.overrides.map((o, idx) => (
                           <tr key={idx}>
                             <td className="px-4 py-2">{fmtDate(o.date)}</td>
@@ -655,7 +655,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                         <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Balance After</th>
                       </tr>
                     </thead>
-                    <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
+                    <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
                       {payments.length === 0 ? (
                         <tr><td colSpan="3" className="px-4 py-6 text-center text-gray-500">No payments yet.</td></tr>
                       ) : payments.map(p => (
