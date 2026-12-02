@@ -8,6 +8,7 @@ import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../common/Pagination';
 import usePagination from './usePagination';
+import { ActionPopover } from './RowMenu';
 
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };
 const SCHEDULE_LABEL = { SPLIT: 'Split (15th & 30th)', FIRST_CUTOFF: '15th only', SECOND_CUTOFF: '30th only' };
@@ -54,6 +55,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
   const { user } = useAuth();
   const canApprove = can(user, 'employees', 'ca_approve');
   const [filters, setFilters] = useState({ search: '', status: '', type: '' });
+  const [pop, setPop] = useState(null);
 
   useEffect(() => { load(); }, []);
 
@@ -326,11 +328,11 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 bg-white border border-gray-200 rounded-lg divide-x divide-gray-200 mb-3">
         {stats.map(([label, val]) => (
-          <div key={label} className="bg-white rounded-xl shadow-sm px-5 py-4">
+          <div key={label} className="px-4 py-2.5">
             <div className="text-xs text-gray-500">{label}</div>
-            <div className="text-xl font-semibold text-gray-900 mt-1">{val}</div>
+            <div className="text-lg font-semibold text-gray-900 tabular-nums">{val}</div>
           </div>
         ))}
       </div>
@@ -343,18 +345,18 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 {['Employee', 'Type', 'Purpose', 'Amount', 'Period', 'Paid', 'Balance', 'Status'].map(h => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
                 ))}
-                <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                
               </tr>
             </thead>
             <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-200">
               {loading ? (
-                <tr><td colSpan="9" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
+                <tr><td colSpan="8" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan="9" className="px-4 py-8 text-center text-gray-500">
+                <tr><td colSpan="8" className="px-4 py-8 text-center text-gray-500">
                   {hasFilters ? 'No cash advances match the filters' : 'No records'}
                 </td></tr>
               ) : pageItems.map(i => (
-                <tr key={i.id} className="hover:bg-white text-sm">
+                <tr key={i.id} title="Click for actions" onClick={(e) => setPop({ x: e.clientX, y: e.clientY, item: i })} className="hover:bg-orange-50/50 cursor-pointer text-sm">
                   <td className="px-4 py-3 whitespace-nowrap">
                     <div className="flex items-center gap-3 font-medium text-gray-900">
                       <EmployeeAvatar name={i.employeeName} photoUrl={photoOf[i.employeeId]} />
@@ -399,26 +401,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                       {i.approvedBy ? `Approved by ${i.approvedBy}` : i.status === 'PENDING' ? 'Awaiting approval' : ''}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <div className="flex justify-end gap-1">
-                      {i.docReference && i.docReference.startsWith('contracts/') && (
-                        <button onClick={() => viewDoc(i.docReference)} title="View document" className="p-2 text-gray-600 hover:bg-gray-100 rounded"><Paperclip size={17} /></button>
-                      )}
-                      <button onClick={() => openView(i)} title="View details & payments" className="p-2 text-gray-700 hover:bg-gray-100 rounded"><Eye size={17} /></button>
-                      {canApprove && i.status === 'PENDING' && (
-                        <button onClick={() => approve(i)} title="Approve" className="p-2 text-green-600 hover:bg-green-50 rounded"><CheckCircle size={17} /></button>
-                      )}
-                      {canEdit && i.status === 'PENDING' && (
-                        <button onClick={() => openEdit(i)} title="Edit" className="p-2 text-orange-600 hover:bg-orange-50 rounded"><Edit2 size={17} /></button>
-                      )}
-                      {canEdit && (i.status === 'ACTIVE' || i.status === 'PENDING') && (
-                        <button onClick={() => cancel(i)} title="Cancel" className="p-2 text-red-600 hover:bg-red-50 rounded"><Ban size={17} /></button>
-                      )}
-                      {canEdit && i.status === 'CANCELLED' && (
-                        <button onClick={() => remove(i)} title="Delete" className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={17} /></button>
-                      )}
-                    </div>
-                  </td>
+                  
                 </tr>
               ))}
             </tbody>
@@ -426,6 +409,23 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         </div>
         {!loading && totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
+
+      {pop && (() => {
+        const i = pop.item;
+        return (
+          <ActionPopover pos={pop} onClose={() => setPop(null)}
+            title={i.employeeName}
+            subtitle={`${money(i.amount)} \u00b7 ${TYPE_LABEL[i.advanceType] || 'Cash advance'}`}
+            items={[
+              { label: 'View details & payments', icon: Eye, onClick: () => openView(i) },
+              i.docReference && i.docReference.startsWith('contracts/') && { label: 'View document', icon: Paperclip, onClick: () => viewDoc(i.docReference) },
+              canApprove && i.status === 'PENDING' && { label: 'Approve', icon: CheckCircle, onClick: () => approve(i) },
+              canEdit && i.status === 'PENDING' && { label: 'Edit', icon: Edit2, onClick: () => openEdit(i) },
+              canEdit && (i.status === 'ACTIVE' || i.status === 'PENDING') && { label: 'Cancel', icon: Ban, danger: true, onClick: () => cancel(i) },
+              canEdit && i.status === 'CANCELLED' && { label: 'Delete', icon: Trash2, danger: true, onClick: () => remove(i) },
+            ]} />
+        );
+      })()}
 
       {showForm && (
         <Modal title={editing ? 'Edit Cash Advance' : 'Add Cash Advance'} onClose={() => setShowForm(false)}>

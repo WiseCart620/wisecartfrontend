@@ -111,10 +111,10 @@ const dig = (o, depth = 0) => {
     return null;
 };
 
-const OvertimeRatesCard = () => {
+const OvertimeRatesCard = ({ defaultOpen = false }) => {
     const { user } = useAuth();
     const canFormula = can(user, 'payroll', 'formula');
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(defaultOpen);
     const [form, setForm] = useState(null);
     const [defaults, setDefaults] = useState(null);
     const [saving, setSaving] = useState(false);

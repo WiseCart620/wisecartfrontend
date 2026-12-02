@@ -144,3 +144,8 @@
 .payroll-page .grid > .rounded-xl.p-4 { padding: .5rem .75rem !important; }
 .payroll-page .text-xl.font-bold,
 .payroll-page .text-xl.font-semibold { font-size: 1rem !important; line-height: 1.25rem !important; }
+/* radius-min */
+.payroll-page .rounded-xl,
+.payroll-page .rounded-2xl { border-radius: 6px !important; }
+.payroll-page .rounded-lg { border-radius: 5px !important; }
+.payroll-page .sticky > .p-4 > .keep { flex: 0 0 auto !important; min-width: 0 !important; }

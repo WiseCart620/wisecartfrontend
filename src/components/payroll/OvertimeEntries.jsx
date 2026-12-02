@@ -473,21 +473,21 @@ const OvertimeEntries = ({ canEdit }) => {
                             search={empSearch} selected={empSelected}
                             onSearch={setEmpSearch} onSelect={setEmpSelected} />
                     </div>
-                    <div className="min-w-[300px]">
+                    <div className="keep w-[280px]">
                         <div className="flex items-center justify-between mb-1">
                             <label className="block text-xs font-medium text-gray-700">Type</label>
-                            <div className="flex items-center gap-3">
-                                <label className="flex items-center gap-1 text-xs text-gray-700 cursor-pointer select-none">
+                            <div className="flex items-center gap-2">
+                                <label className="flex items-center gap-1 text-[11px] text-gray-700 cursor-pointer select-none whitespace-nowrap">
                                     <input type="checkbox" className="accent-orange-600"
                                         checked={showEarnings} onChange={() => toggleKind('EARNING')} />
                                     Earnings
                                 </label>
-                                <label className="flex items-center gap-1 text-xs text-gray-700 cursor-pointer select-none">
+                                <label className="flex items-center gap-1 text-[11px] text-gray-700 cursor-pointer select-none whitespace-nowrap">
                                     <input type="checkbox" className="accent-orange-600"
                                         checked={showDeductions} onChange={() => toggleKind('DEDUCTION')} />
                                     Deductions
                                 </label>
-                                <label className="flex items-center gap-1 text-xs text-gray-700 cursor-pointer select-none">
+                                <label className="flex items-center gap-1 text-[11px] text-gray-700 cursor-pointer select-none whitespace-nowrap">
                                     <input type="checkbox" className="accent-orange-600"
                                         checked={showAllowances} onChange={() => toggleKind('ALLOWANCE')} />
                                     Allowances
@@ -497,7 +497,7 @@ const OvertimeEntries = ({ canEdit }) => {
                         <TypeFilterSelect allLabel="All types"
                             value={filterType} options={typeOptions} onChange={setFilterType} />
                     </div>
-                    <div className="text-xs text-gray-500 pb-2">{fmtShort(from)} to {fmtShort(to)}</div>
+                    <div className="keep text-xs text-gray-500 pb-2 whitespace-nowrap hidden 2xl:block">{fmtShort(from)} to {fmtShort(to)}</div>
                     {canEdit && (
                         <button type="button" onClick={openAdd}
                             className="ml-auto flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700">

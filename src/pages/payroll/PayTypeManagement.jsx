@@ -53,6 +53,7 @@ const PayTypeManagementInner = () => {
   const [query, setQuery] = useState('');
   const [catFilter, setCatFilter] = useState('ALL');
   const [ratesDefaults, setRatesDefaults] = useState(null);
+  const [tab, setTab] = useState('types');
 
   useEffect(() => { load(); }, []);
 
@@ -169,12 +170,13 @@ const PayTypeManagementInner = () => {
   }
 
   return (
-    <PageShell maxW="max-w-5xl" title="Pay Types"
+    <PageShell maxW="max-w-5xl" title="Pay Types" tabs={[{ key: 'types', label: 'Pay Types' }, { key: 'rates', label: 'Payroll Rates' }]} tab={tab} onTab={setTab}
       subtitle="Earnings, allowances, and deductions used in payroll">
       <LoadingOverlay show={saving} message="Saving..." />
       <Toaster position="top-right" />
 
-      <div className="mb-6"><OvertimeRatesCard /></div>
+      {tab === 'rates' && <div className="overflow-auto"><OvertimeRatesCard defaultOpen /></div>}
+      <div className={tab === 'rates' ? 'hidden' : 'contents'}>
 
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4 flex flex-wrap items-center gap-3">
         <div className="w-72">
@@ -241,6 +243,8 @@ const PayTypeManagementInner = () => {
           </table>
         </div>
         {totalItems > 0 && <Pagination {...paginationProps} />}
+      </div>
+
       </div>
 
       {showModal && (

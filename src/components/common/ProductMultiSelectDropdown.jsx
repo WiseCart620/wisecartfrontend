@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, ChevronDown, X } from 'lucide-react';
 
 const ProductMultiSelectDropdown = ({
@@ -11,19 +12,36 @@ const ProductMultiSelectDropdown = ({
 }) => {
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
+    const [rect, setRect] = useState(null);
     const ref = useRef(null);
+    const panelRef = useRef(null);
+    const inputRef = useRef(null);
 
     useEffect(() => {
         const handleClickOutside = (e) => {
-            if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+            if ((ref.current && ref.current.contains(e.target)) || (panelRef.current && panelRef.current.contains(e.target))) return;
+            setOpen(false);
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+
+    // keep the floating panel anchored to the field; nothing in the page layout moves
     useEffect(() => {
-        if (disabled) setOpen(false);
-    }, [disabled]);
+        if (!open) { setSearch(''); return undefined; }
+        const update = () => { if (ref.current) setRect(ref.current.getBoundingClientRect()); };
+        update();
+        window.addEventListener('resize', update);
+        window.addEventListener('scroll', update, true);
+        const id = setTimeout(() => { if (inputRef.current) inputRef.current.focus({ preventScroll: true }); }, 0);
+        return () => {
+            clearTimeout(id);
+            window.removeEventListener('resize', update);
+            window.removeEventListener('scroll', update, true);
+        };
+    }, [open]);
 
     const searchLower = search.toLowerCase();
     const filtered = options.filter(o =>
@@ -63,9 +81,18 @@ const ProductMultiSelectDropdown = ({
             ? (() => {
                 const o = options.find(x => x.id === selectedIds[0]);
                 if (!o) return '1 selected';
-                return hasVariation(o) ? `${o.name} — ${o.subLabel}` : o.name;
+                return hasVariation(o) ? `${o.name} - ${o.subLabel}` : o.name;
             })()
             : `${selectedIds.length} selected`;
+
+    const panelStyle = (() => {
+        if (!rect) return { display: 'none' };
+        const width = Math.min(Math.max(rect.width, 300), 380, window.innerWidth - 16);
+        const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+        const below = window.innerHeight - rect.bottom;
+        const flip = below < 300 && rect.top > below;
+        return { position: 'fixed', left, width, ...(flip ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }) };
+    })();
 
     return (
         <div className="relative" ref={ref}>
@@ -90,17 +117,18 @@ const ProductMultiSelectDropdown = ({
                 </div>
             </button>
 
-            {open && !disabled && (
-                <div className="absolute z-50 mt-1 min-w-full w-max max-w-[90vw] sm:max-w-[600px] bg-white border border-gray-200 rounded shadow-xl p-2">
-                    <div className="relative mb-2">
-                        <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            {open && !disabled && createPortal(
+                <div ref={panelRef} style={panelStyle}
+                    className="z-[100] bg-white border border-gray-200 rounded-lg shadow-xl p-1.5">
+                    <div className="relative mb-1.5">
+                        <Search size={12} className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input
-                            autoFocus
+                            ref={inputRef}
                             type="text"
                             placeholder={searchPlaceholder}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-7 pr-2 py-1.5 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                            className="w-full pl-6 pr-2 py-1 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
                         />
                     </div>
 
@@ -108,18 +136,18 @@ const ProductMultiSelectDropdown = ({
                         <button
                             type="button"
                             onClick={toggleAll}
-                            className="text-xs text-orange-600 hover:text-orange-800 font-medium mb-1 px-1"
+                            className="text-[11px] text-orange-600 hover:text-orange-800 font-medium mb-0.5 px-1"
                         >
                             {allSelected ? 'Clear all' : 'Select all'}
                         </button>
                     )}
 
-                    <div className="max-h-64 overflow-y-auto divide-y divide-gray-100">
+                    <div className="max-h-56 overflow-y-auto divide-y divide-gray-100">
                         {sortedFiltered.length === 0 ? (
-                            <div className="px-2 py-4 text-xs text-gray-400 italic text-center">No products found</div>
+                            <div className="px-2 py-3 text-xs text-gray-400 italic text-center">No products found</div>
                         ) : (
                             sortedFiltered.map(o => (
-                                <label key={o.id} className="flex items-start gap-2 px-2 py-1.5 text-[13px] hover:bg-orange-50 cursor-pointer rounded">
+                                <label key={o.id} className="flex items-start gap-2 px-1.5 py-1 text-xs hover:bg-orange-50 cursor-pointer rounded">
                                     <input
                                         type="checkbox"
                                         checked={selectedIds.includes(o.id)}
@@ -127,21 +155,22 @@ const ProductMultiSelectDropdown = ({
                                         className="checkbox-orange mt-0.5"
                                     />
                                     <div className="flex-1 min-w-0">
-                                        <div className="text-gray-800 whitespace-normal break-words">
+                                        <div className="text-gray-800 whitespace-normal break-words leading-snug">
                                             {o.name}
                                             {hasVariation(o) && (
                                                 <span className="text-orange-600"> ({o.subLabel})</span>
                                             )}
                                         </div>
-                                        <div className="text-[10px] text-gray-400 whitespace-normal break-all">
-                                            SKU: {o.sku || 'N/A'} · UPC: {o.upc || 'N/A'}
+                                        <div className="text-[10px] text-gray-400 whitespace-normal break-all leading-tight">
+                                            SKU: {o.sku || 'N/A'} - UPC: {o.upc || 'N/A'}
                                         </div>
                                     </div>
                                 </label>
                             ))
                         )}
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );
