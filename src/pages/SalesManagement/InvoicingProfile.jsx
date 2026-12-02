@@ -429,9 +429,7 @@ const PaymentEntry = ({ p, idx, onDelete, onEdit, onEditReduced, isAdmin, profil
                 onClick={() => setIsOpen(!isOpen)}
             >
                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
-                        {idx + 1}
-                    </div>
+                    <div title="Payment number" className="w-7 h-7 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5">#{idx + 1}</div>
                     <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-2">
                             <span className="text-sm font-bold text-emerald-700"><NetAmount p={p} profiles={profiles} skip={isReversal} /></span>
@@ -592,9 +590,7 @@ const DvGroupEntry = ({ dv, items, onDelete, onEdit, onEditReduced, isAdmin, pro
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
             <div className="flex items-start justify-between p-3 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
                 <div className="flex items-start gap-3 flex-1 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
-                        {items.length}
-                    </div>
+                    <div title={items.length + ' payment lines in this DV'} className="min-w-[2.25rem] h-8 px-1.5 rounded-md bg-orange-600 text-white flex flex-col items-center justify-center leading-none flex-shrink-0 mt-0.5"><span className="text-xs font-bold">{items.length}</span><span className="text-[8px] uppercase tracking-wide mt-0.5">items</span></div>
                     <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-2">
                             <span className="text-sm font-bold text-emerald-700">{P}{fmt(netDv)}</span>
