@@ -184,8 +184,8 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
   return (
     <div>
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-nowrap items-end gap-3">
-          <Field label="Employee" className="w-56 min-w-[120px] shrink">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-3 flex flex-nowrap items-end gap-2 !overflow-visible">
+          <Field label="Employee" className="flex-1 min-w-[90px] basis-0">
             <SearchableSelect
               allLabel="All employees" allowCustom placeholder="All employees"
               searchPlaceholder="Search employee..."
@@ -194,7 +194,7 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
               onChange={(v) => setSearch(v || '')}
             />
           </Field>
-          <Field label="Leave Type" className="w-48 min-w-[120px] shrink">
+          <Field label="Leave Type" className="flex-1 min-w-[90px] basis-0">
             <SearchableSelect
               allLabel="All leave types"
               placeholder="All leave types"
@@ -204,17 +204,17 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
               onChange={(v) => setLeaveTypeFilter(v || 'ALL')}
             />
           </Field>
-          <Field label="Year" className="w-24 shrink-0">
+          <Field label="Year" className="w-20 shrink-0">
             <input type="number" className={inputCls} value={year} onChange={(e) => setYear(Number(e.target.value))} />
           </Field>
-          <div className="ml-auto flex flex-nowrap items-center gap-2 shrink-0 whitespace-nowrap">
+          <div className="flex flex-nowrap items-center gap-1.5 shrink-0 whitespace-nowrap">
             {canEdit && (
               <>
                 {canRecalc && (
                   <button
                     onClick={recalculate}
                     title={`Recalculate remaining balances for ${year}`}
-                    className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm hover:bg-gray-100 whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded text-sm hover:bg-gray-100 whitespace-nowrap"
                   >
                     <Calculator size={16} /> Recalculate
                   </button>
@@ -223,7 +223,7 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
                   onClick={resetYear}
                   disabled={!resetEnabled}
                   title={resetTooltip}
-                  className={`flex items-center gap-2 px-4 py-2 border rounded text-sm whitespace-nowrap
+                  className={`flex items-center gap-1.5 px-3 py-2 border rounded text-sm whitespace-nowrap
                   ${resetEnabled
                       ? 'border-gray-300 hover:bg-gray-100'
                       : 'border-gray-200 text-gray-400 cursor-not-allowed bg-white'}`}
@@ -231,7 +231,7 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
                   <RefreshCw size={16} /> {resetLabel}
                 </button>
                 <button onClick={() => { setForm({ employeeId: '', leaveTypeId: '', days: '' }); setShow(true); }}
-                  className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm whitespace-nowrap">
+                  className="flex items-center gap-1.5 px-3 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm whitespace-nowrap">
                   <Plus size={18} /> Grant Leave
                 </button>
               </>
