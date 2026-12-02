@@ -518,7 +518,6 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
               {d.halfDay && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.halfDay === 'PAID' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{halfDayText(d)}</span>}
               {d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${(d.absent === 'PAID' || d.absent === 'HOLIDAY') ? 'bg-green-50 text-green-700' : d.absent === 'PENDING' ? 'bg-amber-50 text-amber-700' : (d.absent === 'SPECIAL' || d.absent === 'SPECIAL_PAID') ? 'bg-sky-50 text-sky-700' : 'bg-red-50 text-red-700'}`}>{absentText(d)}</span>}
               {d.incomplete && <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-700">Missing time-out</span>}
-              {d.earlyMinutes > 0 && <span className={`px-2 py-0.5 rounded text-xs font-medium ${earlyCounts(d) ? 'bg-green-50 text-green-700' : d.earlyApproved ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700'}`}>Early in {hm(d.earlyMinutes)}: {d.earlyApproved ? `Approved: shift starts at ${t12(d.firstIn)}, ends ${earlyEnd(d)}` : 'Waiting for HR'}</span>}
               {d.posted && <span className="px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700">Posted</span>}
               {d.holiday && !d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.holidayType === 'SPECIAL' ? 'bg-sky-50 text-sky-700' : 'bg-green-50 text-green-700'}`}>{d.holidayType === 'SPECIAL' ? 'Special day' : 'Regular holiday'}: {d.holiday}</span>}
               {d.holidayOwn && (isHolAbs(d.absent) || d.holiday) && <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">This employee only</span>}
@@ -560,7 +559,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
               <button title={`Holiday: ${d.holiday}`} onClick={(e) => { e.stopPropagation(); setHwType(d.holidayType === 'SPECIAL' ? 'SPECIAL_HOLIDAY' : 'REGULAR_HOLIDAY'); setHwDay(d); }}
                 className="px-3 py-1 text-xs border border-green-300 text-green-700 rounded hover:bg-green-50">Post holiday work</button>
             )}
-            {canPost && !d.locked && d.earlyMinutes > 0 && !d.overtimeMinutes && (
+            {false && (
               <button title="Time in before the shift start" onClick={(e) => { e.stopPropagation(); setMenuDay(null); setEarlyApproval(d, !d.earlyApproved); }}
                 className={`px-3 py-1 text-xs border rounded ${d.earlyApproved ? 'border-gray-300 hover:bg-white' : 'border-green-300 text-green-700 hover:bg-green-50'}`}>{d.earlyApproved ? 'Disapprove early in' : `Approve early in (${hm(d.earlyMinutes)})`}</button>
             )}
