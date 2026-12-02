@@ -98,8 +98,8 @@ const StatutoryBracketsTab = ({ canCreate, canEdit, canDelete }) => {
 
     return (
         <div>
-            <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-                <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-wrap gap-4 items-end">
+            <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
+                <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-3 flex flex-wrap gap-2 items-end">
                     <Field label="Agency">
                         <select className={inputCls} value={agency} onChange={(e) => setAgency(e.target.value)}>
                             {AGENCIES.map(a => <option key={a.code} value={a.code}>{a.label}</option>)}

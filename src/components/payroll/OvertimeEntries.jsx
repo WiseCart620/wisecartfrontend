@@ -450,8 +450,8 @@ const OvertimeEntries = ({ canEdit }) => {
 
     return (
         <div className="space-y-6">
-            <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-                <div className="bg-white rounded-xl shadow-sm p-4 flex flex-wrap items-end gap-3">
+            <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
+                <div className="bg-white rounded-xl shadow-sm p-3 flex flex-wrap items-end gap-2">
                     <div className="min-w-[150px]">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Month</label>
                         <SearchableSelect typeable={false} searchPlaceholder="Search month..."

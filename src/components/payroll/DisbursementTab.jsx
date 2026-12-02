@@ -173,8 +173,8 @@ const DisbursementTab = ({ approvedRuns, canManage }) => {
 
   return (
     <div>
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-wrap items-end gap-3">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-3 flex flex-wrap items-end gap-2">
           <div className="min-w-[150px]">
             <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
             <SearchableSelect allLabel="All statuses" typeable={false}

@@ -309,8 +309,8 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
   return (
     <div>
       {/* Filters */}
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-col md:flex-row md:flex-wrap gap-4 md:items-end">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-3 flex flex-col md:flex-row md:flex-wrap gap-2 md:items-end">
           <Field label="Employee" className="!w-64 !flex-none">
             <SearchableSelect
               allLabel="All employees" allowCustom placeholder="All employees"

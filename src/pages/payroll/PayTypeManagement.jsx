@@ -179,7 +179,7 @@ const PayTypeManagementInner = () => {
       {tab !== 'rates' && (
       <div className="contents">
 
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4 flex flex-wrap items-center gap-3">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2 flex flex-wrap items-center gap-3">
         <div className="w-72">
           <SearchableSelect
             allLabel="All pay types" allowCustom placeholder="All pay types"

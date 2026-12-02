@@ -89,7 +89,7 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
 
   return (
     <div>
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4 flex items-center gap-3">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2 flex items-center gap-3">
         <div className="relative w-full max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input className={inputCls + ' !pl-9'} placeholder="Search employee or provider..."

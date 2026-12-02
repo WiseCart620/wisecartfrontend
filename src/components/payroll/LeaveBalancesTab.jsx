@@ -183,7 +183,7 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
 
   return (
     <div>
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
         <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-3 flex flex-nowrap items-end gap-2 !overflow-visible">
           <Field label="Employee" className="flex-1 min-w-[90px] basis-0">
             <SearchableSelect

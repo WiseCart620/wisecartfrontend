@@ -124,7 +124,7 @@ const AnnualMonitoringTab = () => {
 
   return (
     <div>
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4 flex flex-wrap items-center gap-3">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2 flex flex-wrap items-center gap-3">
         <select className={inputCls + ' !w-28'} value={year} onChange={(e) => setYear(Number(e.target.value))}>
           {Array.from({ length: 5 }, (_, i) => thisYear - i).map(y => <option key={y} value={y}>{y}</option>)}
         </select>

@@ -77,8 +77,8 @@ const LeaveTypesTab = ({ leaveTypes, canCreate, canEdit, canDelete, onChanged })
 
   return (
     <div className="max-w-5xl">
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex gap-4 items-end">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-3 flex gap-2 items-end">
           <div className="max-w-sm flex-1">
             <label className="block text-xs font-medium text-gray-700 mb-1">Leave Type</label>
             <SearchableSelect
