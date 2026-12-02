@@ -109,3 +109,38 @@
   font-size: .875rem !important;
   line-height: 1 !important;
 }
+
+/* one-row filters */
+.payroll-page .sticky > .p-4,
+.payroll-page .sticky.p-4,
+.payroll-page .sticky.flex {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-end !important;
+  gap: .5rem !important;
+  overflow-x: auto;
+}
+.payroll-page .sticky > .p-4 > div,
+.payroll-page .sticky.flex > div {
+  flex: 1 1 110px !important;
+  min-width: 100px !important;
+}
+.payroll-page .sticky > .p-4 > button,
+.payroll-page .sticky > .p-4 > label,
+.payroll-page .sticky.flex > button,
+.payroll-page .sticky.flex > label {
+  flex: none !important;
+  white-space: nowrap;
+}
+/* filter card + separate button row (Leave balances) -> same row */
+.payroll-page .sticky.bg-white:has(> .p-4):has(> .mt-3) {
+  display: flex; align-items: flex-end; gap: .5rem;
+}
+.payroll-page .sticky.bg-white:has(> .p-4) > .p-4 { flex: 1 1 auto; min-width: 0; }
+.payroll-page .sticky.bg-white:has(> .p-4) > .mt-3 { margin-top: 0 !important; flex: none; }
+
+/* compact stat cards */
+.payroll-page .grid > .rounded-xl.p-4 { padding: .5rem .75rem !important; }
+.payroll-page .text-xl.font-bold,
+.payroll-page .text-xl.font-semibold { font-size: 1rem !important; line-height: 1.25rem !important; }

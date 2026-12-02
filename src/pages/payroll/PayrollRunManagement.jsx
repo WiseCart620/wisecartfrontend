@@ -95,7 +95,7 @@ const PayrollRunManagementInner = () => {
     usePagination(filteredRuns, `${filters.status}|${filters.month}|${filters.year}`);
 
   const tabBar = (
-    <div className="flex gap-6 border-b border-gray-200 mt-3 overflow-x-auto overflow-y-hidden">
+    <div className="flex gap-5 -mb-px overflow-x-auto overflow-y-hidden">
       {[['runs', 'Payroll Runs'], ['ot', 'Pay Entries'], ['rb', 'Reimbursements'], ['db', 'Disbursement']].filter(([k]) => ui(user, 'payroll_tabs', 'tab_' + k)).map(([k, l]) => (
         <button key={k} onClick={() => setTab(k)}
           className={`pb-3 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === k ? 'border-orange-600 text-orange-700' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{l}</button>
@@ -105,13 +105,13 @@ const PayrollRunManagementInner = () => {
 
   const stickyHead = (
     <div ref={headRef} className="flex-shrink-0 bg-white pb-1">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 border-b border-gray-200">
         <div>
           <h1 className="text-lg font-semibold text-gray-900 tracking-tight">{tab === 'runs' ? 'Payroll Runs' : 'Payroll'}</h1>
           {tab === 'runs' && <p className="text-gray-500 mt-1 text-sm">Generate payslips and walk them through submit, approve and pay.</p>}
         </div>
+        {tabBar}
       </div>
-      {tabBar}
     </div>
   );
 
