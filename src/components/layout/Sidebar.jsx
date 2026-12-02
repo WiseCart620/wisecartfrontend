@@ -12,7 +12,7 @@ import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../contex
 import { pageAllowed } from '../../utils/sidebarAccess';
 
 // File lives in /public, so it is served from the site root. Spaces and brackets are URL-encoded.
-const LOGO_SRC = '/wisecart-logo.png';
+const LOGO_SRC = '/WISECART%20Logo%20(2).png';
 
 const allMainMenuItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
