@@ -240,20 +240,6 @@ const PayrollRunManagementInner = () => {
       <Toaster position="top-right" />
       {stickyHead}
       <div className="ps-content pt-2">
-      <div className="grid grid-cols-2 md:grid-cols-4 bg-white border border-gray-200 rounded-lg divide-x divide-gray-200 mb-3">
-        {[
-          ['Total runs', runs.length, 'text-gray-900'],
-          ['On-going', runs.filter(r => r.status === 'DRAFT' || r.status === 'SUBMITTED').length, 'text-amber-600'],
-          ['Approved / Paid', approvedRuns.length, 'text-green-600'],
-          ['Net pay released', money(approvedRuns.reduce((s, r) => s + Number(r.totalNetPay || 0), 0)), 'text-gray-900'],
-        ].map(([label, val, color]) => (
-          <div key={label} className="px-4 py-1.5">
-            <div className="text-[11px] text-black leading-tight">{label}</div>
-            <div className={`text-base font-normal leading-tight tabular-nums text-black`}>{val}</div>
-          </div>
-        ))}
-      </div>
-
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-10 bg-white pb-2">
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-wrap items-end gap-2">
           <div className="min-w-[200px]">

@@ -31,7 +31,7 @@ const rangeFor = (month, year, cutoff) => {
 };
 const hm = (mins) => `${Math.floor((mins || 0) / 60)}:${pad((mins || 0) % 60)}`;
 const t12 = (ldt) => {
-  if (!ldt) return ';
+  if (!ldt) return '';
   const [h, m] = ldt.slice(11, 16).split(':').map(Number);
   return `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
 };
@@ -59,11 +59,11 @@ const inShift = (v, d) => {
   return dur(a, b);
 };
 const OT_TYPES = [['REGULAR_OT', 'Regular overtime'], ['REST_DAY', 'Rest day'], ['SPECIAL_HOLIDAY', 'Special holiday'], ['REGULAR_HOLIDAY', 'Regular holiday'], ['REST_DAY_REGULAR_HOLIDAY', 'Rest day + regular holiday'], ['NIGHT_DIFF', 'Night differential']];
-const hhmm = (ldt) => (ldt ? ldt.slice(11, 16) : ');
+const hhmm = (ldt) => (ldt ? ldt.slice(11, 16) : '');
 const dur = (a, b) => (a && b ? Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000)) : null);
 const fmtDay = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 
-const DtrImage = ({ path, className = ', onClick, alt = ' }) => {
+const DtrImage = ({ path, className = '', onClick, alt = '' }) => {
   const [src, setSrc] = useState(null);
   useEffect(() => {
     if (!path) return undefined;
@@ -173,7 +173,7 @@ const ToastModalHost = () => {
   if (!items.length) return null;
   const rows = [];
   items.forEach((i) => {
-    const text = String(i.text || ');
+    const text = String(i.text || '');
     const kind = i.type === 'error' ? 'error' : 'success';
     const hit = rows.find((r) => r.kind === kind && r.text === text);
     if (hit) hit.n += 1; else rows.push({ kind, text, n: 1 });
@@ -270,22 +270,22 @@ const travelOf = (d) => {
   return { segments, total };
 };
 const halfDayText = (d) => {
-  const name = d.halfDayLeave ? ` (${d.halfDayLeave})` : ';
+  const name = d.halfDayLeave ? ` (${d.halfDayLeave})` : '';
   if (d.halfDay === 'PAID') return `Half day - Paid leave${name}`;
   return d.halfDayAuto ? 'Half day - Unpaid (automatic)' : `Half day - Unpaid leave${name}`;
 };
 const absentText = (d) => { 
-  if (d.absent === 'HOLIDAY') return `Regular holiday - Paid${d.absentLeave ? ` (${d.absentLeave})` : '}`;
-  if (d.absent === 'SPECIAL_PAID') return `Special day - Paid${d.absentLeave ? ` (${d.absentLeave})` : '}`;
-  if (d.absent === 'SPECIAL') return `Special day - No work, no pay${d.absentLeave ? ` (${d.absentLeave})` : '}`;
-  const name = d.absentLeave ? ` (${d.absentLeave})` : ';
+  if (d.absent === 'HOLIDAY') return `Regular holiday - Paid${d.absentLeave ? ` (${d.absentLeave})` : ''}`;
+  if (d.absent === 'SPECIAL_PAID') return `Special day - Paid${d.absentLeave ? ` (${d.absentLeave})` : ''}`;
+  if (d.absent === 'SPECIAL') return `Special day - No work, no pay${d.absentLeave ? ` (${d.absentLeave})` : ''}`;
+  const name = d.absentLeave ? ` (${d.absentLeave})` : '';
   if (d.absent === 'PAID') return `On leave - Paid${name}`;
   if (d.absent === 'UNPAID') return `On leave - Unpaid${name}`;
   if (d.absent === 'PENDING') return `Absent - leave${name} pending approval`;
   return 'Absent - no leave filed (automatic unpaid)';
 };
 const isHolAbs = (a) => a === 'HOLIDAY' || a === 'SPECIAL' || a === 'SPECIAL_PAID';
-const holidayUrl = (date, h, emp) => `/dtr/holiday?date=${date}&name=${encodeURIComponent(h.name.trim())}&type=${h.type}${h.type === 'SPECIAL' && h.paid ? '&paid=true' : '}${h.scope === 'EMP' ? `&employeeId=${emp.employeeId}` : '}`;
+const holidayUrl = (date, h, emp) => `/dtr/holiday?date=${date}&name=${encodeURIComponent(h.name.trim())}&type=${h.type}${h.type === 'SPECIAL' && h.paid ? '&paid=true' : ''}${h.scope === 'EMP' ? `&employeeId=${emp.employeeId}` : ''}`;
 const HolidayFields = ({ emp, value, onChange, stacked = false }) => {
   const set = (k, v) => onChange({ ...value, [k]: v });
   const lbl = 'block text-xs font-medium text-gray-700 mb-1';
@@ -338,7 +338,7 @@ const HolidayFields = ({ emp, value, onChange, stacked = false }) => {
   );
 };
 const Caret = ({ open, size = 16 }) => (
-  <ChevronRight size={size} className={`text-gray-400 shrink-0 transition-transform ${open ? 'rotate-90' : '}`} />
+  <ChevronRight size={size} className={`text-gray-400 shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} />
 );
 
 const Totals = ({ list }) => (
@@ -369,7 +369,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
   const [otDay, setOtDay] = useState(null);
   const [hwDay, setHwDay] = useState(null);
   const [holDay, setHolDay] = useState(null);
-  const [holForm, setHolForm] = useState({ name: ', type: 'REGULAR', scope: 'ALL' });
+  const [holForm, setHolForm] = useState({ name: '', type: 'REGULAR', scope: 'ALL' });
   const [menuDay, setMenuDay] = useState(null);
   const [menuPos, setMenuPos] = useState({});
   const [notice, setNotice] = useState(null);
@@ -409,7 +409,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
     if (!window.confirm(`Send late and undertime of ${fmtDay(d.date)} (${emp.employeeName}) to Pay Entries (pending approval)?`)) return;
     try {
       const r = await api.post(`/dtr/post?employeeId=${emp.employeeId}&from=${d.date}&to=${d.date}`);
-      setNotice({ title: r.data?.count > 0 ? 'Posted to Pay Entries' : 'Nothing was posted', message: r.data?.message || ', tone: r.data?.count > 0 ? 'success' : 'info', items: r.data?.items });
+      setNotice({ title: r.data?.count > 0 ? 'Posted to Pay Entries' : 'Nothing was posted', message: r.data?.message || '', tone: r.data?.count > 0 ? 'success' : 'info', items: r.data?.items });
       const r2 = await api.get(`/dtr/days?employeeId=${emp.employeeId}&from=${from}&to=${to}`);
       if (r2.success) setDays((r2.data || []).slice().sort((p, q) => q.date.localeCompare(p.date)));
       if (onChanged) onChanged();
@@ -435,7 +435,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
   const unmarkHoliday = async (d) => {
     if (!window.confirm(d.holidayOwn ? `Remove the holiday on ${fmtDay(d.date)} for ${emp.employeeName} only?` : `Remove the holiday on ${fmtDay(d.date)} for ALL employees?`)) return;
     try {
-      await api.delete(`/dtr/holiday?date=${d.date}${d.holidayOwn ? `&employeeId=${emp.employeeId}` : '}`);
+      await api.delete(`/dtr/holiday?date=${d.date}${d.holidayOwn ? `&employeeId=${emp.employeeId}` : ''}`);
       toast.success('Holiday removed');
       await reload();
     } catch (e) { toast.error(e.message || 'Failed'); }
@@ -513,7 +513,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
         <div role={canOpen ? 'button' : undefined} tabIndex={canOpen ? 0 : undefined}
           onClick={canOpen ? () => flip(k) : undefined}
           onKeyDown={canOpen ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(k); } } : undefined}
-          className={`${gridCls} px-4 py-3 select-none ${canOpen ? 'cursor-pointer hover:bg-gray-50' : '} ${isOpen ? 'bg-gray-50' : '}`}>
+          className={`${gridCls} px-4 py-3 select-none ${canOpen ? 'cursor-pointer hover:bg-gray-50' : ''} ${isOpen ? 'bg-gray-50' : ''}`}>
           <div>{canOpen && <Caret open={isOpen} />}</div>
           <div>
             <div className="font-semibold text-gray-900">{fmtDay(d.date)}</div>
@@ -535,7 +535,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
           <div><Chip label="Travel" value={hm(trav)} /></div>
           <div className="flex items-center justify-end">
             <button onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); const up = window.innerHeight - r.bottom < 260; setMenuPos({ right: Math.max(8, window.innerWidth - r.right), ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) }); setMenuDay(menuDay === d.date ? null : d.date); }}
-              className={`px-3 py-1 text-xs border border-gray-300 rounded hover:bg-white${isFew(d) ? ' hidden' : '}`}>Actions {menuDay === d.date ? '▴' : '▾'}</button>
+              className={`px-3 py-1 text-xs border border-gray-300 rounded hover:bg-white${isFew(d) ? ' hidden' : ''}`}>Actions {menuDay === d.date ? '▴' : '▾'}</button>
             {!isFew(d) && menuDay === d.date && createPortal(<div className="fixed inset-0 z-[200]" onWheel={() => setMenuDay(null)} onClick={(e) => { e.stopPropagation(); setMenuDay(null); }} />, document.body)}
             {(isFew(d) || menuDay === d.date) && inPortal(isFew(d), <div style={isFew(d) ? undefined : menuPos} className={isFew(d) ? 'flex items-center justify-end gap-2 whitespace-nowrap' : 'fixed z-[201] max-h-[70vh] overflow-y-auto flex flex-col items-stretch gap-2 p-2 bg-white border border-gray-200 rounded-lg shadow-lg whitespace-nowrap [&>button]:w-full'} onClick={(e) => e.stopPropagation()}>
             {d.sheetPath && (
@@ -570,7 +570,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
               <button onClick={(e) => { e.stopPropagation(); setOtType('REGULAR_OT'); setOtDay(d); }}
                 className="px-3 py-1 text-xs border border-blue-300 text-blue-700 rounded hover:bg-blue-50">Post overtime ({hm(d.overtimeAvailable)})</button>
             )}
-            {canEdit && !d.locked && (d.absent === 'AUTO' || (!d.absent && !d.holiday)) && <button onClick={(e) => { e.stopPropagation(); setMenuDay(null); setHolForm({ name: ', type: 'REGULAR', scope: 'ALL' }); setHolDay(d); }} className="px-3 py-1 text-xs border border-green-300 text-green-700 rounded hover:bg-green-50">Mark as holiday</button>}
+            {canEdit && !d.locked && (d.absent === 'AUTO' || (!d.absent && !d.holiday)) && <button onClick={(e) => { e.stopPropagation(); setMenuDay(null); setHolForm({ name: '', type: 'REGULAR', scope: 'ALL' }); setHolDay(d); }} className="px-3 py-1 text-xs border border-green-300 text-green-700 rounded hover:bg-green-50">Mark as holiday</button>}
             {canEdit && !d.locked && d.holidayWork !== 'APPROVED' && (isHolAbs(d.absent) || d.holiday) && <button onClick={(e) => { e.stopPropagation(); unmarkHoliday(d); }} className="px-3 py-1 text-xs border border-gray-300 rounded hover:bg-white">Unmark holiday</button>}
             {canDelete && !d.locked && !d.absent && <button onClick={(e) => { e.stopPropagation(); deleteDay(d); }} className="px-3 py-1 text-xs border border-red-300 text-red-700 rounded hover:bg-red-50">Delete day</button>}
             {canEdit && !d.locked && <button onClick={(e) => { e.stopPropagation(); onEdit(d.date); }} className="px-3 py-1 text-xs border border-gray-300 rounded hover:bg-white">Edit day</button>}
@@ -613,7 +613,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
                     <td className="px-3 py-2 font-medium text-amber-800" colSpan={2}>Lunch Break</td>
                     <td className="px-3 py-2 whitespace-nowrap">{t12(d.lunchStart)}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{t12(d.lunchEnd)}</td>
-                    <td className="px-3 py-2" colSpan={office ? 2 : 6}>{d.lunchEnd ? hm(dur(d.lunchStart, d.lunchEnd)) : '}</td>
+                    <td className="px-3 py-2" colSpan={office ? 2 : 6}>{d.lunchEnd ? hm(dur(d.lunchStart, d.lunchEnd)) : ''}</td>
                   </tr>
                 ) : (
                   <tr key={r.v.id}>
@@ -621,8 +621,8 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
                     <td className="px-3 py-2 text-gray-600 truncate" title={r.v.purpose}>{r.v.purpose || '—'}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{t12(r.v.timeIn)}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{r.v.timeOut ? t12(r.v.timeOut) : <span className="text-amber-600">—</span>}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{r.v.timeOut ? hm(dur(r.v.timeIn, capOut(r.v))) : '}</td>
-                    <td className="px-2 py-2 whitespace-nowrap">{r.v.timeOut ? hm(inShift(r.v, d)) : '}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{r.v.timeOut ? hm(dur(r.v.timeIn, capOut(r.v))) : ''}</td>
+                    <td className="px-2 py-2 whitespace-nowrap">{r.v.timeOut ? hm(inShift(r.v, d)) : ''}</td>
                     {!office && (<><td className="px-3 py-2 truncate">{r.v.validatedBy || '—'}</td>
                     <td className="px-3 py-2"><DtrImage path={r.v.signaturePath} className="h-10 w-24 object-contain bg-white border border-gray-200 rounded cursor-zoom-in" onClick={setBig} /></td>
                     <td className="px-3 py-2"><DtrImage path={r.v.photoPath} className="h-10 w-10 object-cover rounded cursor-zoom-in" onClick={setBig} /></td>
@@ -729,18 +729,18 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
   );
 };
 // ------------------------------------------------------------------ Upload / edit one day
-const EMPTY_ROW = { id: null, timeIn: ', timeOut: ', place: ', purpose: ', validatedBy: ' };
+const EMPTY_ROW = { id: null, timeIn: '', timeOut: '', place: '', purpose: '', validatedBy: '' };
 
 const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
-  const [date, setDate] = useState(initialDate || ');
-  const [lunch, setLunch] = useState(');
-  const [lunchEnd, setLunchEnd] = useState(');
+  const [date, setDate] = useState(initialDate || '');
+  const [lunch, setLunch] = useState('');
+  const [lunchEnd, setLunchEnd] = useState('');
   const [rows, setRows] = useState([{ ...EMPTY_ROW }]);
   const [file, setFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
   const [holiday, setHoliday] = useState(null);   // name of the holiday on the chosen date, if any
-  const [hol, setHol] = useState({ name: ', type: 'REGULAR', scope: 'ALL' });
+  const [hol, setHol] = useState({ name: '', type: 'REGULAR', scope: 'ALL' });
   const office = !emp.fieldWorker;   // field worker = pin on; everyone else is an office worker
 
   useEffect(() => {
@@ -750,11 +750,11 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
       setHoliday(!d ? null : isHolAbs(d.absent)
         ? { name: d.absentLeave || 'Holiday', type: (d.absent === 'SPECIAL' || d.absent === 'SPECIAL_PAID') ? 'SPECIAL' : 'REGULAR', paid: d.absent === 'SPECIAL_PAID', own: !!d.holidayOwn }
         : d.holiday ? { name: d.holiday, type: d.holidayType || 'REGULAR', own: !!d.holidayOwn } : null);
-      setLunch(d && d.lunchStart ? hhmm(d.lunchStart) : ');
-      setLunchEnd(d && d.lunchStart && d.lunchEnd ? hhmm(d.lunchEnd) : ');
+      setLunch(d && d.lunchStart ? hhmm(d.lunchStart) : '');
+      setLunchEnd(d && d.lunchStart && d.lunchEnd ? hhmm(d.lunchEnd) : '');
       setRows(d && d.visits.length ? d.visits.map(v => ({
         id: v.id, timeIn: hhmm(v.timeIn), timeOut: hhmm(v.timeOut),
-        place: v.place || ', purpose: v.purpose || ', validatedBy: v.validatedBy || ',
+        place: v.place || '', purpose: v.purpose || '', validatedBy: v.validatedBy || '',
       })) : [{ ...EMPTY_ROW }]);
     }).catch(() => { });
   }, [date, emp.employeeId]);
@@ -773,7 +773,7 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
   const removeHoliday = async () => {
     if (!window.confirm(holiday && holiday.own ? `Remove the holiday on ${date} for ${emp.employeeName} only?` : `Remove the holiday on ${date} for ALL employees?`)) return;
     try {
-      await api.delete(`/dtr/holiday?date=${date}${holiday && holiday.own ? `&employeeId=${emp.employeeId}` : '}`);
+      await api.delete(`/dtr/holiday?date=${date}${holiday && holiday.own ? `&employeeId=${emp.employeeId}` : ''}`);
       toast.success('Holiday removed');
       onSaved();
     } catch (e) { toast.error(e.message || 'Failed'); }
@@ -941,7 +941,7 @@ const DtrInner = () => {
   const [month, setMonth] = useState(String(now.getMonth() + 1));
   const [year, setYear] = useState(String(now.getFullYear()));
   const [cutoff, setCutoff] = useState(now.getDate() <= 15 ? 'FIRST' : 'SECOND');
-  const [name, setName] = useState(');
+  const [name, setName] = useState('');
   const [onlyField, setOnlyField] = useState(false);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -1020,7 +1020,7 @@ const DtrInner = () => {
     }
   };
 
-  const ascii = (s) => String(s ?? ').normalize('NFD').replace(/[\u0300-\u036f]/g, ').replace(/[^\x20-\x7E]/g, ' ');
+  const ascii = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, ' ');
   const exportAll = async () => {
     try {
       const people = shown.slice().sort((a, b) => a.employeeName.localeCompare(b.employeeName));
@@ -1078,7 +1078,7 @@ const DtrInner = () => {
           ].map(ascii);
         });
         const foot = [[
-          'Total', ', ', ',
+          'Total', '', '', '',
           hm(list.reduce((s, d) => s + workedOf(d), 0)), hm(sumOf(list, 'lateMinutes')), hm(sumOf(list, 'undertimeMinutes')),
           hm(list.reduce((a, x) => a + (x.overtimeMinutes || x.overtimeAvailable || 0), 0)), `${list.length} day(s)`,
         ]];
@@ -1113,36 +1113,36 @@ const DtrInner = () => {
     if (!window.confirm(`Send late and undertime of ${from} to ${to} to Pay Entries (pending approval)? Days already posted are skipped.`)) return;
     try {
       const r = await api.post(`/dtr/post?from=${from}&to=${to}`);
-      setNotice({ title: r.data?.count > 0 ? 'Posted to Pay Entries' : 'Nothing was posted', message: r.data?.message || ', tone: r.data?.count > 0 ? 'success' : 'info', items: r.data?.items });
+      setNotice({ title: r.data?.count > 0 ? 'Posted to Pay Entries' : 'Nothing was posted', message: r.data?.message || '', tone: r.data?.count > 0 ? 'success' : 'info', items: r.data?.items });
       load();
     } catch (e) { toast.error(e.message || 'Failed'); }
   };
 
   return (
-    <PageShell title="DTR" subtitle="Daily time record of field workers and staff" action={<>{canEdit && (<button onClick={() => setShowBio(true)} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Upload size={16} /> Import Biometrics</button>)}<button onClick={exportAll} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Download size={16} /> Export PDF</button>{canPost && (<button onClick={postAll} className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700"><Send size={16} /> Post to Pay Entries</button>)}</>}>
+    <PageShell title="DTR" subtitle="Daily time record of field workers and staff" action={<>{canEdit && (<button onClick={() => setShowBio(true)} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm !font-normal hover:bg-gray-100"><Upload size={16} /> Import Biometrics</button>)}<button onClick={exportAll} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm !font-normal hover:bg-gray-100"><Download size={16} /> Export PDF</button>{canPost && (<button onClick={postAll} className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm !font-normal hover:bg-orange-700"><Send size={16} /> Post to Pay Entries</button>)}</>}>
       <ToastModalHost />
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex items-end gap-2" style={{ flexWrap: 'nowrap' }}>
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm py-3 pl-3 pr-4 flex items-end gap-2" style={{ flexWrap: 'nowrap', width: '100%', maxWidth: '100%', boxSizing: 'border-box' }}>
           <div style={{ flex: '1 1 0', minWidth: 0 }}><label className="block text-xs font-medium text-gray-700 mb-1">Month</label>
             <SearchableSelect typeable={false} value={month} options={MONTHS} onChange={(v) => setMonth(v || month)} /></div>
           <div style={{ flex: '0.8 1 0', minWidth: 0 }}><label className="block text-xs font-medium text-gray-700 mb-1">Year</label>
             <SearchableSelect typeable={false} value={year} options={YEARS} onChange={(v) => setYear(v || year)} /></div>
           <div style={{ flex: '1 1 0', minWidth: 0 }}><label className="block text-xs font-medium text-gray-700 mb-1">Cutoff</label>
             <SearchableSelect typeable={false} value={cutoff} options={CUTOFFS} onChange={(v) => setCutoff(v || 'ALL')} /></div>
-          <div style={{ flex: '1.6 1 0', minWidth: 0 }}><label className="block text-xs font-medium text-gray-700 mb-1">Employee</label>
+          <div style={{ flex: '1.2 1 0', minWidth: 0 }}><label className="block text-xs font-medium text-gray-700 mb-1">Employee</label>
             <SearchableSelect allLabel="All employees" allowCustom placeholder="All employees" searchPlaceholder="Search employee..."
-              value={name} options={rows.map(r => ({ value: r.employeeName, label: r.employeeName }))} onChange={(v) => setName(v || ')} /></div>
-          {canEdit && (<button title="Shift hours" onClick={() => setShowShift(true)} className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100 whitespace-nowrap" style={{ flex: '0 0 auto' }}><Clock size={16} /><span className="hidden xl:inline">Shift hours</span></button>)}
+              value={name} options={rows.map(r => ({ value: r.employeeName, label: r.employeeName }))} onChange={(v) => setName(v || '')} /></div>
+          {canEdit && (<button title="Shift hours" onClick={() => setShowShift(true)} className="flex items-center gap-1.5 px-2.5 py-2 border border-gray-300 rounded text-sm !font-normal hover:bg-gray-100 whitespace-nowrap" style={{ flex: '0 0 auto' }}><Clock size={16} /><span>Shift hours</span></button>)}
           <label className="flex items-center gap-1.5 text-sm text-gray-700 pb-2 cursor-pointer whitespace-nowrap" style={{ flex: '0 0 auto' }}>
             <input type="checkbox" className="accent-orange-600" checked={onlyField} onChange={(e) => setOnlyField(e.target.checked)} />
-            <span className="xl:hidden">Field only</span><span className="hidden xl:inline">Field workers only</span>
+            <span>Field workers only</span>
           </label>
         </div>
       </div>
 
       
-      <div className="tbl-card bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden" style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-        <div className="overflow-auto tbl-scroll" style={{ flex: '1 1 auto', minHeight: 0 }}>
+      <div className="tbl-card bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="overflow-auto tbl-scroll">
           <table className="w-full min-w-[1000px] text-sm">
             <thead>
               <tr className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
@@ -1189,7 +1189,7 @@ const DtrInner = () => {
                             <button onClick={() => setViewEmp(r)}
                               className="px-3 py-1.5 text-xs font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-100">View</button>
                             <RowMenu items={[
-                              canEdit && { label: 'Upload / manual entry', icon: Upload, onClick: () => setEditor({ emp: r, date: ' }) },
+                              canEdit && { label: 'Upload / manual entry', icon: Upload, onClick: () => setEditor({ emp: r, date: '' }) },
                               canField && { label: r.fieldWorker ? 'Unmark field worker' : 'Mark as field worker', icon: MapPin, onClick: () => setFieldConfirm(r) },
                               canDelete && { label: 'Delete records', icon: Trash2, danger: true, onClick: () => remove(r) },
                             ]} />

@@ -192,3 +192,50 @@
 @supports not selector(::-webkit-scrollbar) {
   * { scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
 }
+/* fit-filters-override */
+.payroll-page,
+.payroll-page .ps-body,
+.payroll-page .ps-content,
+.payroll-page .ps-body > *,
+.payroll-page .ps-content > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+/* filter card: one row, children shrink instead of overflowing */
+.payroll-page .sticky > div {
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+.payroll-page .sticky > div > * { min-width: 0 !important; }
+.payroll-page .sticky > div > div,
+.payroll-page .sticky > div > div > .relative { min-width: 0 !important; }
+.payroll-page .sticky > div input,
+.payroll-page .sticky > div select { min-width: 0 !important; width: 100% !important; }
+/* buttons and checkboxes keep their size */
+.payroll-page .sticky > div > button,
+.payroll-page .sticky > div > label { flex-shrink: 0 !important; }
+/* only the table scrolls sideways, never the page */
+.payroll-page .tbl-card { max-width: 100% !important; }
+/* fit-filters-v2 */
+/* the page can no longer be widened by its content (the wide table) */
+.payroll-page {
+  contain: inline-size !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+/* checkboxes keep their normal size (fixes the stretched box) */
+.payroll-page .sticky > div input[type="checkbox"] {
+  width: 1rem !important;
+  min-width: 1rem !important;
+  height: 1rem !important;
+  flex: none !important;
+}
+/* emp-filters */
+.payroll-page .emp-filters { min-width: 0 !important; max-width: 100% !important; }
+.payroll-page .emp-filters > div {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+}
+.payroll-page .emp-filters > button { flex: none !important; width: auto !important; }

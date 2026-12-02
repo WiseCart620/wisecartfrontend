@@ -393,8 +393,8 @@ const EmployeeManagementInner = () => {
             <Toaster position="top-right" />
 
             <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2">
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-wrap items-end gap-2">
-                    <div className="flex-1 min-w-[220px]">
+                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-nowrap items-end gap-2 emp-filters">
+                    <div className="flex-1 basis-0 min-w-0">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Employee</label>
                         <SearchableSelect
                             allLabel="All employees" allowCustom placeholder="All employees"
@@ -404,7 +404,7 @@ const EmployeeManagementInner = () => {
                             onChange={(v) => setSearchTerm(v || '')}
                         />
                     </div>
-                    <div className="min-w-[170px]">
+                    <div className="flex-1 basis-0 min-w-0">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
                         <SearchableSelect
                             allLabel="All statuses" typeable={false}
@@ -413,7 +413,7 @@ const EmployeeManagementInner = () => {
                             onChange={(v) => setStatusFilter(v || 'ALL')}
                         />
                     </div>
-                    <div className="min-w-[180px]">
+                    <div className="flex-1 basis-0 min-w-0">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Employee ID</label>
                         <SearchableSelect
                             allLabel="All IDs" allowCustom placeholder="All IDs"
@@ -423,7 +423,7 @@ const EmployeeManagementInner = () => {
                             onChange={(v) => setIdFilter(v || '')}
                         />
                     </div>
-                    <div className="min-w-[180px]">
+                    <div className="flex-1 basis-0 min-w-0">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Schedule</label>
                         <SearchableSelect
                             allLabel="All schedules" typeable={false}
@@ -432,7 +432,7 @@ const EmployeeManagementInner = () => {
                             onChange={(v) => setScheduleFilter(v || '')}
                         />
                     </div>
-                    <div className="min-w-[180px]">
+                    <div className="flex-1 basis-0 min-w-0">
                         <label className="block text-xs font-medium text-gray-700 mb-1">Tenure</label>
                         <SearchableSelect
                             allLabel="All tenures" typeable={false}
@@ -443,12 +443,12 @@ const EmployeeManagementInner = () => {
                     </div>
                     {(searchTerm || statusFilter !== 'ALL' || scheduleFilter || tenureFilter || idFilter) && (
                         <button type="button" onClick={() => { setSearchTerm(''); setStatusFilter('ALL'); setScheduleFilter(''); setTenureFilter(''); setIdFilter(''); }}
-                            className="px-3 py-2 border border-gray-300 rounded text-sm hover:bg-white">Clear</button>
+                            className="px-3 py-2 border border-gray-300 rounded text-sm hover:bg-white whitespace-nowrap shrink-0 !px-2">Clear</button>
                     )}
                     {canCreate && (
-                        <button onClick={openCreate}
-                            className="ml-auto flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded text-sm font-medium shadow-sm hover:bg-orange-700 transition-colors">
-                            <Plus size={18} /> Add Employee
+                        <button title="Add Employee" onClick={openCreate}
+                            className="ml-auto shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded text-sm font-medium shadow-sm hover:bg-orange-700 transition-colors">
+                            <Plus size={18} /><span className="hidden lg:inline">Add Employee</span>
                         </button>
                     )}
                 </div>
