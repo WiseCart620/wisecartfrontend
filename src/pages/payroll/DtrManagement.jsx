@@ -12,6 +12,8 @@ import SearchableSelect from '../../components/payroll/SearchableSelect';
 import EmployeeAvatar from '../../components/payroll/EmployeeAvatar';
 import BiometricImport from '../../components/payroll/BiometricImport';
 import RowMenu from '../../components/payroll/RowMenu';
+import Pagination from '../../components/common/Pagination';
+import usePagination from '../../components/payroll/usePagination';
 
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');
@@ -966,6 +968,7 @@ const DtrInner = () => {
   const shown = rows.filter(r => (!onlyField || r.fieldWorker)
     && (!name || r.employeeName.toLowerCase().includes(name.toLowerCase())))
     .sort((p, q) => Number(!!q.fieldWorker) - Number(!!p.fieldWorker));
+  const { pageItems, paginationProps, totalItems } = usePagination(shown, `${month}|${year}|${cutoff}|${name}|${onlyField}`);
 
   const toggleField = async () => {
     const r = fieldConfirm;
@@ -1158,7 +1161,7 @@ const DtrInner = () => {
             <tbody className="[&>tr>td]:border-t [&>tr>td]:border-gray-100">
               {loading ? <tr><td colSpan="9" className="px-5 py-10 text-center text-gray-500">Loading...</td></tr>
                 : shown.length === 0 ? <tr><td colSpan="9" className="px-5 py-10 text-center text-gray-500">No employees</td></tr>
-                  : shown.map(r => {
+                  : pageItems.map(r => {
                     const c = r.fieldWorker ? 'text-blue-600' : 'text-gray-900';
                     return (
                       <tr key={r.employeeId} className={c}>
