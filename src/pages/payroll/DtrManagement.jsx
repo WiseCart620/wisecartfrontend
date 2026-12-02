@@ -1119,20 +1119,20 @@ const DtrInner = () => {
     <PageShell title="DTR" subtitle="Daily time record of field workers and staff" action={<>{canEdit && (<button onClick={() => setShowBio(true)} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Upload size={16} /> Import Biometrics</button>)}<button onClick={exportAll} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Download size={16} /> Export PDF</button>{canPost && (<button onClick={postAll} className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700"><Send size={16} /> Post to Pay Entries</button>)}</>}>
       <ToastModalHost />
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2 !overflow-visible">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-wrap items-end gap-2 !overflow-visible !flex-wrap">
-          <div className="min-w-[150px]"><label className="block text-xs font-medium text-gray-700 mb-1">Month</label>
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-nowrap items-end gap-2 !overflow-visible">
+          <div className="flex-1 basis-0 min-w-[90px]"><label className="block text-xs font-medium text-gray-700 mb-1">Month</label>
             <SearchableSelect typeable={false} value={month} options={MONTHS} onChange={(v) => setMonth(v || month)} /></div>
-          <div className="min-w-[110px]"><label className="block text-xs font-medium text-gray-700 mb-1">Year</label>
+          <div className="flex-1 basis-0 min-w-[70px]"><label className="block text-xs font-medium text-gray-700 mb-1">Year</label>
             <SearchableSelect typeable={false} value={year} options={YEARS} onChange={(v) => setYear(v || year)} /></div>
-          <div className="min-w-[170px]"><label className="block text-xs font-medium text-gray-700 mb-1">Cutoff</label>
+          <div className="flex-1 basis-0 min-w-[100px]"><label className="block text-xs font-medium text-gray-700 mb-1">Cutoff</label>
             <SearchableSelect typeable={false} value={cutoff} options={CUTOFFS} onChange={(v) => setCutoff(v || 'ALL')} /></div>
-          <div className="flex-1 min-w-[200px]"><label className="block text-xs font-medium text-gray-700 mb-1">Employee</label>
+          <div className="flex-[2] basis-0 min-w-[110px]"><label className="block text-xs font-medium text-gray-700 mb-1">Employee</label>
             <SearchableSelect allLabel="All employees" allowCustom placeholder="All employees" searchPlaceholder="Search employee..."
               value={name} options={rows.map(r => ({ value: r.employeeName, label: r.employeeName }))} onChange={(v) => setName(v || '')} /></div>
-          {canEdit && (<button onClick={() => setShowShift(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Clock size={16} /> Shift hours</button>)}
+          {canEdit && (<button onClick={() => setShowShift(true)} className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100 whitespace-nowrap shrink-0"><Clock size={16} /> Shift hours</button>)}
           
           
-          <label className="flex items-center gap-2 text-sm text-gray-700 pb-2 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-gray-700 pb-2 cursor-pointer whitespace-nowrap shrink-0">
             <input type="checkbox" className="accent-orange-600" checked={onlyField} onChange={(e) => setOnlyField(e.target.checked)} /> Field workers only
           </label>
           
@@ -1200,9 +1200,6 @@ const DtrInner = () => {
           </table>
         </div>
       </div>
-      <p className="text-xs text-gray-500 mt-3">
-        Basic = scheduled hours (weekdays up to today). Total Manhour = Basic − Late − Undertime + Overtime − Unpaid Leave. DTR Hours = hours really worked in the app records (first Time in to last Time out, minus lunch). Blue rows are field workers.
-      </p>
 
       {fieldConfirm && (
         <div className="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-4" onClick={() => !fieldSaving && setFieldConfirm(null)}>
