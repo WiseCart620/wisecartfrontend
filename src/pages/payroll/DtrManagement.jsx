@@ -530,7 +530,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
           <div><Chip label="Undertime" value={hm(d.undertimeMinutes)} tone={d.undertimeMinutes ? 'red' : 'gray'} /></div>
           <div><Chip label="Overtime" value={hm(d.overtimeMinutes || d.overtimeAvailable || 0)} tone={d.overtimeMinutes ? 'green' : 'gray'} /></div>
           <div><Chip label="Travel" value={hm(trav)} /></div>
-          <div className="relative flex items-center justify-end pr-10">
+          <div className="flex items-center justify-end">
             <button onClick={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); const up = window.innerHeight - r.bottom < 260; setMenuPos({ right: Math.max(8, window.innerWidth - r.right), ...(up ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }) }); setMenuDay(menuDay === d.date ? null : d.date); }}
               className={`px-3 py-1 text-xs border border-gray-300 rounded hover:bg-white${isFew(d) ? ' hidden' : ''}`}>Actions {menuDay === d.date ? '▴' : '▾'}</button>
             {!isFew(d) && menuDay === d.date && createPortal(<div className="fixed inset-0 z-[200]" onWheel={() => setMenuDay(null)} onClick={(e) => { e.stopPropagation(); setMenuDay(null); }} />, document.body)}
