@@ -11,6 +11,9 @@ const Stat = ({ label, value, danger }) => (
 const InsufficientStockModal = ({ error, onClose }) => {
   const d = error || {};
   const noDelivery = Number(d.delivered || 0) <= 0;
+  const requested = Number(d.requested || 0);
+  const available = noDelivery ? 0 : Number(d.available || 0);
+  const needToAdd = Math.max(0, requested - available);
 
   return (
     <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
@@ -52,6 +55,11 @@ const InsufficientStockModal = ({ error, onClose }) => {
               <Stat label="Requested" value={d.requested} danger />
             </div>
           )}
+
+          <div className="rounded-lg border border-orange-300 bg-orange-50 px-3 py-2.5 flex items-center justify-between">
+            <span className="text-sm font-medium text-orange-900">Need to add (delivery)</span>
+            <span className="text-lg font-bold text-orange-700">{needToAdd.toLocaleString('en-US')}</span>
+          </div>
 
           <p className="text-xs text-gray-500">
             Lower the quantity, pick another branch or period, or record the missing delivery first.
