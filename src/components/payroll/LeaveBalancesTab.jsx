@@ -8,6 +8,7 @@ import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../common/Pagination';
 import usePagination from './usePagination';
+import { fullNameOf } from './EmployeeCell';
 
 const thisYear = new Date().getFullYear();
 
@@ -15,7 +16,12 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
   const [year, setYear] = useState(thisYear);
   const { user } = useAuth();
   const canRecalc = can(user, 'employees', 'recalc');
-  const [items, setItems] = useState([]);
+  const [rawItems, setItems] = useState([]);
+  const items = useMemo(() => rawItems.map(b => {
+    const e = (employees || []).find(x => x.employeeId === b.employeeId);
+    const n = e ? fullNameOf(e) : '';
+    return n ? { ...b, employeeName: n } : b;
+  }), [rawItems, employees]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(() => new Set());
   const [search, setSearch] = useState('');
@@ -145,8 +151,6 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
       return next;
     });
   };
-  const expandAll = () => setExpanded(new Set(grouped.map(g => g.employeeId)));
-  const collapseAll = () => setExpanded(new Set());
 
   const remove = async (b) => {
     if (!window.confirm(`Delete ${b.leaveTypeName} balance for ${b.employeeName}?`)) return;
@@ -180,8 +184,8 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
   return (
     <div>
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-wrap items-end gap-3 !overflow-visible">
-          <Field label="Employee" className="w-52">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-nowrap items-end gap-3">
+          <Field label="Employee" className="w-56 min-w-[120px] shrink">
             <SearchableSelect
               allLabel="All employees" allowCustom placeholder="All employees"
               searchPlaceholder="Search employee..."
@@ -190,7 +194,7 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
               onChange={(v) => setSearch(v || '')}
             />
           </Field>
-          <Field label="Leave Type" className="w-48">
+          <Field label="Leave Type" className="w-48 min-w-[120px] shrink">
             <SearchableSelect
               allLabel="All leave types"
               placeholder="All leave types"
@@ -200,48 +204,43 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
               onChange={(v) => setLeaveTypeFilter(v || 'ALL')}
             />
           </Field>
-          <Field label="Year" className="w-24">
+          <Field label="Year" className="w-24 shrink-0">
             <input type="number" className={inputCls} value={year} onChange={(e) => setYear(Number(e.target.value))} />
           </Field>
-          <div className="flex gap-2">
-            <button onClick={expandAll} className="px-3 py-2 text-xs whitespace-nowrap border border-gray-300 rounded hover:bg-gray-100">Expand all</button>
-            <button onClick={collapseAll} className="px-3 py-2 text-xs whitespace-nowrap border border-gray-300 rounded hover:bg-gray-100">Collapse all</button>
-          </div>
-
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          {canEdit && (
-            <>
-
-              {canRecalc && (
+          <div className="ml-auto flex flex-nowrap items-center gap-2 shrink-0 whitespace-nowrap">
+            {canEdit && (
+              <>
+                {canRecalc && (
+                  <button
+                    onClick={recalculate}
+                    title={`Recalculate remaining balances for ${year}`}
+                    className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm hover:bg-gray-100 whitespace-nowrap"
+                  >
+                    <Calculator size={16} /> Recalculate
+                  </button>
+                )}
                 <button
-                  onClick={recalculate}
-                  title={`Recalculate remaining balances for ${year}`}
-                  className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm hover:bg-gray-100"
+                  onClick={resetYear}
+                  disabled={!resetEnabled}
+                  title={resetTooltip}
+                  className={`flex items-center gap-2 px-4 py-2 border rounded text-sm whitespace-nowrap
+                  ${resetEnabled
+                      ? 'border-gray-300 hover:bg-gray-100'
+                      : 'border-gray-200 text-gray-400 cursor-not-allowed bg-white'}`}
                 >
-                  <Calculator size={16} /> Recalculate
+                  <RefreshCw size={16} /> {resetLabel}
                 </button>
-              )}
-              <button
-                onClick={resetYear}
-                disabled={!resetEnabled}
-                title={resetTooltip}
-                className={`flex items-center gap-2 px-4 py-2 border rounded text-sm
-                ${resetEnabled
-                    ? 'border-gray-300 hover:bg-gray-100'
-                    : 'border-gray-200 text-gray-400 cursor-not-allowed bg-white'}`}
-              >
-                <RefreshCw size={16} /> {resetLabel}
-              </button>
-              <button onClick={() => { setForm({ employeeId: '', leaveTypeId: '', days: '' }); setShow(true); }}
-                className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm">
-                <Plus size={18} /> Grant Leave
-              </button>
-            </>
-          )}
-        </div>
+                <button onClick={() => { setForm({ employeeId: '', leaveTypeId: '', days: '' }); setShow(true); }}
+                  className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm whitespace-nowrap">
+                  <Plus size={18} /> Grant Leave
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
+      
       <div className="bg-white rounded-xl shadow-sm overflow-hidden w-full tbl-card">
         <div className="overflow-auto w-full tbl-scroll">
           <table className="w-full min-w-[800px]">
