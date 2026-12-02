@@ -108,7 +108,7 @@ const PayrollRunManagementInner = () => {
       <div className="flex flex-wrap items-end justify-between gap-x-4 border-b border-gray-200">
         <div>
           <h1 className="text-lg font-semibold text-gray-900 tracking-tight">{tab === 'runs' ? 'Payroll Runs' : 'Payroll'}</h1>
-          {tab === 'runs' && <p className="text-gray-500 mt-1 text-sm">Generate payslips and walk them through submit, approve and pay.</p>}
+          {tab === 'runs' && <p className="text-xs text-gray-500 truncate">Generate payslips and walk them through submit, approve and pay.</p>}
         </div>
         {tabBar}
       </div>
@@ -239,7 +239,7 @@ const PayrollRunManagementInner = () => {
     <div className="payroll-page h-full w-full flex flex-col overflow-hidden px-2 lg:px-3 pt-2 lg:pt-3" style={pageStyle}>
       <Toaster position="top-right" />
       {stickyHead}
-      <div className="ps-content">
+      <div className="ps-content pt-2">
       <div className="grid grid-cols-2 md:grid-cols-4 bg-white border border-gray-200 rounded-lg divide-x divide-gray-200 mb-3">
         {[
           ['Total runs', runs.length, 'text-gray-900'],
@@ -254,9 +254,9 @@ const PayrollRunManagementInner = () => {
         ))}
       </div>
 
-      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-10 bg-white pb-2">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-2 flex flex-wrap items-end gap-2">
-          <div className="min-w-[150px]">
+      <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-10 bg-white pb-4">
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-wrap items-end gap-3">
+          <div className="min-w-[200px]">
             <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
             <SearchableSelect
               allLabel="All statuses" typeable={false} value={filters.status}
@@ -264,7 +264,7 @@ const PayrollRunManagementInner = () => {
               onChange={(v) => setFilters(p => ({ ...p, status: v }))}
             />
           </div>
-          <div className="min-w-[130px]">
+          <div className="min-w-[160px]">
             <label className="block text-xs font-medium text-gray-700 mb-1">Month</label>
             <SearchableSelect
               allLabel="All months" typeable={false} searchPlaceholder="Search month..."
@@ -272,7 +272,7 @@ const PayrollRunManagementInner = () => {
               onChange={(v) => setFilters(p => ({ ...p, month: v }))}
             />
           </div>
-          <div className="min-w-[100px]">
+          <div className="min-w-[120px]">
             <label className="block text-xs font-medium text-gray-700 mb-1">Year</label>
             <SearchableSelect
               allLabel="All years" typeable={false}
@@ -290,7 +290,7 @@ const PayrollRunManagementInner = () => {
             </span>
             {canCreate && canUi(user, 'payroll_tabs', 'run_new') && (
               <button onClick={() => setShow(true)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm font-medium shadow-sm hover:bg-orange-700 transition-colors">
+                className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded text-sm font-medium shadow-sm hover:bg-orange-700 transition-colors">
                 <Plus size={18} /> New Run
               </button>
             )}
