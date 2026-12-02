@@ -902,6 +902,13 @@ const ShiftModal = ({ onClose, onSaved }) => {
       {!f ? <p className="text-gray-500">Loading...</p> : (
         <div className="space-y-5">
           {pair('Field workers', 'fieldStart', 'fieldEnd')}
+          <label className="flex items-start gap-3 rounded-md border border-gray-300 bg-white px-3 py-2.5 cursor-pointer hover:bg-gray-50">
+            <input type="checkbox" className="mt-0.5 accent-orange-600" checked={!!f.followShift} onChange={(e) => set('followShift', e.target.checked)} />
+            <span>
+              <span className="block text-sm font-medium text-gray-900">Follow start and end</span>
+              <span className="block text-xs text-gray-500">Checked: field workers follow the start and end above (late after the start, undertime before the end). Unchecked: 8 hours of duty a day, no late, and the Lunch minutes setting is the lunch base.</span>
+            </span>
+          </label>
           {pair('Office / non-field (biometrics)', 'officeStart', 'officeEnd')}
           <div>
             <div className="text-sm font-semibold text-gray-900 mb-2">Lunch</div>
