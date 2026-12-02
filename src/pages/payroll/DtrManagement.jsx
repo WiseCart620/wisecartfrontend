@@ -1116,7 +1116,7 @@ const DtrInner = () => {
   };
 
   return (
-    <PageShell title="DTR" subtitle="Daily time record of field workers and staff" action={canPost && (<button onClick={postAll} className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700"><Send size={16} /> Post to Pay Entries</button>)}>
+    <PageShell title="DTR" subtitle="Daily time record of field workers and staff" action={<>{canEdit && (<button onClick={() => setShowBio(true)} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Upload size={16} /> Import Biometrics</button>)}<button onClick={exportAll} className="flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Download size={16} /> Export PDF</button>{canPost && (<button onClick={postAll} className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700"><Send size={16} /> Post to Pay Entries</button>)}</>}>
       <ToastModalHost />
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-2 !overflow-visible">
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-2 flex flex-wrap items-end gap-2 !overflow-visible !flex-wrap">
@@ -1130,8 +1130,8 @@ const DtrInner = () => {
             <SearchableSelect allLabel="All employees" allowCustom placeholder="All employees" searchPlaceholder="Search employee..."
               value={name} options={rows.map(r => ({ value: r.employeeName, label: r.employeeName }))} onChange={(v) => setName(v || '')} /></div>
           {canEdit && (<button onClick={() => setShowShift(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Clock size={16} /> Shift hours</button>)}
-          {canEdit && (<button onClick={() => setShowBio(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Upload size={16} /> Import Biometrics</button>)}
-          <button onClick={exportAll} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded text-sm font-medium hover:bg-gray-100"><Download size={16} /> Export PDF</button>
+          
+          
           <label className="flex items-center gap-2 text-sm text-gray-700 pb-2 cursor-pointer">
             <input type="checkbox" className="accent-orange-600" checked={onlyField} onChange={(e) => setOnlyField(e.target.checked)} /> Field workers only
           </label>
