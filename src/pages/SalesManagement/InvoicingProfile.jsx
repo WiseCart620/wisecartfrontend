@@ -127,7 +127,7 @@ let CHARGE_DED = {};
 let CASH_PAID = {};
 const getCashPaid = (profile) => (CASH_PAID[profile.id] != null ? CASH_PAID[profile.id] : getTotalSettled(profile));
 const settledOf = (profile, p) =>
-    Number(p.amount || 0) + (Number(profile.withholdingTax) > 0 ? 0 : Number(p.ewtAmount || 0)) - Number(CHARGE_DED[p.id] || 0);
+    Number(p.amount || 0) + (Number(profile.withholdingTax) > 0 ? 0 : Number(p.ewtAmount || 0));
 
 const getTotalSettled = (profile) =>
     (profile.payments || []).reduce((s, p) => s + settledOf(profile, p), 0);
