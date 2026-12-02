@@ -366,7 +366,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                       {TYPE_LABEL[i.advanceType] || '—'}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-700 max-w-[180px] truncate" title={i.purpose}>{i.purpose || '—'}</td>
+                  <td className="px-4 py-3 text-gray-700" title={i.purpose}><div style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(i.purpose || '-').replace(/\s+/g, ' ')}</div></td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <div className="font-medium text-gray-900">{money(i.amount)}</div>
                     <div className="text-xs text-gray-500">{amountNote(i)}</div>
@@ -590,7 +590,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 <div className="sm:pl-6"><div className="text-sm text-gray-500">Balance</div><div className="text-2xl font-semibold mt-1">{v.advanceType === 'RECURRING' ? '—' : money(v.remainingBalance)}</div></div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 bg-white rounded-xl p-5 border border-gray-100">
-                <Detail label="Purpose">{v.purpose}</Detail>
+                <Detail label="Purpose"><span className="whitespace-pre-line">{v.purpose}</span></Detail>
                 <Detail label="Status">{v.status}</Detail>
                 {v.advanceType === 'RECURRING' ? (
                   <>

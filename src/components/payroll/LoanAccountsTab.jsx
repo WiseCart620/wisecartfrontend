@@ -8,6 +8,7 @@ import SearchableSelect from './SearchableSelect';
 import { SecureImage } from '../../pages/payroll/EmployeeDocumentsModal';
 import Pagination from '../common/Pagination';
 import usePagination from './usePagination';
+import { ActionPopover } from './RowMenu';
 
 const LOAN_TYPES = ['Salary Loan', 'Housing Loan', 'Emergency Loan'];
 const EMPTY = {
@@ -163,6 +164,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
   const [empText, setEmpText] = useState('');
   const [expanded, setExpanded] = useState(() => new Set());
   const [groupBy, setGroupBy] = useState('employee');
+  const [pop, setPop] = useState(null);
   const [filters, setFilters] = useState({ search: '', status: '', loanType: '', schedule: '' });
 
   useEffect(() => { load(); }, []);
@@ -509,12 +511,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
         );
       })()}
 
-      <div className="flex justify-end gap-2 mb-2">
-        <button onClick={() => setExpanded(new Set(grouped.map(g => g.employeeId)))}
-          className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100">Expand all</button>
-        <button onClick={() => setExpanded(new Set())}
-          className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100">Collapse all</button>
-      </div>
+      
 
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden w-full tbl-card">
         <div className="overflow-auto w-full tbl-scroll">
@@ -524,14 +521,14 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                 {[groupBy === 'agency' ? 'Agency / Loan' : 'Employee / Loan', 'Amount', 'Term', 'Paid', 'Balance', 'Status'].map(h => (
                   <th key={h} className="px-4 text-left text-xs font-medium text-gray-500 whitespace-nowrap">{h}</th>
                 ))}
-                <th className="px-4 text-right text-xs font-medium text-gray-500">Actions</th>
+                
               </tr>
             </thead>
 
             {loading ? (
-              <tbody><tr><td colSpan="7" className="px-4 py-10 text-center text-gray-500">Loading...</td></tr></tbody>
+              <tbody><tr><td colSpan="6" className="px-4 py-10 text-center text-gray-500">Loading...</td></tr></tbody>
             ) : filtered.length === 0 ? (
-              <tbody><tr><td colSpan="7" className="px-4 py-12 text-center text-gray-500">
+              <tbody><tr><td colSpan="6" className="px-4 py-12 text-center text-gray-500">
                 {hasFilters ? 'No loans match the filters' : 'No loans yet. Click Add Loan to create the first one.'}
               </td></tr></tbody>
             ) : pageItems.map(g => {
@@ -580,14 +577,13 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                       <StatusDot status={activeRows.length ? 'ACTIVE' : 'CANCELLED'}
                         label={activeRows.length ? 'Active' : 'No active loans'} />
                     </td>
-                    <td className="px-4 py-3" />
                   </tr>
 
                   {isOpen && subGroups(g.rows).map(sg => (
                     <React.Fragment key={sg.name}>
                       {groupBy === 'employee' && (
                         <tr>
-                          <td colSpan="7" className="pl-[88px] pr-4 py-2 bg-gray-50 border-b border-gray-200 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                          <td colSpan="6" className="pl-[88px] pr-4 py-2 bg-gray-50 border-b border-gray-200 text-[11px] font-medium uppercase tracking-wide text-gray-500">
                             {sg.name} · {sg.rows.length} loan{sg.rows.length === 1 ? '' : 's'} · Balance {money(sg.rows.filter(r => r.status !== 'CANCELLED').reduce((s, r) => s + Number(r.remainingBalance || 0), 0))}
                           </td>
                         </tr>
@@ -598,7 +594,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                         const sub = [groupBy === 'agency' ? i.employeeName : null, i.applicationNo ? `Ref ${i.applicationNo}` : null]
                           .filter(Boolean).join(' · ');
                         return (
-                          <tr key={i.id} className="bg-white hover:bg-gray-50 border-b border-gray-100">
+                          <tr key={i.id} title="Click for actions" onClick={(e) => setPop({ x: e.clientX, y: e.clientY, item: i })} className="bg-white hover:bg-orange-50/50 cursor-pointer border-b border-gray-100">
                             <td className="pl-[88px] pr-4 py-3">
                               <div className="font-medium text-gray-900 whitespace-nowrap">{i.loanType || 'Loan'}</div>
                               {sub && <div className="text-xs text-gray-500">{sub}</div>}
@@ -621,22 +617,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                               </div>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap"><StatusDot status={i.status} /></td>
-                            <td className="px-4 py-3 text-right whitespace-nowrap">
-                              <div className="flex justify-end items-center gap-1">
-                                <button onClick={() => openView(i)}
-                                  className="px-3 py-1.5 text-xs font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-100">
-                                  View
-                                </button>
-                                <RowMenu items={[
-                                  i.docReference && i.docReference.startsWith('contracts/') && { label: 'View document', icon: Paperclip, onClick: () => viewDoc(i.docReference) },
-                                  canEdit && i.status === 'ACTIVE' && { label: 'Edit loan', icon: Edit2, onClick: () => openEdit(i) },
-                                  { label: 'Payment history', icon: Wallet, onClick: () => openPayments(i) },
-                                  canEdit && i.status === 'ACTIVE' && { label: 'Cancel loan', icon: Ban, danger: true, onClick: () => cancel(i) },
-                                  canEdit && i.status === 'CANCELLED' && { label: 'Enable again', icon: RotateCcw, onClick: () => reactivate(i) },
-                                  canEdit && i.status === 'CANCELLED' && { label: 'Delete', icon: Trash2, danger: true, onClick: () => remove(i) },
-                                ]} />
-                              </div>
-                            </td>
+                            
                           </tr>
                         );
                       })}
@@ -649,6 +630,24 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
         </div>
         {!loading && totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
+
+      {pop && (() => {
+        const i = pop.item;
+        return (
+          <ActionPopover pos={pop} onClose={() => setPop(null)}
+            title={loanName(i)}
+            subtitle={`${i.employeeName} \u00b7 Balance ${money(i.remainingBalance)}`}
+            items={[
+              { label: 'View details', icon: Eye, onClick: () => openView(i) },
+              i.docReference && i.docReference.startsWith('contracts/') && { label: 'View document', icon: Paperclip, onClick: () => viewDoc(i.docReference) },
+              { label: 'Payment history', icon: Wallet, onClick: () => openPayments(i) },
+              canEdit && i.status === 'ACTIVE' && { label: 'Edit loan', icon: Edit2, onClick: () => openEdit(i) },
+              canEdit && i.status === 'ACTIVE' && { label: 'Cancel loan', icon: Ban, danger: true, onClick: () => cancel(i) },
+              canEdit && i.status === 'CANCELLED' && { label: 'Enable again', icon: RotateCcw, onClick: () => reactivate(i) },
+              canEdit && i.status === 'CANCELLED' && { label: 'Delete', icon: Trash2, danger: true, onClick: () => remove(i) },
+            ]} />
+        );
+      })()}
 
       {showForm && (
         <Modal title={editing ? 'Edit Loan' : 'Add Loan'} onClose={() => setShowForm(false)}>

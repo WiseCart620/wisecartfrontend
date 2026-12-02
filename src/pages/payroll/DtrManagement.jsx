@@ -11,6 +11,7 @@ import PageShell from '../../components/payroll/PageShell';
 import SearchableSelect from '../../components/payroll/SearchableSelect';
 import EmployeeAvatar from '../../components/payroll/EmployeeAvatar';
 import BiometricImport from '../../components/payroll/BiometricImport';
+import RowMenu from '../../components/payroll/RowMenu';
 
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');
@@ -1115,7 +1116,7 @@ const DtrInner = () => {
   };
 
   return (
-    <PageShell title="DTR" subtitle="Daily time record of field workers and staff">
+    <PageShell title="DTR" subtitle="Daily time record of field workers and staff" action={canPost && (<button onClick={postAll} className="flex items-center gap-2 px-3 py-1.5 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700"><Send size={16} /> Post to Pay Entries</button>)}>
       <ToastModalHost />
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-wrap items-end gap-3">
@@ -1134,11 +1135,7 @@ const DtrInner = () => {
           <label className="flex items-center gap-2 text-sm text-gray-700 pb-2 cursor-pointer">
             <input type="checkbox" className="accent-orange-600" checked={onlyField} onChange={(e) => setOnlyField(e.target.checked)} /> Field workers only
           </label>
-          {canPost && (
-            <button onClick={postAll} className="ml-auto flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded text-sm font-medium hover:bg-orange-700">
-              <Send size={16} /> Post to Pay Entries
-            </button>
-          )}
+          
         </div>
       </div>
 
@@ -1186,12 +1183,14 @@ const DtrInner = () => {
                         <td className="px-4 py-3 text-center">{(r.dtrHours ?? 0).toFixed(2)}</td>
                         <td className="px-4 py-3 text-center font-semibold">{r.totalManhour.toFixed(2)}</td>
                         <td className="px-4 py-3">
-                          <div className="flex justify-end gap-1">
-                            {canEdit && <button title="Upload / manual entry" onClick={() => setEditor({ emp: r, date: '' })} className="p-2 text-teal-600 hover:bg-teal-50 rounded"><Upload size={17} /></button>}
-                            <button title="View visits & signatures" onClick={() => setViewEmp(r)} className="p-2 text-gray-700 hover:bg-gray-100 rounded"><Eye size={17} /></button>
-                            {canField && <button title={r.fieldWorker ? 'Field worker (click to unmark)' : 'Mark as field worker'} onClick={() => setFieldConfirm(r)}
-                              className={`p-2 rounded ${r.fieldWorker ? 'text-blue-600 bg-blue-50' : 'text-gray-400 hover:bg-gray-100'}`}><MapPin size={17} /></button>}
-                            {canDelete && <button title="Delete records in this period" onClick={() => remove(r)} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={17} /></button>}
+                          <div className="flex justify-end items-center gap-1">
+                            <button onClick={() => setViewEmp(r)}
+                              className="px-3 py-1.5 text-xs font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-100">View</button>
+                            <RowMenu items={[
+                              canEdit && { label: 'Upload / manual entry', icon: Upload, onClick: () => setEditor({ emp: r, date: '' }) },
+                              canField && { label: r.fieldWorker ? 'Unmark field worker' : 'Mark as field worker', icon: MapPin, onClick: () => setFieldConfirm(r) },
+                              canDelete && { label: 'Delete records', icon: Trash2, danger: true, onClick: () => remove(r) },
+                            ]} />
                           </div>
                         </td>
                       </tr>

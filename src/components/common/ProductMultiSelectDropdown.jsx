@@ -119,7 +119,7 @@ const ProductMultiSelectDropdown = ({
                             <div className="px-2 py-4 text-xs text-gray-400 italic text-center">No products found</div>
                         ) : (
                             sortedFiltered.map(o => (
-                                <label key={o.id} className="flex items-start gap-2 px-2 py-1.5 text-sm hover:bg-white cursor-pointer rounded">
+                                <label key={o.id} className="flex items-start gap-2 px-2 py-1.5 text-[13px] hover:bg-orange-50 cursor-pointer rounded">
                                     <input
                                         type="checkbox"
                                         checked={selectedIds.includes(o.id)}

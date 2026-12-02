@@ -11,6 +11,7 @@ import { Navigate } from 'react-router-dom';
 import { MoneyInput } from '../../components/payroll/Shared';
 import PageShell from '../../components/payroll/PageShell';
 import SearchableSelect from '../../components/payroll/SearchableSelect';
+import RowMenu from '../../components/payroll/RowMenu';
 
 
 const EMPTY_FORM = {
@@ -526,30 +527,15 @@ const EmployeeManagementInner = () => {
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <div className="flex items-center justify-end gap-2">
-                                            <button
-                                                onClick={() => { setShowSensitive(false); setViewEmp(emp); }} style={ui(user, 'employees_ui', 'emp_view') ? undefined : { display: 'none' }}
-                                                title="View details"
-                                                className="p-2 text-gray-700 hover:bg-gray-100 rounded"
-                                            >
-                                                <Eye size={18} />
-                                            </button>
-                                            <button onClick={() => setDocsEmployee(emp)} style={ui(user, 'employees_ui', 'emp_docs') ? undefined : { display: 'none' }} title="Documents" className="p-2 text-teal-600 hover:bg-teal-50 rounded">
-                                                <FileText size={18} />
-                                            </button>
-                                            {canEdit && (
-                                                <>
-                                                    <button onClick={() => openEdit(emp)} title="Edit" className="p-2 text-orange-600 hover:bg-orange-50 rounded">
-                                                        <Edit2 size={18} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => toggleStatus(emp)} style={ui(user, 'employees_ui', 'emp_deactivate') ? undefined : { display: 'none' }}
-                                                        title={emp.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
-                                                        className={`p-2 rounded ${emp.status === 'ACTIVE' ? 'text-orange-600 hover:bg-orange-50' : 'text-green-600 hover:bg-green-50'}`}
-                                                    >
-                                                        {emp.status === 'ACTIVE' ? <UserX size={18} /> : <UserCheck size={18} />}
-                                                    </button>
-                                                </>
+                                            {ui(user, 'employees_ui', 'emp_view') && (
+                                                <button onClick={() => { setShowSensitive(false); setViewEmp(emp); }}
+                                                    className="px-3 py-1.5 text-xs font-medium text-gray-700 border border-gray-300 rounded-md hover:bg-gray-100">View</button>
                                             )}
+                                            <RowMenu items={[
+                                                ui(user, 'employees_ui', 'emp_docs') && { label: 'Documents', icon: FileText, onClick: () => setDocsEmployee(emp) },
+                                                canEdit && { label: 'Edit employee', icon: Edit2, onClick: () => openEdit(emp) },
+                                                canEdit && ui(user, 'employees_ui', 'emp_deactivate') && { label: emp.status === 'ACTIVE' ? 'Deactivate' : 'Activate', icon: emp.status === 'ACTIVE' ? UserX : UserCheck, danger: emp.status === 'ACTIVE', onClick: () => toggleStatus(emp) },
+                                            ]} />
                                         </div>
                                     </td>
                                 </tr>

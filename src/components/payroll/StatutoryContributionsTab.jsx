@@ -207,7 +207,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
     <div>
       {/* Filters */}
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-nowrap items-end gap-3">
 
           <Field label="Employee">
             <SearchableSelect
@@ -229,7 +229,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
             />
           </Field>
 
-          <div className="md:col-span-5 flex flex-wrap gap-2 items-center">
+          <div className="contents">
             <button
               onClick={load}
               disabled={loading}
@@ -247,23 +247,20 @@ const StatutoryContributionsTab = ({ canDelete }) => {
               </button>
             )}
 
-            <div className="ml-auto flex gap-2">
-              <button onClick={expandAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100">Expand all</button>
-              <button onClick={collapseAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100">Collapse all</button>
+            <div className="ml-auto flex items-center gap-2">
+              <button onClick={expandAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100 whitespace-nowrap">Expand all</button>
+              <button onClick={collapseAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100 whitespace-nowrap">Collapse all</button>
+              <button onClick={() => setShowAdd(s => !s)}
+                className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm whitespace-nowrap">
+                {showAdd ? 'Close' : '+ Add custom contribution'}
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm overflow-hidden w-full tbl-card">
-        <div className="flex justify-end p-3">
-          <button
-            onClick={() => setShowAdd(s => !s)}
-            className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm"
-          >
-            {showAdd ? 'Close' : '+ Add custom contribution'}
-          </button>
-        </div>
+        
 
         {showAdd && (
           <form onSubmit={addCustom} className="bg-orange-50 border border-orange-100 rounded-xl p-5 m-3 grid grid-cols-1 md:grid-cols-5 gap-4 items-end">

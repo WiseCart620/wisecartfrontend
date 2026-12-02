@@ -17,7 +17,7 @@ const PageShell = ({
         <div className="flex gap-1 overflow-x-auto overflow-y-hidden -mb-px">
           {tabs.map(t => (
             <button key={t.key} onClick={() => onTab(t.key)}
-              className={`px-3 pb-2 pt-1 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${tab === t.key
+              className={`px-2.5 pb-2 pt-1 text-[13px] font-medium border-b-2 whitespace-nowrap transition-colors ${tab === t.key
                 ? 'border-orange-600 text-orange-700' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>
               {t.label}
             </button>

@@ -98,7 +98,7 @@ const PayrollRunManagementInner = () => {
     <div className="flex gap-5 -mb-px overflow-x-auto overflow-y-hidden">
       {[['runs', 'Payroll Runs'], ['ot', 'Pay Entries'], ['rb', 'Reimbursements'], ['db', 'Disbursement']].filter(([k]) => ui(user, 'payroll_tabs', 'tab_' + k)).map(([k, l]) => (
         <button key={k} onClick={() => setTab(k)}
-          className={`pb-3 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === k ? 'border-orange-600 text-orange-700' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{l}</button>
+          className={`pb-2.5 text-[13px] font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${tab === k ? 'border-orange-600 text-orange-700' : 'border-transparent text-gray-500 hover:text-gray-800'}`}>{l}</button>
       ))}
     </div>
   );
