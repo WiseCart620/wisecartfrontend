@@ -1142,8 +1142,8 @@ const DtrInner = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="overflow-auto">
+      <div className="tbl-card bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="overflow-auto tbl-scroll">
           <table className="w-full min-w-[1000px] text-sm">
             <thead>
               <tr className="text-xs font-semibold text-gray-500 uppercase tracking-wider">

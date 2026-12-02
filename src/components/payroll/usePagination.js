@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
-export const PAGE_SIZE = 10;
+// Same page size as Sales Management. The table scrolls inside its card and the pager stays pinned.
+export const PAGE_SIZE = 50;
 
 const usePagination = (items, resetKey = '') => {
   const [page, setPage] = useState(1);

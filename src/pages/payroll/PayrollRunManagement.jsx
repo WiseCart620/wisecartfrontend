@@ -75,7 +75,7 @@ const PayrollRunManagementInner = () => {
     if (headRef.current && headRef.current.offsetHeight !== headH) setHeadH(headRef.current.offsetHeight);
   });
 
-  const pageStyle = { '--nav-h': 'var(--layout-nav-h)', '--head-h': `${headH}px` };
+  const pageStyle = { '--nav-h': '0px', '--head-h': '0px' };
 
   const approvedRuns = runs.filter(r => r.status === 'APPROVED' || r.status === 'PAID');
 
@@ -104,10 +104,10 @@ const PayrollRunManagementInner = () => {
   );
 
   const stickyHead = (
-    <div ref={headRef} className="sticky top-[var(--nav-h)] z-20 bg-white pt-6 pb-6">
+    <div ref={headRef} className="flex-shrink-0 bg-white pb-1">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">{tab === 'runs' ? 'Payroll Runs' : 'Payroll'}</h1>
+          <h1 className="text-lg font-semibold text-gray-900 tracking-tight">{tab === 'runs' ? 'Payroll Runs' : 'Payroll'}</h1>
           {tab === 'runs' && <p className="text-gray-500 mt-1 text-sm">Generate payslips and walk them through submit, approve and pay.</p>}
         </div>
       </div>
@@ -213,10 +213,10 @@ const PayrollRunManagementInner = () => {
   };
   if ((tab === 'ot' || tab === 'rb' || tab === 'db') && !selectedRunId) {
     return (
-      <div className="p-6 pt-0 max-w-7xl mx-auto" style={pageStyle}>
+      <div className="payroll-page h-full w-full flex flex-col overflow-hidden px-2 lg:px-3 pt-2 lg:pt-3" style={pageStyle}>
         <Toaster position="top-right" />
         {stickyHead}
-        <div>
+        <div className="ps-body">
           {tab === 'ot' && <OvertimeEntries canEdit={can(user, 'payroll', 'create') && ui(user, 'payroll_tabs', 'ot_edit')} />}
           {tab === 'rb' && <ReimbursementTab employees={employees} canEdit={can(user, 'payroll', 'create') && ui(user, 'payroll_tabs', 'rb_edit')} />}
           {tab === 'db' && <DisbursementTab approvedRuns={approvedRuns} canManage={canManage && ui(user, 'payroll_tabs', 'db_manage')} />}
@@ -228,7 +228,7 @@ const PayrollRunManagementInner = () => {
 
   if (selectedRunId) {
     return (
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="payroll-page h-full overflow-auto p-2 lg:p-3 max-w-7xl mx-auto">
         <Toaster position="top-right" />
         <PayrollRunDetail runId={selectedRunId} onBack={() => { setSelectedRunId(null); load(); }} />
       </div>
@@ -236,9 +236,10 @@ const PayrollRunManagementInner = () => {
   }
 
   return (
-    <div className="p-6 pt-0 max-w-7xl mx-auto" style={pageStyle}>
+    <div className="payroll-page h-full w-full flex flex-col overflow-hidden px-2 lg:px-3 pt-2 lg:pt-3" style={pageStyle}>
       <Toaster position="top-right" />
       {stickyHead}
+      <div className="ps-content">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         {[
           ['Total runs', runs.length, 'text-gray-900'],
@@ -406,6 +407,7 @@ const PayrollRunManagementInner = () => {
           </form>
         </Modal>
       )}
+      </div>
     </div>
   );
 };

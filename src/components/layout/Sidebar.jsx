@@ -245,7 +245,7 @@ const Sidebar = ({ isOpen, toggle }) => {
             <img
               src={LOGO_SRC}
               alt="WiseCart"
-              className={`flex-shrink-0 object-contain rounded-lg ${sidebarCollapsed ? 'w-11 h-11' : 'w-[52px] h-[52px]'}`}
+              className={`flex-shrink-0 object-contain bg-white rounded-xl p-1 shadow-[0_8px_20px_rgba(0,0,0,0.22)] ring-1 ring-black/5 ${sidebarCollapsed ? 'w-11 h-11' : 'w-[52px] h-[52px]'}`}
             />
             {!sidebarCollapsed && (
               <div className="flex flex-col min-w-0 leading-none">

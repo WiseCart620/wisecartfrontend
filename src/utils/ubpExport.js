@@ -14,6 +14,10 @@ const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 const FIRST_DATA_ROW = 6;
 const TEMPLATE_LAST_ROW = 31; // closing row of the original template
 
+// Fallback column positions (0 = A). They are replaced by the real header positions when found.
+const DEFAULT_ACCOUNT_COL = 2;       // C  Beneficiary Account Number
+const DEFAULT_OTHER_REMARKS_COL = 9; // J  Other Remarks
+
 const xml = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const str = (ref, s, v) => `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
 const num = (ref, s, v) => `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
@@ -29,6 +33,19 @@ const buildRow = (r, styles, values) => {
   return `<row r="${r}" spans="1:17" ht="15.6" customHeight="1">${cells}</row>`;
 };
 
+// Looks for a header cell by its text (e.g. "Other Remarks") in the first rows and returns its column index.
+const findHeaderCol = (sheet, sharedStrings, pattern, fallback) => {
+  const idxs = sharedStrings.map((t, i) => (pattern.test(t) ? i : -1)).filter(i => i >= 0);
+  for (const i of idxs) {
+    const m = sheet.match(new RegExp(`<c r="([A-Z]+)[1-5]"[^>]*t="s"[^>]*><v>${i}</v>`));
+    if (m) {
+      const col = COLS.indexOf(m[1]);
+      if (col >= 0) return col;
+    }
+  }
+  return fallback;
+};
+
 /**
  * @param {ArrayBuffer} templateBuf  bytes of ubp-template.xlsx
  * @param {{remarks:string, sourceAccount:string, lines:{name:string, account:string, amount:number}[]}} data
@@ -38,6 +55,16 @@ export const buildUbpXlsx = async (templateBuf, { remarks, sourceAccount, lines 
   const zip = await JSZip.loadAsync(templateBuf);
   const path = 'xl/worksheets/sheet1.xml';
   let sheet = await zip.file(path).async('string');
+
+  // header texts, to locate the "Other Remarks" and "Beneficiary Account Number" columns
+  let shared = [];
+  const ssFile = zip.file('xl/sharedStrings.xml');
+  if (ssFile) {
+    const ss = await ssFile.async('string');
+    shared = (ss.match(/<si>[\s\S]*?<\/si>/g) || []).map(si => si.replace(/<[^>]+>/g, '').trim());
+  }
+  const accountCol = findHeaderCol(sheet, shared, /beneficiary\s*account/i, DEFAULT_ACCOUNT_COL);
+  const otherRemarksCol = findHeaderCol(sheet, shared, /other\s*remarks/i, DEFAULT_OTHER_REMARKS_COL);
 
   // header values (keep the template's cell styles)
   sheet = sheet.replace(/<c r="B1" s="(\d+)"[^>]*>.*?<\/c>/, (_, s) => str('B1', s, remarks));
@@ -51,9 +78,10 @@ export const buildUbpXlsx = async (templateBuf, { remarks, sourceAccount, lines 
     const i = r - FIRST_DATA_ROW;
     if (i < lines.length) {
       const l = lines[i];
-      rows.push(buildRow(r, i % 2 === 0 ? EVEN : ODD, [
-        '', l.name, String(l.account), '', '', Number(Number(l.amount).toFixed(2)), '', '2', 'Salary for Period', '',
-      ]));
+      const vals = ['', l.name, '', '', '', Number(Number(l.amount).toFixed(2)), '', '2', 'Salary for Period', ''];
+      vals[accountCol] = String(l.account ?? '').replace(/\s+/g, '');  // account number: no spaces
+      vals[otherRemarksCol] = l.name;                                   // employee name in Other Remarks
+      rows.push(buildRow(r, i % 2 === 0 ? EVEN : ODD, vals));
     } else if (r === closeRow) {
       rows.push(buildRow(r, CLOSE, null));
     } else {

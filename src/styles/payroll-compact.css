@@ -1,0 +1,98 @@
+/* Payroll pages: compact layout like Sales Management.
+   Page = filters (fixed) + table card (fills the rest, scrolls inside) + pagination pinned at the bottom. */
+
+.payroll-page { font-size: 13px; }
+
+/* scroll area under the header; if the content is taller than the screen it scrolls instead of squashing */
+.ps-body, .ps-content {
+  display: flex; flex-direction: column;
+  flex: 1 1 0; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+}
+.ps-body > *, .ps-content > * { flex-shrink: 0; }
+
+/* a tab's root <div> disappears from the layout so its filters / table card become direct flex items */
+.ps-body > div:not([style*="fixed"]):has(> .tbl-card) { display: contents; }
+.ps-body > div:has(> .tbl-card) > * { flex-shrink: 0; }
+
+/* table card fills the remaining height; the table scrolls inside, pagination stays at the bottom */
+.payroll-page .tbl-card {
+  flex: 1 1 auto !important;
+  min-height: 240px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: .5rem;
+  box-shadow: none;
+  margin-bottom: .25rem;
+}
+.payroll-page .tbl-card > :not(.tbl-scroll) { flex-shrink: 0; }
+.payroll-page .tbl-scroll { flex: 1 1 0; min-height: 0; overflow: auto; }
+
+/* table look: gray header, small uppercase labels, tight rows */
+.payroll-page table th {
+  padding: .375rem .75rem !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: #6b7280 !important;
+  white-space: nowrap;
+}
+.payroll-page .tbl-scroll thead th {
+  position: sticky; top: 0; z-index: 20;
+  height: 39px;
+  background: #f9fafb !important;
+  box-shadow: inset 0 -1px 0 #e5e7eb;
+}
+.payroll-page table td {
+  padding-top: .4rem !important; padding-bottom: .4rem !important;
+  padding-left: .75rem !important; padding-right: .75rem !important;
+  font-size: .8125rem;
+}
+
+/* filters: one slim row */
+.payroll-page .sticky.bg-white { padding-bottom: .5rem !important; }
+.payroll-page .sticky > .p-4,
+.payroll-page .sticky.p-4 {
+  padding: .5rem .625rem !important;
+  gap: .5rem !important;
+  border-radius: .5rem;
+  box-shadow: none;
+}
+.payroll-page label.block.text-xs,
+.payroll-page label.block.text-sm {
+  font-size: 11px; font-weight: 500; color: #6b7280;
+  margin-bottom: .25rem; line-height: 1;
+}
+.payroll-page input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
+.payroll-page select {
+  padding-top: .3rem !important; padding-bottom: .3rem !important;
+  font-size: .8125rem !important;
+}
+.payroll-page button[class*="px-4"][class*="py-2"],
+.payroll-page button[class*="px-5"][class*="py-2"],
+.payroll-page button[class*="px-3"][class*="py-2"] {
+  padding: .3rem .65rem !important;
+  font-size: .75rem !important;
+}
+.payroll-page td button.p-2 { padding: .3rem !important; }
+
+/* stat cards and spacing */
+.payroll-page .px-5.py-4 { padding: .5rem .75rem !important; }
+.payroll-page .text-2xl { font-size: 1.125rem !important; line-height: 1.5rem !important; }
+.payroll-page .mb-6 { margin-bottom: .75rem !important; }
+.payroll-page .mb-4 { margin-bottom: .5rem !important; }
+.payroll-page .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: .5rem !important; }
+
+/* smaller screens: let the table shrink to the screen instead of forcing a wide minimum */
+@media (max-width: 1280px) {
+  .payroll-page .tbl-scroll table { min-width: 0 !important; }
+  .payroll-page .tbl-scroll th,
+  .payroll-page .tbl-scroll td {
+    white-space: normal !important;
+    padding-left: .5rem !important; padding-right: .5rem !important;
+    font-size: 12px;
+  }
+}

@@ -200,7 +200,7 @@ const DisbursementTab = ({ approvedRuns, canManage }) => {
         </div>
       </div>
 
-      <div className="space-y-4 mt-2">
+      <div className="tbl-card bg-white rounded-xl border border-gray-200 shadow-sm"><div className="tbl-scroll p-3 space-y-3">
         {filteredRuns.length === 0 ? (
           <p className="text-center text-gray-500 py-8">
             {hasFilters ? 'No approved or paid runs match the filters' : 'No approved or paid payroll runs yet'}
@@ -210,11 +210,8 @@ const DisbursementTab = ({ approvedRuns, canManage }) => {
             autoOpen={filteredRuns.length === 1} refreshKey={refreshKey}
             onGenerate={setTargetRun} />
         ))}
-        {totalItems > 0 && (
-          <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-            <Pagination {...paginationProps} />
-          </div>
-        )}
+        </div>
+        {totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
 
       {targetRun && (
