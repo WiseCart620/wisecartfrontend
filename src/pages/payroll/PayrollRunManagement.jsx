@@ -247,9 +247,9 @@ const PayrollRunManagementInner = () => {
           ['Approved / Paid', approvedRuns.length, 'text-green-600'],
           ['Net pay released', money(approvedRuns.reduce((s, r) => s + Number(r.totalNetPay || 0), 0)), 'text-gray-900'],
         ].map(([label, val, color]) => (
-          <div key={label} className="px-4 py-2.5">
-            <div className="text-xs text-gray-500">{label}</div>
-            <div className={`text-lg font-semibold tabular-nums ${color}`}>{val}</div>
+          <div key={label} className="px-4 py-1.5">
+            <div className="text-[11px] text-black leading-tight">{label}</div>
+            <div className={`text-base font-normal leading-tight tabular-nums text-black`}>{val}</div>
           </div>
         ))}
       </div>

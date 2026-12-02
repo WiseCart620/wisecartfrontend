@@ -330,9 +330,9 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
 
       <div className="grid grid-cols-2 md:grid-cols-4 bg-white border border-gray-200 rounded-lg divide-x divide-gray-200 mb-3">
         {stats.map(([label, val]) => (
-          <div key={label} className="px-4 py-2.5">
-            <div className="text-xs text-gray-500">{label}</div>
-            <div className="text-lg font-semibold text-gray-900 tabular-nums">{val}</div>
+          <div key={label} className="px-4 py-1.5">
+            <div className="text-[11px] text-black leading-tight">{label}</div>
+            <div className="text-base font-normal leading-tight text-black tabular-nums">{val}</div>
           </div>
         ))}
       </div>

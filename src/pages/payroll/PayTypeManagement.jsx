@@ -176,7 +176,8 @@ const PayTypeManagementInner = () => {
       <Toaster position="top-right" />
 
       {tab === 'rates' && <div className="overflow-auto"><OvertimeRatesCard defaultOpen /></div>}
-      <div className={tab === 'rates' ? 'hidden' : 'contents'}>
+      {tab !== 'rates' && (
+      <div className="contents">
 
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4 flex flex-wrap items-center gap-3">
         <div className="w-72">
@@ -245,7 +246,7 @@ const PayTypeManagementInner = () => {
         {totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
 
-      </div>
+      </div>)}
 
       {showModal && (
         <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-50 p-4">
