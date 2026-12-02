@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Download, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { api } from '../../../../../services/api';
 import { downloadRecoveredSchedule } from '../exports/bir2550qRecoveredSchedule';
 import { s, Field, Btn, Text, Num, Modal, useFilters, inRange, includesText, qInfo, money, today, n } from '../bir2550qShared';
@@ -10,6 +10,113 @@ const recBase = (a) => n(a) / 1.12;
 const recVat = (a) => (n(a) * 12) / 112;
 const recAmount = (r) => (r.recoveredAmount !== null && r.recoveredAmount !== undefined && r.recoveredAmount !== '' && n(r.recoveredAmount) !== 0 ? n(r.recoveredAmount) : n(r.amountCollected));
 
+const CollectionsCell = ({ items, total, vat, base, locked, onEdit, onDelete }) => {
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const btnRef = useRef(null);
+  const boxRef = useRef(null);
+  const W = 360;
+  const show = hover || pinned;
+  const sorted = [...items].sort((a, b) =>
+    String(a.dateCollected || '').localeCompare(String(b.dateCollected || '')) || (a.id - b.id));
+
+  const place = () => {
+    if (!btnRef.current) return;
+    const r = btnRef.current.getBoundingClientRect();
+    const left = Math.max(8, Math.min(r.right - W, window.innerWidth - W - 8));
+    const below = r.bottom + 6;
+    const top = below + 320 > window.innerHeight ? Math.max(8, r.top - 6 - 320) : below;
+    setPos({ top, left });
+  };
+
+  useEffect(() => {
+    if (!pinned) return undefined;
+    const out = (e) => {
+      if (boxRef.current && boxRef.current.contains(e.target)) return;
+      if (btnRef.current && btnRef.current.contains(e.target)) return;
+      setPinned(false);
+    };
+    const esc = (e) => e.key === 'Escape' && setPinned(false);
+    document.addEventListener('mousedown', out);
+    window.addEventListener('keydown', esc);
+    window.addEventListener('resize', place);
+    return () => {
+      document.removeEventListener('mousedown', out);
+      window.removeEventListener('keydown', esc);
+      window.removeEventListener('resize', place);
+    };
+  }, [pinned]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const label = { fontSize: 10, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#6b7280' };
+
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        onMouseEnter={() => { place(); setHover(true); }}
+        onMouseLeave={() => setHover(false)}
+        onClick={() => { place(); setPinned((p) => !p); }}
+        title="Click to pin the breakdown"
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', color: 'inherit', fontVariantNumeric: 'tabular-nums' }}
+      >
+        <span style={{ borderBottom: '1px dashed #9ca3af' }}>{money(total)}</span>
+        <span style={{ fontSize: 10, color: '#6b7280', background: '#f3f4f6', borderRadius: 999, padding: '1px 6px' }}>{items.length}</span>
+        <ChevronDown size={12} style={{ transition: 'transform .15s', transform: pinned ? 'rotate(180deg)' : 'none' }} />
+      </button>
+
+      {show && (
+        <div
+          ref={boxRef}
+          style={{
+            position: 'fixed', top: pos.top, left: pos.left, width: W, zIndex: 9999,
+            background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12,
+            boxShadow: '0 12px 32px rgba(0,0,0,0.16)', overflow: 'hidden',
+            pointerEvents: pinned ? 'auto' : 'none', textAlign: 'left', whiteSpace: 'normal',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid #f3f4f6' }}>
+            <span style={label}>Collections ({items.length})</span>
+            <span style={{ ...label, color: pinned ? '#ea580c' : '#9ca3af' }}>{pinned ? 'Pinned' : 'Click to pin'}</span>
+          </div>
+
+          <div style={{ maxHeight: 220, overflowY: 'auto' }}>
+            {sorted.map((x, i) => {
+              const neg = n(x.amountCollected) < 0;
+              return (
+                <div key={x.id} style={{ display: 'grid', gridTemplateColumns: '22px 1fr auto auto', gap: 10, alignItems: 'center', padding: '8px 14px', borderBottom: i < sorted.length - 1 ? '1px solid #f9fafb' : 'none' }}>
+                  <span style={{ width: 20, height: 20, borderRadius: 999, background: neg ? '#fef2f2' : '#fff7ed', color: neg ? '#dc2626' : '#c2410c', fontSize: 10, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+                  <div>
+                    <div style={{ fontSize: 12, color: '#374151' }}>{x.dateCollected}</div>
+                    <div style={{ fontSize: 10, color: neg ? '#dc2626' : '#6b7280' }}>{neg ? 'Reversal' : 'Payment'}{x.remarks ? ` · ${x.remarks}` : ''}</div>
+                  </div>
+                  <span style={{ fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: neg ? '#dc2626' : '#047857' }}>{money(x.amountCollected)}</span>
+                  <span style={{ display: 'inline-flex', gap: 4, visibility: pinned ? 'visible' : 'hidden' }}>
+                    <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => { setPinned(false); onEdit(x); }}><Pencil size={11} /></Btn>
+                    <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => onDelete(x)}><Trash2 size={11} /></Btn>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div style={{ padding: '10px 14px', background: '#f9fafb', borderTop: '1px solid #e5e7eb', display: 'grid', gap: 4, fontSize: 12 }}>
+            {[
+              ['Net collected', total, true],
+              ['Vatable sales on recovered', base, false],
+              ['Output VAT on recovered', vat, false],
+            ].map(([k, v, bold]) => (
+              <div key={k} style={{ display: 'flex', justifyContent: 'space-between', fontWeight: bold ? 700 : 400, color: bold ? '#111827' : '#4b5563' }}>
+                <span>{k}</span><span style={{ fontVariantNumeric: 'tabular-nums' }}>{money(v)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
 const RecoveredTab = ({ data, bir }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyRecovered());
@@ -203,37 +310,43 @@ const RecoveredTab = ({ data, bir }) => {
                   <td style={s.td} />
                 </tr>
               )}
-              {g.items.map((x, i) => {
-              const sp = { rowSpan: g.items.length };
-              const gt = { ...s.td, verticalAlign: 'top' };
+              {(() => {
+              const gt = { ...s.td, verticalAlign: 'middle' };
               const gn = { ...gt, ...s.num };
-              const first = i === 0;
               const nz = (v) => (g.hasTotal && Math.abs(v) > 0.004 ? money(v) : '');
+              const lastDate = g.items.reduce((m, x) => (String(x.dateCollected || '') > m ? String(x.dateCollected) : m), '');
               return (
-                <tr key={x.id}>
-                  {first && <td {...sp} style={gt}>{g.month}</td>}
-                  {first && <td {...sp} style={gt}>{g.first.clientName}</td>}
-                  {first && <td {...sp} style={gt}>{g.first.invoiceDate}</td>}
-                  {first && <td {...sp} style={gt}>{g.first.invoiceNumber}</td>}
-                  {first && <td {...sp} style={gn}>{nz(g.total)}</td>}
-                  {first && <td {...sp} style={gn}>{nz(g.vatable)}</td>}
-                  {first && <td {...sp} style={gn}>{nz(g.outVat)}</td>}
-                  {first && <td {...sp} style={gn}>{nz(g.wht)}</td>}
-                  {first && <td {...sp} style={gn}>{nz(g.ar)}</td>}
-                  {first && <td {...sp} style={gn}>{g.hasTotal ? '-' : ''}</td>}
-                  {first && <td {...sp} style={gn}>{nz(g.atbc)}</td>}
-                  {first && <td {...sp} style={gn}>{nz(g.rebate)}</td>}
-                  <td style={{ ...s.td, ...s.num, paddingRight: 16 }}>{money(x.amountCollected)}</td>
-                  <td style={{ ...s.td, paddingLeft: 32 }}>{x.dateCollected}</td>
-                  {first && <td {...sp} style={gn}>{money(g.recVat)}</td>}
-                  {first && <td {...sp} style={gn}>{money(g.recBase)}</td>}
-                  <td style={s.td}>
-                    <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => openEdit(x)}><Pencil size={12} /></Btn>{' '}
-                    <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => window.confirm('Delete this entry?') && bir.deleteRecovered(x.id)}><Trash2 size={12} /></Btn>
+                <tr key={`row-${gi}`}>
+                  <td style={gt}>{g.month}</td>
+                  <td style={gt}>{g.first.clientName}</td>
+                  <td style={gt}>{g.first.invoiceDate}</td>
+                  <td style={gt}>{g.first.invoiceNumber}</td>
+                  <td style={gn}>{nz(g.total)}</td>
+                  <td style={gn}>{nz(g.vatable)}</td>
+                  <td style={gn}>{nz(g.outVat)}</td>
+                  <td style={gn}>{nz(g.wht)}</td>
+                  <td style={gn}>{nz(g.ar)}</td>
+                  <td style={gn}>{g.hasTotal ? '-' : ''}</td>
+                  <td style={gn}>{nz(g.atbc)}</td>
+                  <td style={gn}>{nz(g.rebate)}</td>
+                  <td style={{ ...gn, paddingRight: 16 }}>
+                    <CollectionsCell
+                      items={g.items}
+                      total={g.collected}
+                      vat={g.recVat}
+                      base={g.recBase}
+                      locked={locked}
+                      onEdit={openEdit}
+                      onDelete={(x) => window.confirm('Delete this entry?') && bir.deleteRecovered(x.id)}
+                    />
                   </td>
+                  <td style={{ ...gt, paddingLeft: 32 }}>{lastDate}{g.items.length > 1 ? <span style={{ fontSize: 10, color: '#6b7280' }}> (latest)</span> : null}</td>
+                  <td style={gn}>{money(g.recVat)}</td>
+                  <td style={gn}>{money(g.recBase)}</td>
+                  <td style={s.td} />
                 </tr>
               );
-            })}
+            })()}
               </React.Fragment>
             ))}
           </tbody>
