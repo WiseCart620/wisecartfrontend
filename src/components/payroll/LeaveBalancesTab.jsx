@@ -180,8 +180,8 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
   return (
     <div>
       <div className="sticky top-[calc(var(--nav-h)+var(--head-h))] z-30 bg-white pb-4">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-          <Field label="Employee">
+        <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-4 flex flex-wrap items-end gap-3 !overflow-visible">
+          <Field label="Employee" className="w-52">
             <SearchableSelect
               allLabel="All employees" allowCustom placeholder="All employees"
               searchPlaceholder="Search employee..."
@@ -190,7 +190,7 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
               onChange={(v) => setSearch(v || '')}
             />
           </Field>
-          <Field label="Leave Type">
+          <Field label="Leave Type" className="w-48">
             <SearchableSelect
               allLabel="All leave types"
               placeholder="All leave types"
@@ -200,16 +200,15 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
               onChange={(v) => setLeaveTypeFilter(v || 'ALL')}
             />
           </Field>
-          <Field label="Year">
+          <Field label="Year" className="w-24">
             <input type="number" className={inputCls} value={year} onChange={(e) => setYear(Number(e.target.value))} />
           </Field>
           <div className="flex gap-2">
             <button onClick={expandAll} className="px-3 py-2 text-xs whitespace-nowrap border border-gray-300 rounded hover:bg-gray-100">Expand all</button>
             <button onClick={collapseAll} className="px-3 py-2 text-xs whitespace-nowrap border border-gray-300 rounded hover:bg-gray-100">Collapse all</button>
           </div>
-        </div>
 
-        <div className="flex justify-end gap-2 mt-3">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {canEdit && (
             <>
 
@@ -239,6 +238,7 @@ const LeaveBalancesTab = ({ employees, leaveTypes, canEdit, canDelete }) => {
               </button>
             </>
           )}
+        </div>
         </div>
       </div>
 
