@@ -251,6 +251,8 @@ const cutoffLabel = (key) => {
   return h === 'A' ? `${mon} 1 - 15` : `${mon} 16 - ${new Date(Number(y), Number(m), 0).getDate()}`;
 };
 const sumOf = (list, k) => list.reduce((s, d) => s + (d[k] || 0), 0);
+// minutes the lunch break went over the allowed Lunch minutes (counted as late)
+const lunchLateOf = (d) => (d.lunchStart && d.lunchEnd ? Math.max(0, (dur(d.lunchStart, d.lunchEnd) || 0) - (Number(SHIFT.lunchMinutes) || 60)) : 0);
 const dayWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 // travel = gap between a time out and the next time in (skipped when the lunch break falls in between)
@@ -521,6 +523,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
               {d.halfDay && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.halfDay === 'PAID' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{halfDayText(d)}</span>}
               {d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${(d.absent === 'PAID' || d.absent === 'HOLIDAY') ? 'bg-green-50 text-green-700' : d.absent === 'PENDING' ? 'bg-amber-50 text-amber-700' : (d.absent === 'SPECIAL' || d.absent === 'SPECIAL_PAID') ? 'bg-sky-50 text-sky-700' : 'bg-red-50 text-red-700'}`}>{absentText(d)}</span>}
               {d.incomplete && <span className="px-2 py-0.5 rounded text-xs bg-amber-50 text-amber-700">Missing time-out</span>}
+              {lunchLateOf(d) > 0 && <span className="px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700">Late lunch {hm(lunchLateOf(d))}</span>}
               {d.posted && <span className="px-2 py-0.5 rounded text-xs bg-purple-50 text-purple-700">Posted</span>}
               {d.holiday && !d.absent && <span className={`px-2 py-0.5 rounded text-xs font-medium ${d.holidayType === 'SPECIAL' ? 'bg-sky-50 text-sky-700' : 'bg-green-50 text-green-700'}`}>{d.holidayType === 'SPECIAL' ? 'Special day' : 'Regular holiday'}: {d.holiday}</span>}
               {d.holidayOwn && (isHolAbs(d.absent) || d.holiday) && <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">This employee only</span>}
@@ -909,7 +912,7 @@ const ShiftModal = ({ onClose, onSaved }) => {
             <input type="checkbox" className="mt-0.5 accent-orange-600" checked={!!f.followShift} onChange={(e) => set('followShift', e.target.checked)} />
             <span>
               <span className="block text-sm font-medium text-gray-900">Follow start and end</span>
-              <span className="block text-xs text-gray-500">Checked: field workers follow the start and end above (late after the start, undertime before the end). Unchecked: 8 hours of duty a day, no late, and the Lunch minutes setting is the lunch base.</span>
+              <span className="block text-xs text-gray-500">Checked: field workers follow the start and end above (late after the start, undertime before the end). Unchecked: 8 hours of duty a day, no late for arrival time; lunch longer than Lunch minutes counts as late.</span>
             </span>
           </label>
           {pair('Office / non-field (biometrics)', 'officeStart', 'officeEnd')}
@@ -1071,6 +1074,7 @@ const DtrInner = () => {
           if (d.halfDay) tags.push(halfDayText(d));
           if (d.holiday && !d.absent) tags.push(`${d.holidayType === 'SPECIAL' ? 'Special day' : 'Regular holiday'}: ${d.holiday}`);
           if (d.incomplete) tags.push('Missing time-out');
+          if (lunchLateOf(d) > 0) tags.push(`Late lunch ${hm(lunchLateOf(d))}`);
           if (d.posted) tags.push('Posted to Pay Entries');
           return [
             fmtDay(d.date), places || '-', d.firstIn ? t12(d.firstIn) : '-', d.lastOut ? t12(d.lastOut) : '-',
