@@ -24,7 +24,7 @@ const RowActions = ({ onView, items }) => {
     };
   }, [menu]);
 
-  return (
+  return (  
     <div className="flex items-center gap-1">
       <button
         onClick={onView}

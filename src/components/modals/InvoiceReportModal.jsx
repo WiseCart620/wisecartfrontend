@@ -18,6 +18,7 @@ const InvoiceReportModal = ({
   canPrint = true,
   storedTotals = null,
 }) => {
+  const [preparedBy, setPreparedBy] = React.useState(() => { try { return localStorage.getItem('invoicePreparedBy') || ''; } catch { return ''; } });
   if (!invoiceReport) return null;
 
   const handlePrint = () => {
@@ -60,7 +61,7 @@ const InvoiceReportModal = ({
           (p.variation.variationType && p.variation.variationValue
             ? p.variation.variationType + ': ' + p.variation.variationValue
             : 'Variation')).length + String(p.variation.upc || 'N/A').length + 4
-      : 0);
+      : (p.upc ? String(p.upc).length + 3 : 0));
   // One line per row: pick the font so the longest description fits the print column
   // and all rows fit the table height. Long invoices shrink instead of wrapping.
   const maxLen = Math.max(1, ...prods.map(descLen));
@@ -215,6 +216,7 @@ const InvoiceReportModal = ({
                         (product.variation.variationType && product.variation.variationValue
                           ? `${product.variation.variationType}: ${product.variation.variationValue}`
                           : 'Variation')} - ${product.variation.upc || 'N/A'}`}
+                      {!product.variation && product.upc && ` - ${product.upc}`}
                     </td>
                     <td className="py-2 px-4 text-right text-sm">{product.totalQuantity.toLocaleString()}</td>
                     <td className="py-2 px-4 text-right text-sm">{formatCurrencyTruncated(product.displayUnitCost ?? (product.totalAmount / product.totalQuantity))}</td>
@@ -369,14 +371,26 @@ const InvoiceReportModal = ({
 
             {/* Bottom Section (compact) */}
             <div className="grid grid-cols-6 border-t-0 border-gray-900 text-xs -mt-1">
-              <div className="col-span-4 border-r border-gray-900 px-3">
-                <label className="flex items-start gap-2 text-xs font-medium text-gray-700">
+              <div className="col-span-4 border-r border-gray-900 px-3 relative">
+                <label className="flex items-start gap-2 text-xs font-medium text-gray-700 w-[60%]">
                   <input type="checkbox" className="w-5 h-5 mt-3" />
                   <div>
                     <div className="mb-4 mt-3 text-[11px]">Received the amount of</div>
                     <div className="border-b border-gray-900 mt-1 w-full" />
                   </div>
                 </label>
+              <div className="absolute right-3 top-0 w-[36%]">
+                <div className="mb-4 mt-3 text-[11px] font-medium text-gray-700">Prepared by:</div>
+                <div className="border-b border-gray-900 mt-1 w-full flex items-end h-0">
+                  <input
+                    type="text"
+                    value={preparedBy}
+                    onChange={(e) => { setPreparedBy(e.target.value); try { localStorage.setItem('invoicePreparedBy', e.target.value); } catch {} }}
+                    placeholder="Type name"
+                    className="w-full h-5 bg-transparent text-center text-sm leading-tight text-black focus:outline-none print-visible print:placeholder-transparent"
+                  />
+                </div>
+              </div>
               </div>
               {taxType === 'VAT' ? (
                 <div className="col-span-2 grid grid-cols-2 total-due-block">
@@ -471,6 +485,7 @@ export const profileToReport = (profile) => {
   const products = (profile.items || []).map((it) => ({
     productName: it.productName,
     companySku: it.companySku || null,
+    upc: it.upc || null,
     variation: it.variationDisplay && it.variationDisplay !== 'Adjustment'
       ? { combinationDisplay: it.variationDisplay, upc: it.upc || null }
       : null,
