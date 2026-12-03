@@ -253,7 +253,7 @@ const cutoffLabel = (key) => {
 };
 const sumOf = (list, k) => list.reduce((s, d) => s + (d[k] || 0), 0);
 // minutes the lunch break went over the allowed Lunch minutes (counted as late)
-const lunchLateOf = (d) => (d.lunchStart && d.lunchEnd ? Math.max(0, (dur(d.lunchStart, d.lunchEnd) || 0) - (Number(SHIFT.lunchMinutes) || 60)) : 0);
+const lunchLateOf = (d) => (d.lunchStart && d.lunchEnd ? Math.max(0, (dur(d.lunchStart, d.lunchEnd) || 0) - (Number((d.visits || []).some((v) => v.source === 'BIO') ? (SHIFT.officeLunchMinutes ?? SHIFT.lunchMinutes) : SHIFT.lunchMinutes) || 60)) : 0);
 const dayWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 // travel = gap between a time out and the next time in (skipped when the lunch break falls in between)
@@ -890,7 +890,7 @@ const ShiftModal = ({ onClose, onSaved }) => {
   const save = async () => {
     setSaving(true);
     try {
-      const r = await api.post('/dtr/shift-config', { ...f, lunchMinutes: Number(f.lunchMinutes) || 0 });
+      const r = await api.post('/dtr/shift-config', { ...f, lunchMinutes: Number(f.lunchMinutes) || 0, officeLunchMinutes: Number(f.officeLunchMinutes) || 0 });
       toast.success('Shift hours saved');
       onSaved(r.data || f);
     } catch (e) { toast.error(e.message || 'Failed to save'); } finally { setSaving(false); }
@@ -919,11 +919,17 @@ const ShiftModal = ({ onClose, onSaved }) => {
           {pair('Office / non-field (biometrics)', 'officeStart', 'officeEnd')}
           <div>
             <div className="text-sm font-semibold text-gray-900 mb-2">Lunch</div>
+            <div className="text-xs font-medium text-gray-500 mb-1.5">Field workers: no fixed lunch time. They can start lunch any time between the opens and closes times.</div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Lunch break starts at"><input type="time" className={inputCls} value={f.lunchStart} onChange={(e) => set('lunchStart', e.target.value)} /></Field>
-              <Field label="Lunch minutes"><input type="number" min="0" max="240" className={inputCls} value={f.lunchMinutes} onChange={(e) => set('lunchMinutes', e.target.value)} /></Field>
+              <Field label="Lunch minutes (field)"><input type="number" min="0" max="240" className={inputCls} value={f.lunchMinutes} onChange={(e) => set('lunchMinutes', e.target.value)} /></Field>
+              <div />
               <Field label="Lunch button opens (field app)"><input type="time" className={inputCls} value={f.lunchOpen} onChange={(e) => set('lunchOpen', e.target.value)} /></Field>
               <Field label="Lunch button closes (field app)"><input type="time" className={inputCls} value={f.lunchClose} onChange={(e) => set('lunchClose', e.target.value)} /></Field>
+            </div>
+            <div className="text-xs font-medium text-gray-500 mt-4 mb-1.5">Office / non-field</div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Lunch break starts at"><input type="time" className={inputCls} value={f.lunchStart} onChange={(e) => set('lunchStart', e.target.value)} /></Field>
+              <Field label="Lunch minutes (office)"><input type="number" min="0" max="240" className={inputCls} value={f.officeLunchMinutes ?? f.lunchMinutes} onChange={(e) => set('officeLunchMinutes', e.target.value)} /></Field>
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-4 border-t">
