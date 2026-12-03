@@ -1250,12 +1250,12 @@ const FieldApp = () => {
             {(
                 <div className={`fixed inset-0 z-[45] flex ${menu ? '' : 'pointer-events-none'}`} onClick={() => setMenu(false)} aria-hidden={!menu}>
                     <div className={`absolute inset-0 bg-stone-900/50 transition-opacity duration-300 ease-out ${menu ? 'opacity-100' : 'opacity-0'}`} />
-                    <nav className={`relative w-[88vw] max-w-sm h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
+                    <nav className={`relative w-72 max-w-[80%] h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
                         <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
                             <EmployeeAvatar name={me?.fullName || name} photoUrl={me?.photoUrl} size={48} />
                             <div className="min-w-0 flex-1">
-                                <div className="text-base font-bold text-stone-900 whitespace-nowrap">{me?.fullName || name}</div>
-                                <div className="text-xs text-orange-700 mt-0.5 whitespace-nowrap">{me?.designation || 'Field worker'}</div>
+                                <div className="text-lg font-bold text-stone-900 break-words">{me?.fullName || name}</div>
+                                <div className="text-xs text-orange-700 mt-0.5">{me?.designation || 'Field worker'}</div>
                             </div>
                             <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="p-2 -mr-2 rounded-lg text-stone-500 active:bg-orange-100"><X size={20} /></button>
                         </div>
