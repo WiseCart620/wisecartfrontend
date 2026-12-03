@@ -197,7 +197,7 @@ const InvoiceReportModal = ({
 
           {/* Items Table (taller: 150mm -> 175mm) */}
           <div className="border border-b-0 border-gray-900 pt-3">
-            <table className="w-full" style={{ minHeight: 'calc(170mm - ' + (addrExtra * 5.5) + 'mm)' }}>
+            <table className="w-full" style={{ minHeight: 'calc(170mm - ' + (addrExtra * 4.5) + 'mm)' }}>
               <thead>
                 <tr className="border-b border-gray-900">
                   <th className="text-left px-4 font-bold text-gray-900 text-sm" style={{ width: '60%' }}>
