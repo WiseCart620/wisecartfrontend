@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { CheckCircle2, XCircle, CalendarDays, Plus, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, History, CameraOff, Download } from 'lucide-react';
+import { CheckCircle2, XCircle, CalendarDays, Plus, Menu, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, History, CameraOff, Download } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { registerPlugin, CapacitorHttp } from '@capacitor/core';
@@ -59,9 +59,6 @@ const StatChip = ({ label, value, tone }) => (
 );
 const Cell = ({ label, children }) => (
     <div><div className="text-[10px] uppercase tracking-wide text-stone-400">{label}</div><div className="text-sm font-medium text-stone-800">{children}</div></div>
-);
-const HistoryBtn = ({ onClick }) => (
-    <button type="button" onClick={onClick} aria-label="View history" className="absolute top-3.5 right-4 p-2 rounded-full bg-stone-100 text-stone-600 active:bg-stone-200"><History size={18} /></button>
 );
 const EMPTY = { place: '', purpose: '', validatedBy: '' }; const toMin = (s) => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 
@@ -604,7 +601,7 @@ const FieldApp = () => {
     const [busy, setBusy] = useState(null);          // { k, t }
     const [formError, setFormError] = useState('');
     const [notice, setNotice] = useState(null);      // { type: 'unlinked' | 'expired' }
-    const [askLogout, setAskLogout] = useState(false); const [alarm, setAlarm] = useState(null);
+    const [askLogout, setAskLogout] = useState(false); const [menu, setMenu] = useState(false); const [alarm, setAlarm] = useState(null);
     const [lunchMin, setLunchMin] = useState(60); const [shift, setShift] = useState(loadShift); const [update, setUpdate] = useState(null); const [nativeBuild, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
     // ---- leave decisions: show a modal once when a request is approved or rejected
@@ -993,9 +990,9 @@ const FieldApp = () => {
 
             <header className="bg-white border-b border-stone-200 sticky top-0 z-20 shrink-0" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                 <div className="px-4 py-3 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center">{initials}</div>
+                    <button type="button" onClick={() => setMenu(true)} aria-label="Menu" className="p-2 -ml-2 rounded-lg text-stone-700 active:bg-stone-100"><Menu size={24} /></button>
                     <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-stone-900 truncate">{name}</div>
+                        <div className="font-semibold text-stone-900 truncate">WiseCart Field</div>
                         <div className="text-xs text-stone-500">{new Date().toLocaleDateString('en-PH', { timeZone: PH, weekday: 'long', month: 'long', day: 'numeric' })}{isNative() ? ` · App ${nativeBuild ?? '...'} · Web ${APP_BUILD}` : ''}</div>
                     </div>
                     <span className={`flex items-center gap-1 text-xs font-medium ${online ? 'text-emerald-700' : 'text-orange-700'}`}>
@@ -1022,19 +1019,14 @@ const FieldApp = () => {
                     <div className="shrink-0 px-4 pt-4 pb-3 space-y-3 bg-stone-50 border-b border-stone-200">
                         {open ? (
                         <div className="relative bg-white rounded-2xl border border-orange-200 p-5">
-                            <HistoryBtn onClick={() => setScreen('history')} />
                             <div className="text-sm font-medium text-orange-700">You are at</div>
                             <div className="text-2xl font-bold text-stone-900 mt-0.5 pr-10">{open.place}</div>
                             <div className="text-stone-600 mt-1">{open.purpose}</div>
                             <div className="text-sm text-stone-500 mt-3">Timed in at {t12(open.timeIn)}. On site for {fmtDur(mins(open))}.</div>
-                            <div className="mt-5 grid grid-cols-2 gap-3">
-                                <Btn className="py-4" onClick={() => { setFormError(''); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
-                                <Btn variant="ghost" className="py-4" onClick={() => setScreen('leave')}><CalendarDays size={20} /> Leave</Btn>
-                            </div>
+                            <Btn className="mt-5 w-full py-4" onClick={() => { setFormError('); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
                         </div>
                     ) : onLunch ? (
                         <div className={`relative rounded-2xl px-5 py-8 border text-center ${lunchOver ? 'bg-red-50 border-red-300' : lunchWarn ? 'bg-amber-50 border-amber-300 animate-pulse' : 'bg-orange-50 border-orange-200'}`}>
-                            <HistoryBtn onClick={() => setScreen('history')} />
                             <div className="font-semibold text-stone-900 flex items-center justify-center gap-2"><Coffee size={20} /> Lunch break since {t12(day.lunchStart)}</div>
                             <div className={`mt-5 text-7xl font-extrabold tabular-nums tracking-tight ${lunchOver ? 'text-red-600' : lunchWarn ? 'text-amber-600' : 'text-orange-700'}`}>{lunchOver ? '+' : ''}{lunchClock}</div>
                             <div className={`mt-3 text-base ${lunchOver ? 'text-red-700 font-semibold' : lunchWarn ? 'text-amber-800 font-semibold' : 'text-stone-600'}`}>
@@ -1044,14 +1036,12 @@ const FieldApp = () => {
                         </div>
                     ) : (
                         <div className="relative bg-white rounded-2xl border border-stone-200 p-6 text-center">
-                            <HistoryBtn onClick={() => setScreen('history')} />
                             <div className="text-lg font-bold text-stone-900">Ready for your next visit</div>
                             <p className="text-sm text-stone-500 mt-1">Take a photo at the store. Your location is added automatically.</p>
                             <Btn className="mt-5 w-full py-4 text-lg" onClick={() => setScreen('camera')}><Camera size={22} /> Time in</Btn>
                         </div>
                     )}
                         {showLunch && <Btn variant="soft" className="w-full" loading={busy?.k === 'lunch'} onClick={startLunch}><Coffee size={20} /> Start lunch break</Btn>}
-                        {!open && <Btn variant="ghost" className="w-full" onClick={() => setScreen('leave')}><CalendarDays size={18} /> Leave</Btn>}
                         
                     </div>
                     <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-10 space-y-4">
@@ -1220,6 +1210,27 @@ const FieldApp = () => {
                             {!update.force && <Btn variant="ghost" className="w-full" onClick={() => setUpdate(null)}>Later</Btn>}
                         </div>
                     </div>
+                </div>
+            )}
+            {menu && (
+                <div className="fixed inset-0 z-[45] flex" onClick={() => setMenu(false)}>
+                    <div className="absolute inset-0 bg-stone-900/50" />
+                    <nav className="relative w-72 max-w-[80%] h-full bg-white shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+                        <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
+                            <div className="min-w-0 flex-1">
+                                <div className="text-lg font-bold text-stone-900 break-words">{name}</div>
+                                <div className="text-xs text-orange-700 mt-0.5">Field worker</div>
+                            </div>
+                            <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="p-2 -mr-2 rounded-lg text-stone-500 active:bg-orange-100"><X size={20} /></button>
+                        </div>
+                        <div className="flex-1 p-3 space-y-1">
+                            <button type="button" onClick={() => { setMenu(false); setScreen('history'); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-stone-800 active:bg-stone-100"><History size={20} className="text-stone-500" /> History</button>
+                            <button type="button" onClick={() => { setMenu(false); setScreen('leave'); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-stone-800 active:bg-stone-100"><CalendarDays size={20} className="text-stone-500" /> Leave</button>
+                        </div>
+                        <div className="p-3 border-t border-stone-200" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
+                            <button type="button" onClick={() => { setMenu(false); setAskLogout(true); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-red-600 active:bg-red-50"><LogOut size={20} /> Log out</button>
+                        </div>
+                    </nav>
                 </div>
             )}
             {askLogout && (
