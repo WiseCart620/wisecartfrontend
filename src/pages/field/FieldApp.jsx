@@ -591,9 +591,12 @@ const LeaveScreen = ({ onBack }) => {
 
             {showTop && (
                 <button type="button" onClick={toTop} aria-label="Back to top"
-                    className="fixed right-4 z-30 w-12 h-12 rounded-full bg-orange-600 text-white shadow-lg flex items-center justify-center active:bg-orange-700"
+                    className="fixed right-4 z-30 px-3 py-2 rounded-2xl bg-orange-600 text-white shadow-lg flex flex-col items-center gap-1 active:bg-orange-700"
                     style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
-                    <ChevronUp size={24} />
+                    <span className="w-9 h-9 rounded-full border-2 border-white flex items-center justify-center">
+                        <ChevronUp size={22} strokeWidth={3} />
+                    </span>
+                    <span className="text-[10px] font-bold tracking-wide uppercase leading-none">Back to top</span>
                 </button>
             )}
         </div>
@@ -1251,8 +1254,8 @@ const FieldApp = () => {
                         <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
                             <EmployeeAvatar name={me?.fullName || name} photoUrl={me?.photoUrl} size={48} />
                             <div className="min-w-0 flex-1">
-                                <div className="text-lg font-bold text-stone-900 break-words">{me?.fullName || name}</div>
-                                <div className="text-xs text-orange-700 mt-0.5">{me?.designation || 'Field worker'}</div>
+                                <div className="text-base font-bold text-stone-900 truncate">{me?.fullName || name}</div>
+                                <div className="text-xs text-orange-700 mt-0.5 truncate">{me?.designation || 'Field worker'}</div>
                             </div>
                             <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="p-2 -mr-2 rounded-lg text-stone-500 active:bg-orange-100"><X size={20} /></button>
                         </div>
