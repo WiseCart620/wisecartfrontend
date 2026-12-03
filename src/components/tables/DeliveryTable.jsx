@@ -257,7 +257,7 @@ const DeliveryTable = ({
                 const isReturned = delivery.status === 'RETURNED';
 
                 const rowCanDelete = canDelete && (isPending || isPreparing);
-                const rowCanEdit = canEdit && !isDelivered && !isCancelled && !isReturned;
+                const rowCanEdit = canEdit;   // edit is open in every status; stock fields are locked inside the form
 
                 const rowNumber = (currentPage - 1) * itemsPerPage + index + 1;
 

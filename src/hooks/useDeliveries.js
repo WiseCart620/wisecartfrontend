@@ -30,6 +30,7 @@ const buildDeliveryParams = (filterData, page = 0, size = 10) => {
   if (filterData?.endDate) params.append('endDate', filterData.endDate);
   if (filterData?.receiptNumber) params.append('receiptNumber', filterData.receiptNumber);
   if (filterData?.poNumber) params.append('poNumber', filterData.poNumber);
+  if (filterData?.transmittal) params.append('transmittal', filterData.transmittal);
 
   return params;
 };
@@ -155,10 +156,6 @@ export const useDeliveries = () => {
 
   const updateDelivery = async (id, deliveryData) => {
     try {
-      const currentDelivery = deliveries.find(d => d.id === id);
-      if (currentDelivery?.status === 'CANCELLED') {
-        return { success: false, error: 'Cannot edit a cancelled delivery.' };
-      }
       const response = await api.put(`/deliveries/${id}`, deliveryData);
       if (response.success) {
         return { success: true, data: response.data };

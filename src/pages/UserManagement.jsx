@@ -53,6 +53,7 @@ const FILTERS = {
     { key: 'product', label: 'Product' },
     { key: 'receiptNumber', label: 'Receipt #' },
     { key: 'poNumber', label: 'PO #' },
+    { key: 'transmittal', label: 'Transmittal #' },
   ],
   inventory: [
     { key: 'search', label: 'Search' },

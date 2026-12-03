@@ -424,6 +424,8 @@ const DeliveryFormModal = ({
     const totalPrepared = itemsForTotals.reduce((s, it) => s + (parseInt(it.preparedQty) || 0), 0);
     const totalDelivered = itemsForTotals.reduce((s, it) => s + (parseInt(it.deliveredQty) || 0), 0);
     const isDeliveredStatus = formData.status === 'DELIVERED';
+    // Delivered / cancelled / returned: everything except stock (branch, warehouse, products, quantities) can be edited
+    const stockLocked = mode === 'edit' && !!delivery && ['DELIVERED', 'CANCELLED', 'RETURNED'].includes(delivery.status);
 
     const handleFormArrowNav = (e) => {
         if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -466,7 +468,7 @@ const DeliveryFormModal = ({
                             {mode === 'create' ? 'Create New Delivery' : 'Edit Delivery'}
                         </h2>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            {mode === 'create' ? 'Prepare a new delivery for shipment' : 'Update details for this delivery'}
+                            {mode === 'create' ? 'Prepare a new delivery for shipment' : (stockLocked ? 'Branch, warehouse, products and quantities are locked. You can edit the other details.' : 'Update details for this delivery')}
                         </p>
                     </div>
                     <button
@@ -498,7 +500,7 @@ const DeliveryFormModal = ({
                                     onChange={handleBranchChange}
                                     placeholder="Select Branch"
                                     displayKey="name" valueKey="id" required
-                                    disabled={formData.status === 'IN_TRANSIT' || formData.status === 'DELIVERED' || formData.status === 'CANCELLED'}
+                                    disabled={stockLocked || formData.status === 'IN_TRANSIT' || formData.status === 'DELIVERED' || formData.status === 'CANCELLED'}
                                 />
 
                                 {/* Branch info */}
@@ -547,7 +549,7 @@ const DeliveryFormModal = ({
                                     displayKey="name"
                                     valueKey="id"
                                     required
-                                    disabled={formData.status === 'IN_TRANSIT' || formData.status === 'DELIVERED'}
+                                    disabled={stockLocked || formData.status === 'IN_TRANSIT' || formData.status === 'DELIVERED'}
                                 />
 
                                 {/* Warehouse info */}
@@ -639,7 +641,7 @@ const DeliveryFormModal = ({
                                         {mode === 'edit' && formData.status !== 'PREPARING' && <span className="ml-2 normal-case text-orange-500">(Locked)</span>}
                                     </label>
                                     {(() => {
-                                        const locked = mode === 'edit' && formData.status !== 'PREPARING';
+                                        const locked = mode === 'edit' && formData.status !== 'PREPARING' && !stockLocked;
                                         return (
                                             <div className="flex gap-2">
                                                 <input
@@ -788,7 +790,8 @@ const DeliveryFormModal = ({
 
                         {/* Products */}
                         <FormSection icon={ClipboardList} title={`Products${formData.items.length ? ` (${hasActiveProductFilter ? `${visibleItemsWithIndex.length} of ${formData.items.length}` : formData.items.length})` : ''}`}>
-                            <div className="mb-5">
+                            {!stockLocked && (
+<div className="mb-5">
                                 <label className="block text-[11px] font-medium text-gray-500 uppercase tracking-wide mb-1.5">
                                     Add Products *
                                 </label>
@@ -807,6 +810,7 @@ const DeliveryFormModal = ({
                                     activeCompanyId={branchInfo?.companyId ?? null}
                                 />
                             </div>
+)}
 
                             {formData.items.length === 0 ? (
                                 <div className="text-center py-12 bg-white rounded border border-dashed border-gray-300">
@@ -886,7 +890,7 @@ const DeliveryFormModal = ({
                                                                     onChange={(e) => handleItemChange(i, 'preparedQty', e.target.value.replace(/,/g, ''))}
                                                                     className={`w-24 px-3 py-1.5 border rounded text-sm font-medium outline-none transition focus:ring-2 ${hasInsufficientStock ? 'border-red-300 bg-red-50 focus:ring-red-200' : 'border-orange-300 bg-orange-50 focus:ring-orange-200'}`}
                                                                     min="1"
-                                                                    disabled={isDelivered}
+                                                                    disabled={isDelivered || stockLocked}
                                                                     required
                                                                 />
                                                                 {hasInsufficientStock && <div className="text-[11px] text-red-600 mt-1">Exceeds stock!</div>}
@@ -898,12 +902,12 @@ const DeliveryFormModal = ({
                                                                     onChange={(e) => handleItemChange(i, 'deliveredQty', e.target.value.replace(/,/g, ''))}
                                                                     className={`w-24 px-3 py-1.5 border rounded text-sm font-medium outline-none transition focus:ring-2 ${isDelivered ? 'border-green-300 bg-green-50 focus:ring-green-200' : 'border-gray-300 bg-gray-100 cursor-not-allowed'}`}
                                                                     min="0"
-                                                                    disabled={!isDelivered}
+                                                                    disabled={!isDelivered || stockLocked}
                                                                     required={isDelivered}
                                                                 />
                                                             </td>
                                                             <td className="px-4 py-3 text-center">
-                                                                {isPreparing && (
+                                                                {isPreparing && !stockLocked && (
                                                                     <button type="button" onClick={() => handleRemoveItem(i)} className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition" title="Remove item">
                                                                         <Trash2 size={16} />
                                                                     </button>

@@ -1,12 +1,13 @@
 // src/pages/DeliveryManagement/index.jsx
 import React, { useState, useEffect } from 'react';
-import { Plus, ArrowUpDown, Hash, Clock, XCircle, FileText, ClipboardList, Package } from 'lucide-react';
+import { Plus, ArrowUpDown, Hash, Clock, XCircle, FileText, ClipboardList, Package, Download } from 'lucide-react';
 import { LoadingOverlay } from '../../components/common/LoadingOverlay';
 import DeliveryTable from '../../components/tables/DeliveryTable';
 import DeliveryFilters from '../../components/filters/DeliveryFilters';
 import DeliveryFormModal from '../../components/modals/DeliveryFormModal';
 import DeliveryViewModal from '../../components/modals/DeliveryViewModal';
 import DeliveryReceiptModal from '../../components/modals/DeliveryReceiptModal';
+import DeliveryExportModal from '../../components/modals/DeliveryExportModal';
 import { useDeliveries } from '../../hooks/useDeliveries';
 import { useReferenceData } from '../../context/ReferenceDataContext';
 import { can } from '../../context/AuthContext';
@@ -65,6 +66,7 @@ const DeliveryManagement = () => {
   const [itemsPerPage] = useState(50);
   const [sortMode, setSortMode] = useState('receipt_desc');
   const [cancelModal, setCancelModal] = useState({ show: false, delivery: null, remarks: '' });
+  const [showExport, setShowExport] = useState(false);
 
   const [filterData, setFilterData] = useState({
     companyIds: [],
@@ -94,6 +96,7 @@ const DeliveryManagement = () => {
     filterData.endDate,
     filterData.receiptNumber,
     filterData.poNumber,
+    filterData.transmittal,
   ]);
 
   const filteredDeliveries = sortDeliveriesByStatus(deliveries, sortMode);
@@ -104,14 +107,6 @@ const DeliveryManagement = () => {
   const handleOpenModal = async (mode, delivery = null) => {
     if (mode === 'edit' && !canEdit) {
       alert('You do not have permission to edit deliveries.');
-      return;
-    }
-    if (mode === 'edit' && delivery?.status === 'DELIVERED') {
-      alert('Cannot edit a delivery that has already been DELIVERED.');
-      return;
-    }
-    if (mode === 'edit' && delivery?.status === 'CANCELLED') {
-      alert('Cannot edit a delivery that has been CANCELLED.');
       return;
     }
 
@@ -342,7 +337,7 @@ const DeliveryManagement = () => {
     setFilterData({
       companyIds: [], branchIds: [], warehouseIds: [], status: '',
       productId: '', variationId: '', productName: '', productFilters: [],
-      startDate: '', endDate: '', receiptNumber: '', poNumber: ''
+      startDate: '', endDate: '', receiptNumber: '', poNumber: '', transmittal: ''
     });
     setCurrentPage(1);
   };
@@ -371,6 +366,13 @@ const DeliveryManagement = () => {
                 <span>New Delivery</span>
               </button>
             )}
+            <button
+              onClick={() => setShowExport(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-all duration-150 text-xs font-medium whitespace-nowrap"
+            >
+              <Download size={16} />
+              <span>Export CSV</span>
+            </button>
           </div>
         </div>
 
@@ -435,6 +437,14 @@ const DeliveryManagement = () => {
             receiptData={receiptModalState.receiptData}
             onClose={() => setReceiptModalState({ show: false, receiptData: null })}
             onSave={handleSaveReceipt}
+          />
+        )}
+
+        {showExport && (
+          <DeliveryExportModal
+            filterData={filterData}
+            totalItems={serverTotalElements}
+            onClose={() => setShowExport(false)}
           />
         )}
 

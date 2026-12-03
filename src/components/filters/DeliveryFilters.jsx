@@ -200,6 +200,15 @@ const DeliveryFilters = ({
             className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 w-full min-w-0" /></div>
         )}
 
+        {canSeeFilter(user, 'deliveries', 'transmittal') && (
+          <div className="relative min-w-0 flex-1"><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Transmittal #</span><input
+            type="text"
+            placeholder="Transmittal #..."
+            value={filterData.transmittal || ''}
+            onChange={(e) => onFilterChange({ transmittal: e.target.value })}
+            className="h-8 px-2.5 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 w-full min-w-0" /></div>
+        )}
+
         {canSeeFilter(user, 'deliveries', 'poNumber') && (
           <div className="relative min-w-0 flex-1"><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">PO #</span><input
             type="text"

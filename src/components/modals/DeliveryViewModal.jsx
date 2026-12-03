@@ -72,7 +72,7 @@ const DeliveryViewModal = ({
             >
               <Printer size={16} />
             </button>
-            {!isDelivered && (
+            {(
               <button
                 onClick={() => onEdit(delivery)}
                 title="Edit Delivery"
