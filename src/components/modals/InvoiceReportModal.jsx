@@ -70,6 +70,8 @@ const InvoiceReportModal = ({
   const rowFs = Math.max(8, Math.min(14, fsWidth, fsRows));
   const compact = rowFs < 14;
   const rowLh = Math.round(rowFs * 1.3);
+  // long business address wraps to extra lines in print; shrink the table by the same height so the totals stay put
+  const addrExtra = Math.max(0, Math.ceil(String(invoiceReport.businessAddress || '').length / 48) - 2);
   const lblCls = 'px-2 py-0 flex flex-col justify-start font-medium text-[10px] leading-tight';
   const valWrapCls = 'px-3 py-0 flex flex-col justify-start';
   const valCls = 'w-full text-right mb-1 text-[14px] leading-tight py-0';
@@ -195,7 +197,7 @@ const InvoiceReportModal = ({
 
           {/* Items Table (taller: 150mm -> 175mm) */}
           <div className="border border-b-0 border-gray-900 pt-3">
-            <table className="w-full" style={{ minHeight: '170mm' }}>
+            <table className="w-full" style={{ minHeight: 'calc(170mm - ' + (addrExtra * 5.5) + 'mm)' }}>
               <thead>
                 <tr className="border-b border-gray-900">
                   <th className="text-left px-4 font-bold text-gray-900 text-sm" style={{ width: '60%' }}>
