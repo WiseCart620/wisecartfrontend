@@ -1027,7 +1027,10 @@ const FieldApp = () => {
                             <div className="text-2xl font-bold text-stone-900 mt-0.5 pr-10">{open.place}</div>
                             <div className="text-stone-600 mt-1">{open.purpose}</div>
                             <div className="text-sm text-stone-500 mt-3">Timed in at {t12(open.timeIn)}. On site for {fmtDur(mins(open))}.</div>
-                            <Btn className="mt-5 w-full py-4" onClick={() => { setFormError(''); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
+                            <div className="mt-5 grid grid-cols-2 gap-3">
+                                <Btn className="py-4" onClick={() => { setFormError(''); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
+                                <Btn variant="ghost" className="py-4" onClick={() => setScreen('leave')}><CalendarDays size={20} /> Leave</Btn>
+                            </div>
                         </div>
                     ) : onLunch ? (
                         <div className={`relative rounded-2xl px-5 py-8 border text-center ${lunchOver ? 'bg-red-50 border-red-300' : lunchWarn ? 'bg-amber-50 border-amber-300 animate-pulse' : 'bg-orange-50 border-orange-200'}`}>
@@ -1048,7 +1051,7 @@ const FieldApp = () => {
                         </div>
                     )}
                         {showLunch && <Btn variant="soft" className="w-full" loading={busy?.k === 'lunch'} onClick={startLunch}><Coffee size={20} /> Start lunch break</Btn>}
-                        <Btn variant="ghost" className="w-full" onClick={() => setScreen('leave')}><CalendarDays size={18} /> Leave</Btn>
+                        {!open && <Btn variant="ghost" className="w-full" onClick={() => setScreen('leave')}><CalendarDays size={18} /> Leave</Btn>}
                         
                     </div>
                     <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-10 space-y-4">
