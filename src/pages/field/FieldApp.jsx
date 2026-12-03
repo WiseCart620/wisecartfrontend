@@ -1023,7 +1023,7 @@ const FieldApp = () => {
                             <div className="text-2xl font-bold text-stone-900 mt-0.5 pr-10">{open.place}</div>
                             <div className="text-stone-600 mt-1">{open.purpose}</div>
                             <div className="text-sm text-stone-500 mt-3">Timed in at {t12(open.timeIn)}. On site for {fmtDur(mins(open))}.</div>
-                            <Btn className="mt-5 w-full py-4" onClick={() => { setFormError('); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
+                            <Btn className="mt-5 w-full py-4" onClick={() => { setFormError(''); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
                         </div>
                     ) : onLunch ? (
                         <div className={`relative rounded-2xl px-5 py-8 border text-center ${lunchOver ? 'bg-red-50 border-red-300' : lunchWarn ? 'bg-amber-50 border-amber-300 animate-pulse' : 'bg-orange-50 border-orange-200'}`}>
