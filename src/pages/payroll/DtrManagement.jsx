@@ -51,6 +51,7 @@ const shiftOf = (v, d) => {
 };
 const inShift = (v, d) => {
   if (!v.timeIn || !v.timeOut) return null;
+  if (v.source !== 'BIO' && SHIFT.followShift === false) return dur(v.timeIn, v.timeOut);   // field workers, Follow start and end unchecked: whole visit counts
   if (isRestDay(v.timeIn)) return dur(v.timeIn, v.timeOut);   // Sat/Sun: no shift window
   const [s, e] = shiftOf(v, d);
   const day = v.timeIn.slice(0, 11);

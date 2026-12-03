@@ -22,6 +22,44 @@ const travelMins = (g, list, i) => {
     const m = Math.round((b - a) / 60000);
     return m > 0 ? m : null;
 };
+// ---- DTR-style day view (same numbers as the DTR page, without photo, signature and location)
+const hm = (m) => `${Math.floor((m || 0) / 60)}:${String((m || 0) % 60).padStart(2, '0')}`;
+const minsBetween = (a, b) => (a && b ? Math.max(0, Math.round((+new Date(b) - +new Date(a)) / 60000)) : 0);
+const DEFAULT_SHIFT = { fieldStart: '09:00', fieldEnd: '18:00', followShift: false };
+const loadShift = () => { try { return JSON.parse(localStorage.getItem('fieldShift') || 'null') || DEFAULT_SHIFT; } catch { return DEFAULT_SHIFT; } };
+const dayStats = (d) => ({ worked: d.workedMinutes || 0, late: d.lateMinutes || 0, under: d.undertimeMinutes || 0, over: d.overtimeMinutes || d.overtimeAvailable || 0 });
+// time inside the field shift window; the whole visit when "Follow start and end" is off, and on Sat/Sun
+const shiftMins = (v, shift) => {
+    if (!v.timeIn || !v.timeOut) return null;
+    const full = minsBetween(v.timeIn, v.timeOut);
+    if (!shift || !shift.followShift) return full;
+    const day = new Date(v.timeIn).toLocaleDateString('en-CA', { timeZone: PH });
+    const dow = new Date(day + 'T00:00:00Z').getUTCDay();
+    if (dow === 0 || dow === 6) return full;
+    const a = Math.max(+new Date(v.timeIn), +new Date(`${day}T${shift.fieldStart}:00+08:00`));
+    const b = Math.min(+new Date(v.timeOut), +new Date(`${day}T${shift.fieldEnd}:00+08:00`));
+    return Math.max(0, Math.round((b - a) / 60000));
+};
+// visits, lunch break and travel in time order
+const dayRows = (g) => {
+    const list = [...g.visits].sort((a, b) => +new Date(a.timeIn) - +new Date(b.timeIn));
+    const rows = list.map((v) => ({ kind: 'visit', at: +new Date(v.timeIn), v }));
+    if (g.lunchStart) {
+        const back = list.find((v) => +new Date(v.timeIn) >= +new Date(g.lunchStart));
+        rows.push({ kind: 'lunch', at: +new Date(g.lunchStart), start: g.lunchStart, end: back ? back.timeIn : null });
+    }
+    list.forEach((v, i) => {
+        const m = travelMins(g, list, i);
+        if (m) rows.push({ kind: 'travel', at: +new Date(v.timeOut), from: v.timeOut, to: list[i + 1].timeIn, mins: m, toPlace: list[i + 1].place });
+    });
+    return rows.sort((a, b) => a.at - b.at);
+};
+const StatChip = ({ label, value, tone }) => (
+    <span className={`px-2 py-1 rounded-lg text-xs font-medium ${tone === 'red' ? 'bg-red-50 text-red-700' : tone === 'green' ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-stone-700 border border-stone-200'}`}>{label} {value}</span>
+);
+const Cell = ({ label, children }) => (
+    <div><div className="text-[10px] uppercase tracking-wide text-stone-400">{label}</div><div className="text-sm font-medium text-stone-800">{children}</div></div>
+);
 const EMPTY = { place: '', purpose: '', validatedBy: '' }; const toMin = (s) => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 
 // ---- lunch alarm (Web Audio, no sound file needed)
@@ -378,7 +416,7 @@ const FieldApp = () => {
     const [formError, setFormError] = useState('');
     const [notice, setNotice] = useState(null);      // { type: 'unlinked' | 'expired' }
     const [askLogout, setAskLogout] = useState(false); const [alarm, setAlarm] = useState(null);
-    const [lunchMin, setLunchMin] = useState(60); const [update, setUpdate] = useState(null); const [nativeBuild, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
+    const [lunchMin, setLunchMin] = useState(60); const [shift, setShift] = useState(loadShift); const [update, setUpdate] = useState(null); const [nativeBuild, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
     const [openDates, setOpenDates] = useState(() => new Set([phDate(), phDate().slice(0, 7), `${phDate().slice(0, 7)}-${cutoffOf(phDate())}`]));
     const flushing = useRef(false);
@@ -401,7 +439,7 @@ const FieldApp = () => {
                 .sort((a, b) => b.date.localeCompare(a.date))
                 .map(d => ({
                     date: d.date,
-                    lunchStart: withTz(d.lunchStart),
+                    lunchStart: withTz(d.lunchStart), stats: dayStats(d),
                     visits: d.visits.map(v => ({ clientId: v.clientId || String(v.id), place: v.place, purpose: v.purpose, validatedBy: v.validatedBy, timeIn: withTz(v.timeIn), timeOut: withTz(v.timeOut) })),
                 }));
             setHistory(list);
@@ -414,11 +452,11 @@ const FieldApp = () => {
         if (r.success) {
             setNotice(n => (n && n.type === 'unlinked' ? null : n));
             const d = r.data.day;
-            if (r.data.lunchMinutes) setLunchMin(r.data.lunchMinutes); quietRequest('/dtr/shift-config').then(c => { if (c.success && c.data) { const w = [toMin(c.data.lunchOpen), toMin(c.data.lunchClose)]; setLunchWin(w); localStorage.setItem('fieldLunchWin', JSON.stringify(w)); } });
+            if (r.data.lunchMinutes) setLunchMin(r.data.lunchMinutes); quietRequest('/dtr/shift-config').then(c => { if (c.success && c.data) { const sh = { fieldStart: c.data.fieldStart || '09:00', fieldEnd: c.data.fieldEnd || '18:00', followShift: !!c.data.followShift }; setShift(sh); localStorage.setItem('fieldShift', JSON.stringify(sh)); const w = [toMin(c.data.lunchOpen), toMin(c.data.lunchClose)]; setLunchWin(w); localStorage.setItem('fieldLunchWin', JSON.stringify(w)); } });
             pullHistory();
             updateDay(() => ({
                 date: phDate(),
-                lunchStart: d.lunchStart || null,
+                lunchStart: d.lunchStart || null, stats: dayStats(d),
                 visits: d.visits.map(v => ({ clientId: v.clientId, place: v.place, purpose: v.purpose, validatedBy: v.validatedBy, timeIn: v.timeIn + '+08:00', timeOut: v.timeOut ? v.timeOut + '+08:00' : null })),
             }));
         } else if (UNLINKED.test(r.error || '')) setNotice({ type: 'unlinked' });
@@ -601,10 +639,10 @@ const FieldApp = () => {
     const showLunch = !open && !lunchStarted && phMinutes() >= lunchWin[0] && phMinutes() < lunchWin[1];
     const mins = (v) => Math.max(0, Math.round(((v.timeOut ? +new Date(v.timeOut) : tick) - +new Date(v.timeIn)) / 60000));
     const totalMins = day.visits.reduce((s, v) => s + mins(v), 0);
-    const todayGroup = { date: phDate(), visits: day.visits, lunchStart: day.lunchStart, isToday: true };
+    const todayGroup = { date: phDate(), visits: day.visits, lunchStart: day.lunchStart, stats: day.stats, isToday: true };
     const groups = history.filter(h => h.date !== phDate());
     const flip = (k) => setOpenDates(prev => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
-    const dayMins = (g) => g.visits.reduce((s, v) => s + ((!v.timeOut && !g.isToday) ? 0 : mins(v)), 0);
+    
     const months = [];
     groups.forEach(g => {
         const mk = g.date.slice(0, 7);
@@ -628,26 +666,58 @@ const FieldApp = () => {
                         <span className="block font-medium text-stone-900">{dayLabel(g.date)}</span>
                         <span className="block text-xs text-stone-500">{g.visits.length === 0 ? 'No visits yet' : `${g.visits.length} ${g.visits.length === 1 ? 'visit' : 'visits'}`}</span>
                     </span>
-                    {g.visits.length > 0 && <span className="text-sm text-stone-500">{fmtDur(dayMins(g))} on site</span>}
+                    {g.stats && g.visits.length > 0 && <span className="text-sm text-stone-500">Worked {hm(g.stats.worked)}</span>}
                 </button>
                 {isOpen && (
                     <div className="bg-stone-50 border-t border-stone-100">
                         {g.visits.length === 0 ? <p className="p-4 text-sm text-stone-500">No visits yet. Tap Time in when you arrive.</p> : (
                             <ul className="divide-y divide-stone-100">
-                                {[...g.visits].sort((a, b) => String(a.timeIn).localeCompare(String(b.timeIn))).map((v, idx, arr) => (
-                                    <li key={v.clientId} className="px-4 py-3">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="font-medium text-stone-900">{v.place}</span>
-                                            {!v.timeOut && g.isToday && <span className="text-xs font-semibold text-orange-700 bg-orange-50 rounded-full px-2 py-0.5">Ongoing</span>}
-                                            {!v.timeOut && !g.isToday && <span className="text-xs font-semibold text-red-700 bg-red-50 rounded-full px-2 py-0.5">No time out</span>}
-                                        </div>
-                                        {v.purpose && <div className="text-sm text-stone-600">{v.purpose}</div>}
-                                        <div className="text-sm text-stone-500">{t12(v.timeIn)} to {v.timeOut ? t12(v.timeOut) : (g.isToday ? 'now' : 'missing')}</div>
-                                        {v.validatedBy && <div className="text-xs text-stone-400">Validated by {v.validatedBy}</div>}
-                                        {(() => { const tm = travelMins(g, arr, idx); return tm ? <div className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-sky-700 bg-sky-50 rounded-full px-2 py-1"><Car size={12} /> {fmtDur(tm)} travel to next store</div> : null; })()}
-                                    </li>
-                                ))}
-                                {g.lunchStart && <li className="px-4 py-3 text-sm text-stone-600 flex items-center gap-2"><Coffee size={15} /> Lunch from {t12(g.lunchStart)}</li>}
+                                {(() => {
+                                    const rows = dayRows(g);
+                                    const trav = rows.filter((r) => r.kind === 'travel').reduce((s, r) => s + r.mins, 0);
+                                    return (<>
+                                        <li key="stats" className="px-4 py-3 flex flex-wrap gap-1.5">
+                                            {g.stats && (<>
+                                                <StatChip label="Worked" value={hm(g.stats.worked)} />
+                                                <StatChip label="Late" value={hm(g.stats.late)} tone={g.stats.late ? 'red' : ''} />
+                                                <StatChip label="Undertime" value={hm(g.stats.under)} tone={g.stats.under ? 'red' : ''} />
+                                                <StatChip label="Overtime" value={hm(g.stats.over)} tone={g.stats.over ? 'green' : ''} />
+                                            </>)}
+                                            <StatChip label="Travel" value={hm(trav)} />
+                                        </li>
+                                        {rows.map((r, i) => r.kind === 'travel' ? (
+                                            <li key={'t' + i} className="px-4 py-3 bg-sky-50/70">
+                                                <div className="flex items-center gap-2 font-medium text-sky-800"><Car size={15} /> Travel to {r.toPlace || 'next store'}</div>
+                                                <div className="mt-2 grid grid-cols-4 gap-2">
+                                                    <Cell label="In">{t12(r.from)}</Cell><Cell label="Out">{t12(r.to)}</Cell><Cell label="Time">{hm(r.mins)}</Cell><div />
+                                                </div>
+                                            </li>
+                                        ) : r.kind === 'lunch' ? (
+                                            <li key="lunch" className="px-4 py-3 bg-amber-50/70">
+                                                <div className="flex items-center gap-2 font-medium text-amber-800"><Coffee size={15} /> Lunch break</div>
+                                                <div className="mt-2 grid grid-cols-4 gap-2">
+                                                    <Cell label="In">{t12(r.start)}</Cell><Cell label="Out">{r.end ? t12(r.end) : 'ongoing'}</Cell><Cell label="Time">{r.end ? hm(minsBetween(r.start, r.end)) : ''}</Cell><div />
+                                                </div>
+                                            </li>
+                                        ) : (
+                                            <li key={r.v.clientId} className="px-4 py-3">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="font-medium text-stone-900">{r.v.place}</span>
+                                                    {!r.v.timeOut && g.isToday && <span className="text-xs font-semibold text-orange-700 bg-orange-50 rounded-full px-2 py-0.5">Ongoing</span>}
+                                                    {!r.v.timeOut && !g.isToday && <span className="text-xs font-semibold text-red-700 bg-red-50 rounded-full px-2 py-0.5">No time out</span>}
+                                                </div>
+                                                {r.v.purpose && <div className="text-sm text-stone-600">{r.v.purpose}</div>}
+                                                <div className="mt-2 grid grid-cols-4 gap-2">
+                                                    <Cell label="In">{t12(r.v.timeIn)}</Cell>
+                                                    <Cell label="Out">{r.v.timeOut ? t12(r.v.timeOut) : (g.isToday ? 'now' : 'missing')}</Cell>
+                                                    <Cell label="Time">{r.v.timeOut ? hm(minsBetween(r.v.timeIn, r.v.timeOut)) : ''}</Cell>
+                                                    <Cell label="Shift">{r.v.timeOut ? hm(shiftMins(r.v, shift)) : ''}</Cell>
+                                                </div>
+                                                {r.v.validatedBy && <div className="mt-1 text-xs text-stone-400">Validated by {r.v.validatedBy}</div>}
+                                            </li>
+                                        ))}
+                                    </>);
+                                })()}
                             </ul>
                         )}
                     </div>
@@ -831,7 +901,7 @@ const FieldApp = () => {
                                                 <span className="block font-semibold text-stone-900">{monthLabel(m.key)}</span>
                                                 <span className="block text-xs text-stone-500">{dayWord(visited(mDays))} recorded</span>
                                             </span>
-                                            <span className="text-sm text-stone-500">{fmtDur(mDays.reduce((s, g) => s + dayMins(g), 0))} on site</span>
+                                            <span className="text-sm text-stone-500">Worked {hm(mDays.reduce((s, g) => s + ((g.stats && g.stats.worked) || 0), 0))}</span>
                                         </button>
                                         {mOpen && (
                                             <div className="border-t border-stone-200 bg-stone-50 p-3 space-y-3">
@@ -846,7 +916,7 @@ const FieldApp = () => {
                                                                     <span className="block font-semibold text-stone-900">{cutoffLabel(c.key)}</span>
                                                                     <span className="block text-xs text-stone-500">{dayWord(visited(c.days))} recorded</span>
                                                                 </span>
-                                                                <span className="text-sm text-stone-500">{fmtDur(c.days.reduce((s, g) => s + dayMins(g), 0))} on site</span>
+                                                                <span className="text-sm text-stone-500">Worked {hm(c.days.reduce((s, g) => s + ((g.stats && g.stats.worked) || 0), 0))}</span>
                                                             </button>
                                                             {cOpen && <div className="border-t border-stone-200 divide-y divide-stone-100">{c.days.map(renderDay)}</div>}
                                                         </div>
