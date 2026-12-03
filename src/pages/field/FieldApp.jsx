@@ -1257,14 +1257,14 @@ const FieldApp = () => {
                                 <div className="font-bold text-stone-900 whitespace-nowrap" style={{ fontSize: Math.max(10, Math.min(15, Math.floor(180 / (String(me?.fullName || name).length * 0.5)))) }}>{me?.fullName || name}</div>
                                 <div className="text-xs text-orange-700 mt-0.5">{me?.designation || 'Field worker'}</div>
                             </div>
-                            <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="p-2 -mr-2 rounded-lg text-stone-500 active:bg-orange-100"><X size={20} /></button>
+                            
                         </div>
                         <div className="flex-1 p-3 space-y-1">
                             <button type="button" onClick={() => { setMenu(false); setScreen('history'); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-stone-800 active:bg-stone-100"><History size={20} className="text-stone-500" /> History</button>
                             <button type="button" onClick={() => { setMenu(false); setScreen('leave'); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-stone-800 active:bg-stone-100"><CalendarDays size={20} className="text-stone-500" /> Leave</button>
                         </div>
                         <div className="p-3 border-t border-stone-200" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                            <button type="button" onClick={() => { setMenu(false); setAskLogout(true); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-red-600 active:bg-red-50"><LogOut size={20} /> Log out</button>
+                            <div className="flex items-center gap-2"><button type="button" onClick={() => { setMenu(false); setAskLogout(true); }} className="flex-1 min-w-0 flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-red-600 active:bg-red-50"><LogOut size={20} /> Log out</button><button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="w-10 h-10 mr-3 flex-shrink-0 rounded-full border border-stone-300 bg-white text-stone-600 flex items-center justify-center active:bg-stone-100"><ChevronLeft size={20} /></button></div>
                         </div>
                     </nav>
                 </div>
