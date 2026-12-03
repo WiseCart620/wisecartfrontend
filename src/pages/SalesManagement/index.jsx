@@ -306,7 +306,7 @@ const SalesManagement = () => {
           productName: p.productName,
           companySku: p.companySku || null,
           variationDisplay: p.variation ? (p.variation.combinationDisplay || `${p.variation.variationType}: ${p.variation.variationValue}`) : null,
-          upc: p.variation?.upc || null,
+          upc: p.variation?.upc || p.upc || null,
           totalQuantity: p.totalQuantity,
           unitCost: p.totalAmount / p.totalQuantity,
           totalAmount: p.totalAmount,
