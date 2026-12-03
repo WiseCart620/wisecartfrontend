@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { CheckCircle2, XCircle, CalendarDays, Plus, Menu, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, History, CameraOff, Download } from 'lucide-react';
+import { CheckCircle2, XCircle, CalendarDays, Plus, Menu, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, ChevronUp, History, CameraOff, Download } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { registerPlugin, CapacitorHttp } from '@capacitor/core';
@@ -422,6 +422,15 @@ const LeaveScreen = ({ onBack }) => {
     const [formErr, setFormErr] = useState('');
     const [busy, setBusy] = useState(false);
     const year = from.slice(0, 4);
+    // back to top button once the page is scrolled down
+    const [showTop, setShowTop] = useState(false);
+    useEffect(() => {
+        const onScroll = () => setShowTop((window.scrollY || document.documentElement.scrollTop) > 300);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+    const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const loadList = useCallback(async () => {
         const r = await quietRequest('/my-leave');
@@ -578,6 +587,14 @@ const LeaveScreen = ({ onBack }) => {
                     <Btn className="w-full py-4" loading={busy} disabled={!opt || total <= 0} onClick={submit}>Send request</Btn>
                     <p className="text-xs text-stone-500 text-center">Your request goes to HR for approval. After it is approved it shows in your DTR.</p>
                 </>
+            )}
+
+            {showTop && (
+                <button type="button" onClick={toTop} aria-label="Back to top"
+                    className="fixed right-4 z-30 w-12 h-12 rounded-full bg-orange-600 text-white shadow-lg flex items-center justify-center active:bg-orange-700"
+                    style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
+                    <ChevronUp size={24} />
+                </button>
             )}
         </div>
     );
