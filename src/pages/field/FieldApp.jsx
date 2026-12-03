@@ -5,6 +5,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { registerPlugin, CapacitorHttp } from '@capacitor/core';
 import { quietRequest } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import EmployeeAvatar from '../../components/payroll/EmployeeAvatar';
 
 const PH = 'Asia/Manila';
 const phDate = () => new Date().toLocaleDateString('en-CA', { timeZone: PH });
@@ -604,6 +605,22 @@ const FieldApp = () => {
     const [askLogout, setAskLogout] = useState(false); const [menu, setMenu] = useState(false); const [alarm, setAlarm] = useState(null);
     const [lunchMin, setLunchMin] = useState(60); const [shift, setShift] = useState(loadShift); const [update, setUpdate] = useState(null); const [nativeBuild, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
+    // ---- who is logged in: full name (with middle name), photo and position from the employee entry
+    const [me, setMe] = useState(() => { try { return JSON.parse(localStorage.getItem(`fieldMe:${uid}`) || 'null'); } catch { return null; } });
+    useEffect(() => {
+        let gone = false;
+        (async () => {
+            const id = user?.employeeId;
+            const r = await quietRequest(id ? `/employees/${id}` : '/employees');
+            if (gone || !r.success) return;
+            const e = Array.isArray(r.data) ? (r.data.length === 1 ? r.data[0] : null) : r.data;
+            if (!e || !e.fullName) return;
+            const m = { fullName: e.fullName, designation: e.designation || '', photoUrl: e.photoUrl || '' };
+            setMe(m);
+            try { localStorage.setItem(`fieldMe:${uid}`, JSON.stringify(m)); } catch { /* ignore */ }
+        })();
+        return () => { gone = true; };
+    }, [uid, user?.employeeId]);
     // ---- leave decisions: show a modal once when a request is approved or rejected
     const [leaveNotes, setLeaveNotes] = useState([]);
     const checkLeave = useCallback(async () => {
@@ -1216,9 +1233,10 @@ const FieldApp = () => {
                     <div className={`absolute inset-0 bg-stone-900/50 transition-opacity duration-300 ease-out ${menu ? 'opacity-100' : 'opacity-0'}`} />
                     <nav className={`relative w-72 max-w-[80%] h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
                         <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
+                            <EmployeeAvatar name={me?.fullName || name} photoUrl={me?.photoUrl} size={48} />
                             <div className="min-w-0 flex-1">
-                                <div className="text-lg font-bold text-stone-900 break-words">{name}</div>
-                                <div className="text-xs text-orange-700 mt-0.5">Field worker</div>
+                                <div className="text-lg font-bold text-stone-900 break-words">{me?.fullName || name}</div>
+                                <div className="text-xs text-orange-700 mt-0.5">{me?.designation || 'Field worker'}</div>
                             </div>
                             <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="p-2 -mr-2 rounded-lg text-stone-500 active:bg-orange-100"><X size={20} /></button>
                         </div>

@@ -11,8 +11,7 @@ const EmployeeAvatar = ({ name = '', photoUrl, size = 32 }) => {
   );
   if (!photoUrl) return fallback;
   return (
-    <SecureImage path={photoUrl} alt={name} fallback={fallback}
-      className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
+    <div style={box} className="rounded-full overflow-hidden flex-shrink-0"><SecureImage path={photoUrl} alt={name} fallback={fallback} className="w-full h-full object-cover" /></div>
   );
 };
 
