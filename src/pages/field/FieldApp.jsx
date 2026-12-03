@@ -591,12 +591,12 @@ const LeaveScreen = ({ onBack }) => {
 
             {showTop && (
                 <button type="button" onClick={toTop} aria-label="Back to top"
-                    className="fixed right-4 z-30 px-3 py-2 rounded-2xl bg-orange-600 text-white shadow-lg flex flex-col items-center gap-1 active:bg-orange-700"
-                    style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}>
-                    <span className="w-9 h-9 rounded-full border-2 border-white flex items-center justify-center">
-                        <ChevronUp size={22} strokeWidth={3} />
+                    className="fixed right-4 z-30 flex flex-col items-center gap-1 text-orange-600 active:text-orange-800"
+                    style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.25))' }}>
+                    <span className="w-10 h-10 rounded-full border-[3px] border-orange-600 flex items-center justify-center">
+                        <ChevronUp size={24} strokeWidth={3} />
                     </span>
-                    <span className="text-[10px] font-bold tracking-wide uppercase leading-none">Back to top</span>
+                    <span className="text-[10px] font-extrabold tracking-wide uppercase leading-none">Back to top</span>
                 </button>
             )}
         </div>
@@ -1250,12 +1250,12 @@ const FieldApp = () => {
             {(
                 <div className={`fixed inset-0 z-[45] flex ${menu ? '' : 'pointer-events-none'}`} onClick={() => setMenu(false)} aria-hidden={!menu}>
                     <div className={`absolute inset-0 bg-stone-900/50 transition-opacity duration-300 ease-out ${menu ? 'opacity-100' : 'opacity-0'}`} />
-                    <nav className={`relative w-72 max-w-[80%] h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
+                    <nav className={`relative w-[88vw] max-w-sm h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
                         <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
                             <EmployeeAvatar name={me?.fullName || name} photoUrl={me?.photoUrl} size={48} />
                             <div className="min-w-0 flex-1">
-                                <div className="text-base font-bold text-stone-900 truncate">{me?.fullName || name}</div>
-                                <div className="text-xs text-orange-700 mt-0.5 truncate">{me?.designation || 'Field worker'}</div>
+                                <div className="text-base font-bold text-stone-900 whitespace-nowrap">{me?.fullName || name}</div>
+                                <div className="text-xs text-orange-700 mt-0.5 whitespace-nowrap">{me?.designation || 'Field worker'}</div>
                             </div>
                             <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="p-2 -mr-2 rounded-lg text-stone-500 active:bg-orange-100"><X size={20} /></button>
                         </div>
