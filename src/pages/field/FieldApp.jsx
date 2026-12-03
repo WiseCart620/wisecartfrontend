@@ -1254,7 +1254,7 @@ const FieldApp = () => {
                         <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
                             <EmployeeAvatar name={me?.fullName || name} photoUrl={me?.photoUrl} size={48} />
                             <div className="min-w-0 flex-1">
-                                <div className="text-lg font-bold text-stone-900 break-words">{me?.fullName || name}</div>
+                                <div className="font-bold text-stone-900 whitespace-nowrap" style={{ fontSize: Math.max(10, Math.min(15, Math.floor(180 / (String(me?.fullName || name).length * 0.5)))) }}>{me?.fullName || name}</div>
                                 <div className="text-xs text-orange-700 mt-0.5">{me?.designation || 'Field worker'}</div>
                             </div>
                             <button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="p-2 -mr-2 rounded-lg text-stone-500 active:bg-orange-100"><X size={20} /></button>
