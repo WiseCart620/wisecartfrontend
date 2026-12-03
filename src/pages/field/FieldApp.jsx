@@ -55,10 +55,13 @@ const dayRows = (g) => {
     return rows.sort((a, b) => a.at - b.at);
 };
 const StatChip = ({ label, value, tone }) => (
-    <span className={`px-2 py-1 rounded-lg text-xs font-medium ${tone === 'red' ? 'bg-red-50 text-red-700' : tone === 'green' ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-stone-700 border border-stone-200'}`}>{label} {value}</span>
+    <span className={`px-1.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 ${tone === 'red' ? 'bg-red-50 text-red-700' : tone === 'green' ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-stone-700 border border-stone-200'}`}>{label} {value}</span>
 );
 const Cell = ({ label, children }) => (
     <div><div className="text-[10px] uppercase tracking-wide text-stone-400">{label}</div><div className="text-sm font-medium text-stone-800">{children}</div></div>
+);
+const HistoryBtn = ({ onClick }) => (
+    <button type="button" onClick={onClick} aria-label="View history" className="absolute top-3.5 right-4 p-2 rounded-full bg-stone-100 text-stone-600 active:bg-stone-200"><History size={18} /></button>
 );
 const EMPTY = { place: '', purpose: '', validatedBy: '' }; const toMin = (s) => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 
@@ -676,12 +679,13 @@ const FieldApp = () => {
                                     const rows = dayRows(g);
                                     const trav = rows.filter((r) => r.kind === 'travel').reduce((s, r) => s + r.mins, 0);
                                     return (<>
-                                        <li key="stats" className="px-4 py-3 flex flex-wrap gap-1.5">
+                                        <li key="stats" className="px-4 py-3 flex flex-nowrap gap-1 overflow-x-auto">
                                             {g.stats && (<>
                                                 <StatChip label="Worked" value={hm(g.stats.worked)} />
                                                 <StatChip label="Late" value={hm(g.stats.late)} tone={g.stats.late ? 'red' : ''} />
+                                                {(() => { const l = rows.find((r) => r.kind === 'lunch'); const late = l && l.end ? Math.max(0, minsBetween(l.start, l.end) - lunchMin) : 0; return late > 0 ? <StatChip label="Late lunch" value={hm(late)} tone="red" /> : null; })()}
                                                 <StatChip label="Undertime" value={hm(g.stats.under)} tone={g.stats.under ? 'red' : ''} />
-                                                <StatChip label="Overtime" value={hm(g.stats.over)} tone={g.stats.over ? 'green' : ''} />
+                                                
                                             </>)}
                                             <StatChip label="Travel" value={hm(trav)} />
                                         </li>
@@ -789,15 +793,17 @@ const FieldApp = () => {
                 <div className="flex-1 min-h-0 flex flex-col">
                     <div className="shrink-0 px-4 pt-4 pb-3 space-y-3 bg-stone-50 border-b border-stone-200">
                         {open ? (
-                        <div className="bg-white rounded-2xl border border-orange-200 p-5">
+                        <div className="relative bg-white rounded-2xl border border-orange-200 p-5">
+                            <HistoryBtn onClick={() => setScreen('history')} />
                             <div className="text-sm font-medium text-orange-700">You are at</div>
-                            <div className="text-2xl font-bold text-stone-900 mt-0.5">{open.place}</div>
+                            <div className="text-2xl font-bold text-stone-900 mt-0.5 pr-10">{open.place}</div>
                             <div className="text-stone-600 mt-1">{open.purpose}</div>
                             <div className="text-sm text-stone-500 mt-3">Timed in at {t12(open.timeIn)}. On site for {fmtDur(mins(open))}.</div>
                             <Btn className="mt-5 w-full py-4" onClick={() => { setFormError(''); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
                         </div>
                     ) : onLunch ? (
-                        <div className={`rounded-2xl px-5 py-8 border text-center ${lunchOver ? 'bg-red-50 border-red-300' : lunchWarn ? 'bg-amber-50 border-amber-300 animate-pulse' : 'bg-orange-50 border-orange-200'}`}>
+                        <div className={`relative rounded-2xl px-5 py-8 border text-center ${lunchOver ? 'bg-red-50 border-red-300' : lunchWarn ? 'bg-amber-50 border-amber-300 animate-pulse' : 'bg-orange-50 border-orange-200'}`}>
+                            <HistoryBtn onClick={() => setScreen('history')} />
                             <div className="font-semibold text-stone-900 flex items-center justify-center gap-2"><Coffee size={20} /> Lunch break since {t12(day.lunchStart)}</div>
                             <div className={`mt-5 text-7xl font-extrabold tabular-nums tracking-tight ${lunchOver ? 'text-red-600' : lunchWarn ? 'text-amber-600' : 'text-orange-700'}`}>{lunchOver ? '+' : ''}{lunchClock}</div>
                             <div className={`mt-3 text-base ${lunchOver ? 'text-red-700 font-semibold' : lunchWarn ? 'text-amber-800 font-semibold' : 'text-stone-600'}`}>
@@ -806,14 +812,15 @@ const FieldApp = () => {
                             <Btn className="mt-6 w-full py-4" onClick={() => setScreen('camera')}><Camera size={20} /> Time in</Btn>
                         </div>
                     ) : (
-                        <div className="bg-white rounded-2xl border border-stone-200 p-6 text-center">
+                        <div className="relative bg-white rounded-2xl border border-stone-200 p-6 text-center">
+                            <HistoryBtn onClick={() => setScreen('history')} />
                             <div className="text-lg font-bold text-stone-900">Ready for your next visit</div>
                             <p className="text-sm text-stone-500 mt-1">Take a photo at the store. Your location is added automatically.</p>
                             <Btn className="mt-5 w-full py-4 text-lg" onClick={() => setScreen('camera')}><Camera size={22} /> Time in</Btn>
                         </div>
                     )}
                         {showLunch && <Btn variant="soft" className="w-full" loading={busy?.k === 'lunch'} onClick={startLunch}><Coffee size={20} /> Start lunch break</Btn>}
-                        <Btn variant="ghost" className="w-full" onClick={() => setScreen('history')}><History size={18} /> View history</Btn>
+                        
                     </div>
                     <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-10 space-y-4">
                         {failed.length > 0 && (
