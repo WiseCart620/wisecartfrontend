@@ -993,12 +993,11 @@ const FieldApp = () => {
                     <button type="button" onClick={() => setMenu(true)} aria-label="Menu" className="p-2 -ml-2 rounded-lg text-stone-700 active:bg-stone-100"><Menu size={24} /></button>
                     <div className="min-w-0 flex-1">
                         <div className="font-semibold text-stone-900 truncate">WiseCart Field</div>
-                        <div className="text-xs text-stone-500">{new Date().toLocaleDateString('en-PH', { timeZone: PH, weekday: 'long', month: 'long', day: 'numeric' })}{isNative() ? ` · App ${nativeBuild ?? '...'} · Web ${APP_BUILD}` : ''}</div>
+                        <div className="text-xs text-stone-500">{new Date().toLocaleDateString('en-PH', { timeZone: PH, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
                     </div>
                     <span className={`flex items-center gap-1 text-xs font-medium ${online ? 'text-emerald-700' : 'text-orange-700'}`}>
                         {online ? <Wifi size={15} /> : <WifiOff size={15} />}{online ? 'Online' : 'Offline'}
                     </span>
-                    <button type="button" onClick={() => setAskLogout(true)} aria-label="Log out" className="p-2 rounded-lg text-stone-500 active:bg-stone-100"><LogOut size={20} /></button>
                 </div>
                 {(!online || active > 0) && (
                     <div className="px-4 py-2 bg-orange-50 border-t border-orange-100 text-xs text-orange-900 flex items-center justify-between gap-2">
@@ -1212,10 +1211,10 @@ const FieldApp = () => {
                     </div>
                 </div>
             )}
-            {menu && (
-                <div className="fixed inset-0 z-[45] flex" onClick={() => setMenu(false)}>
-                    <div className="absolute inset-0 bg-stone-900/50" />
-                    <nav className="relative w-72 max-w-[80%] h-full bg-white shadow-2xl flex flex-col" onClick={(e) => e.stopPropagation()}>
+            {(
+                <div className={`fixed inset-0 z-[45] flex ${menu ? '' : 'pointer-events-none'}`} onClick={() => setMenu(false)} aria-hidden={!menu}>
+                    <div className={`absolute inset-0 bg-stone-900/50 transition-opacity duration-300 ease-out ${menu ? 'opacity-100' : 'opacity-0'}`} />
+                    <nav className={`relative w-72 max-w-[80%] h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
                         <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
                             <div className="min-w-0 flex-1">
                                 <div className="text-lg font-bold text-stone-900 break-words">{name}</div>
