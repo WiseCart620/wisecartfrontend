@@ -382,7 +382,7 @@ const InvoiceReportModal = ({
                   </div>
                 </label>
               <div className="absolute right-3 top-0 w-[36%]">
-                <div className="mb-4 mt-3 text-[11px] font-medium text-gray-700">Prepared by:</div>
+                <div className="mb-4 mt-3 text-[11px] text-gray-700 print-visible">Prepared by:</div>
                 <div className="border-b border-gray-900 mt-1 w-full flex items-end h-0">
                   <input
                     type="text"
