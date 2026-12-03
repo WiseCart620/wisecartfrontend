@@ -627,8 +627,7 @@ const FieldApp = () => {
     useEffect(() => {
         let gone = false;
         (async () => {
-            const id = user?.employeeId;
-            const r = await quietRequest(id ? `/employees/${id}` : '/employees');
+            const r = await quietRequest('/dtr/my/profile');
             if (gone || !r.success) return;
             const e = Array.isArray(r.data) ? (r.data.length === 1 ? r.data[0] : null) : r.data;
             if (!e || !e.fullName) return;
