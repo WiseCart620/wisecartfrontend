@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Download, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import { api } from '../../../../../services/api';
 import { downloadRecoveredSchedule } from '../exports/bir2550qRecoveredSchedule';
+import Pagination from '../bir2550qPagination';
 import { s, Field, Btn, Text, Num, Modal, useFilters, inRange, includesText, qInfo, money, today, n } from '../bir2550qShared';
 
 const emptyRecovered = () => ({ dateCollected: today(), clientName: '', invoiceNumber: '', invoiceDate: '', amountCollected: null, recoveredAmount: null, totalSales: null, withholdingTax: null, rebates: null, remarks: '' });
@@ -9,6 +10,24 @@ const recoveredFilters = { q: '', from: '', to: '' };
 const recBase = (a) => n(a) / 1.12;
 const recVat = (a) => (n(a) * 12) / 112;
 const recAmount = (r) => (r.recoveredAmount !== null && r.recoveredAmount !== undefined && r.recoveredAmount !== '' && n(r.recoveredAmount) !== 0 ? n(r.recoveredAmount) : n(r.amountCollected));
+const NF = new Intl.NumberFormat('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (v) => NF.format(n(v));
+
+const REC_CSS = `
+  .rec-root { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .rec-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 4px 0 6px; overflow-x: auto; flex-shrink: 0; white-space: nowrap; }
+  .rec-bar label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #6b7280; }
+  .rec-search { flex: 1 1 160px; min-width: 120px; }
+  .rec-note { font-size: 11px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 4px; flex-shrink: 0; }
+  .rec-card { flex: 1; min-height: 0; overflow: auto; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+  .rec-table { width: 100%; min-width: 1250px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 12px; }
+  .rec-table th, .rec-table td { padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+  .rec-table th { position: sticky; top: 0; z-index: 3; background: #f9fafb; font-size: 11px; font-weight: 600; color: #374151; white-space: normal; line-height: 1.2; text-align: left; border-bottom: 1px solid #e5e7eb; }
+  .rec-table .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .rec-table th.n { text-align: right; }
+  .rec-table tr.band td { background: #f3f4f6; font-weight: 700; }
+  .rec-table tfoot td { position: sticky; bottom: 0; z-index: 3; background: #f9fafb; font-weight: 600; border-top: 1px solid #e5e7eb; border-bottom: none; }
+`;
 
 const CollectionsCell = ({ items, total, vat, base, locked, onEdit, onDelete }) => {
   const [hover, setHover] = useState(false);
@@ -59,11 +78,11 @@ const CollectionsCell = ({ items, total, vat, base, locked, onEdit, onDelete }) 
         onMouseLeave={() => setHover(false)}
         onClick={() => { place(); setPinned((p) => !p); }}
         title="Click to pin the breakdown"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', color: 'inherit', fontVariantNumeric: 'tabular-nums' }}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', color: 'inherit', fontVariantNumeric: 'tabular-nums' }}
       >
-        <span style={{ borderBottom: '1px dashed #9ca3af' }}>{money(total)}</span>
-        <span style={{ fontSize: 10, color: '#6b7280', background: '#f3f4f6', borderRadius: 999, padding: '1px 6px' }}>{items.length}</span>
-        <ChevronDown size={12} style={{ transition: 'transform .15s', transform: pinned ? 'rotate(180deg)' : 'none' }} />
+        <span style={{ borderBottom: '1px dashed #9ca3af' }}>{fmt(total)}</span>
+        <span style={{ fontSize: 10, color: '#6b7280', background: '#f3f4f6', borderRadius: 999, padding: '0 5px' }}>{items.length}</span>
+        <ChevronDown size={11} style={{ transition: 'transform .15s', transform: pinned ? 'rotate(180deg)' : 'none' }} />
       </button>
 
       {show && (
@@ -117,6 +136,17 @@ const CollectionsCell = ({ items, total, vat, base, locked, onEdit, onDelete }) 
     </>
   );
 };
+
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const has = (v) => v !== null && v !== undefined && v !== '';
+// [label, width %, right-aligned]
+const COLS = [
+  ['Month', 5, false], ['Client', 11, false], ['Invoice date', 6.5, false], ['Invoice #', 5, false],
+  ['Total sales', 6.5, true], ['Vatable sales', 6.5, true], ['Output VAT', 6, true], ['Withholding tax', 5.5, true],
+  ['Accounts receivable', 6.5, true], ['CLP 1%', 3, true], ['Amount to be collected', 6.5, true], ['Rebates (deductions)', 5, true],
+  ['Amount collected', 8, true], ['Date collected', 6.5, false], ['Output VAT on recovered', 6, true], ['Vatable sales on recovered', 6.5, true],
+];
+
 const RecoveredTab = ({ data, bir }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyRecovered());
@@ -128,6 +158,8 @@ const RecoveredTab = ({ data, bir }) => {
   const [found, setFound] = useState([]);
   const [looked, setLooked] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
 
   const unwrap = (r) => {
     let x = r && r.data !== undefined ? r.data : r;
@@ -172,14 +204,15 @@ const RecoveredTab = ({ data, bir }) => {
 
   useEffect(() => { setYr(bir.year); setQt(bir.quarter); }, [bir.year, bir.quarter]);
 
-
   useEffect(() => {
     let alive = true;
     api.get(`/bir/2550q/recovered/all${scopeQs()}`)
       .then((r) => { if (alive) setList(unwrap(r)); })
       .catch(() => { if (alive) setList([]); });
     return () => { alive = false; };
-  }, [yr, qt, data]);
+  }, [yr, qt, data]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { setPage(1); }, [f.q, f.from, f.to, yr, qt, pageSize]);
 
   const openNew = () => { setForm(emptyRecovered()); setFound([]); setLooked(false); setOpen(true); };
   const openEdit = (r) => { setForm({ ...r, invoiceDate: r.invoiceDate || '' }); setFound([]); setLooked(false); setOpen(true); };
@@ -195,37 +228,26 @@ const RecoveredTab = ({ data, bir }) => {
     includesText(f.q, r.clientName, r.invoiceNumber, r.remarks)),
   [list, f]);
 
-  const sums = useMemo(() => rows.reduce(
-    (a, r) => ({ collected: a.collected + n(r.amountCollected), recovered: a.recovered + recAmount(r) }),
-    { collected: 0, recovered: 0 }), [rows]);
-
-  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const has = (v) => v !== null && v !== undefined && v !== '';
-  const heads = ['Month', 'Client', 'Invoice date', 'Invoice #', 'Total sales', 'Vatable sales', 'Output VAT', 'Withholding tax',
-    'Accounts receivable', 'CLP 1%', 'Amount to be collected', 'Rebates (deductions)', 'Amount collected', 'Date collected',
-    'Output VAT on recovered', 'Vatable sales on recovered', ''];
-  const textHeads = ['Month', 'Client', 'Invoice date', 'Invoice #', 'Date collected', ''];
-
   const fye = data.fiscalYearEndMonth || 12;
   const groupByQuarter = yr === 'ALL' || qt === 'ALL';
 
   const groups = useMemo(() => {
     const map = new Map();
-    const list = [];
+    const out = [];
     rows.forEach((r) => {
       const no = (r.invoiceNumber || '').trim();
       const qi = groupByQuarter ? qInfo(r.dateCollected, fye) : null;
       const base = no ? `${(r.clientName || '').trim().toLowerCase()}|${no}` : `id:${r.id}`;
       const key = (qi ? `${qi.key}|` : '') + base;
       let g = map.get(key);
-      if (!g) { g = { first: r, items: [], _q: qi }; map.set(key, g); list.push(g); }
+      if (!g) { g = { first: r, items: [], _q: qi }; map.set(key, g); out.push(g); }
       g.items.push(r);
     });
-    list.sort((a, b) =>
+    out.sort((a, b) =>
       (a._q && b._q ? b._q.key.localeCompare(a._q.key) : 0) ||
       String(a.first.invoiceDate || '9999').localeCompare(String(b.first.invoiceDate || '9999')) ||
       String(a.first.invoiceNumber || '').localeCompare(String(b.first.invoiceNumber || '')));
-    return list.map((g) => {
+    return out.map((g) => {
       const inv = g.items.find((x) => has(x.totalSales)) || g.first;
       const d = g.first.invoiceDate || '';
       const hasTotal = has(inv.totalSales);
@@ -256,118 +278,121 @@ const RecoveredTab = ({ data, bir }) => {
 
   const gsum = (k) => groups.reduce((a, g) => a + (k === 'collected' || k.startsWith('rec') || g.hasTotal ? g[k] : 0), 0);
 
+  const pageCount = Math.max(1, Math.ceil(groups.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const pageGroups = groups.slice((safePage - 1) * pageSize, safePage * pageSize);
+
   return (
-    <>
-      <div style={{ ...s.card, ...s.toolbar }}>
-        <div style={{ flex: '1 1 220px' }}>
-          <Field label="Search"><Text placeholder="Client, invoice #, remarks" value={f.q} onChange={setFilter('q')} /></Field>
-        </div>
-        <Field label="Year">
-          <select style={s.input} value={yr} onChange={(e) => setYr(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}>
+    <div className="rec-root">
+      <style>{REC_CSS}</style>
+
+      <div className="rec-bar">
+        <input className="bir-in rec-search" placeholder="Search client, invoice #, remarks" value={f.q} onChange={(e) => setFilter('q')(e.target.value)} />
+        <label>Year
+          <select className="bir-in" value={yr} onChange={(e) => setYr(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}>
             <option value="ALL">All years</option>
             {yearOpts.map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
-        </Field>
-        <Field label="Quarter">
-          <select style={s.input} value={yr === 'ALL' ? 'ALL' : qt} disabled={yr === 'ALL'} onChange={(e) => setQt(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}>
+        </label>
+        <label>Quarter
+          <select className="bir-in" value={yr === 'ALL' ? 'ALL' : qt} disabled={yr === 'ALL'} onChange={(e) => setQt(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}>
             <option value="ALL">All quarters</option>
             {[1, 2, 3, 4].map((q) => <option key={q} value={q}>Q{q}</option>)}
           </select>
-        </Field>
-        <div style={{ display: 'none' }}>
-        </div>
-        <Field label="From"><Text type="date" value={f.from} onChange={setFilter('from')} /></Field>
-        <Field label="To"><Text type="date" value={f.to} onChange={setFilter('to')} /></Field>
-        {active && <Btn onClick={reset}><X size={14} /> Clear filters</Btn>}
-        <div style={{ marginLeft: 'auto' }}>
-          
-          <Btn disabled={!(data.recoveredReceivables || []).length} onClick={() => downloadRecoveredSchedule({ rows: data.recoveredReceivables || [], companyName: data.taxpayer?.registeredName, periodStart: data.periodStart, periodEnd: data.periodEnd, year: bir.year, quarter: bir.quarter })}><Download size={14} /> Download schedule</Btn>{' '}
-          <Btn primary disabled={locked} onClick={openNew}><Plus size={14} /> Add recovered receivable</Btn>
+        </label>
+        <label>From <input type="date" className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
+        <label>To <input type="date" className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
+        {active && <Btn style={{ padding: '4px 8px', fontSize: 12 }} onClick={reset}><X size={13} /> Clear</Btn>}
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>
+          <Btn style={{ padding: '4px 10px', fontSize: 12, whiteSpace: 'nowrap' }} disabled={!(data.recoveredReceivables || []).length}
+            onClick={() => downloadRecoveredSchedule({ rows: data.recoveredReceivables || [], companyName: data.taxpayer?.registeredName, periodStart: data.periodStart, periodEnd: data.periodEnd, year: bir.year, quarter: bir.quarter })}>
+            <Download size={13} /> Download schedule
+          </Btn>
+          <Btn primary style={{ padding: '4px 10px', fontSize: 12, whiteSpace: 'nowrap' }} disabled={locked} onClick={openNew}><Plus size={13} /> Add recovered receivable</Btn>
         </div>
       </div>
 
-      <div className="bir-wrap" style={{ ...s.card, overflowX: 'auto' }}>
-        <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>
-          Receivables from earlier quarters that were collected in this quarter. Output VAT on recovered = net amount recovered x 12/112. A negative amount reverses a payment. CLP 1% is not stored yet, so it shows as a dash. Showing {rows.length} of {list.length} entries.
-        </div>
-        <table style={{ ...s.fixed, tableLayout: 'auto', minWidth: 2100 }}>
+      <div className="rec-note" title="Receivables from earlier quarters that were collected in this quarter. Output VAT on recovered = net amount recovered x 12/112. A negative amount reverses a payment. CLP 1% is not stored yet, so it shows as a dash.">
+        Receivables from earlier quarters collected in this period. Output VAT on recovered = net recovered x 12/112. Negative amount = reversal. Amounts in PHP.
+      </div>
+
+      <div className="rec-card bir-wrap">
+        <table className="rec-table">
+          <colgroup>{COLS.map(([h, w]) => <col key={h} style={{ width: `${w}%` }} />)}</colgroup>
           <thead>
-            <tr>{heads.map((h, i) => <th key={i} title={h} style={{ ...s.th, whiteSpace: 'normal', ...(textHeads.includes(h) ? {} : s.num), ...(h === 'Date collected' ? { paddingLeft: 32 } : {}), ...(h === 'Amount collected' ? { paddingRight: 16 } : {}) }}>{h}</th>)}</tr>
+            <tr>{COLS.map(([h, , r]) => <th key={h} title={h} className={r ? 'n' : ''}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {groups.length === 0 && (
-              <tr><td style={s.td} colSpan={heads.length}>No recovered receivables for this quarter.</td></tr>
+              <tr><td colSpan={COLS.length}>No recovered receivables for this quarter.</td></tr>
             )}
-            {groups.map((g, gi) => (
-              <React.Fragment key={`g${gi}`}>
-              {g._q && (gi === 0 || groups[gi - 1]._q.label !== g._q.label) && (
-                <tr style={{ background: '#f3f4f6', fontWeight: 700 }}>
-                  <td style={s.td} colSpan={12}>{g._q.label}</td>
-                  <td style={{ ...s.td, ...s.num, paddingRight: 16 }}>{money(qSums[g._q.label].collected)}</td>
-                  <td style={s.td} />
-                  <td style={{ ...s.td, ...s.num }}>{money(qSums[g._q.label].recVat)}</td>
-                  <td style={{ ...s.td, ...s.num }}>{money(qSums[g._q.label].recBase)}</td>
-                  <td style={s.td} />
-                </tr>
-              )}
-              {(() => {
-              const gt = { ...s.td, verticalAlign: 'middle' };
-              const gn = { ...gt, ...s.num };
-              const nz = (v) => (g.hasTotal && Math.abs(v) > 0.004 ? money(v) : '');
+            {pageGroups.map((g, gi) => {
+              const nz = (v) => (g.hasTotal && Math.abs(v) > 0.004 ? fmt(v) : '');
               const lastDate = g.items.reduce((m, x) => (String(x.dateCollected || '') > m ? String(x.dateCollected) : m), '');
+              const showBand = g._q && (gi === 0 || pageGroups[gi - 1]._q.label !== g._q.label);
               return (
-                <tr key={`row-${gi}`}>
-                  <td style={gt}>{g.month}</td>
-                  <td style={gt}>{g.first.clientName}</td>
-                  <td style={gt}>{g.first.invoiceDate}</td>
-                  <td style={gt}>{g.first.invoiceNumber}</td>
-                  <td style={gn}>{nz(g.total)}</td>
-                  <td style={gn}>{nz(g.vatable)}</td>
-                  <td style={gn}>{nz(g.outVat)}</td>
-                  <td style={gn}>{nz(g.wht)}</td>
-                  <td style={gn}>{nz(g.ar)}</td>
-                  <td style={gn}>{g.hasTotal ? '-' : ''}</td>
-                  <td style={gn}>{nz(g.atbc)}</td>
-                  <td style={gn}>{nz(g.rebate)}</td>
-                  <td style={{ ...gn, paddingRight: 16 }}>
-                    <CollectionsCell
-                      items={g.items}
-                      total={g.collected}
-                      vat={g.recVat}
-                      base={g.recBase}
-                      locked={locked}
-                      onEdit={openEdit}
-                      onDelete={(x) => window.confirm('Delete this entry?') && bir.deleteRecovered(x.id)}
-                    />
-                  </td>
-                  <td style={{ ...gt, paddingLeft: 32 }}>{lastDate}{g.items.length > 1 ? <span style={{ fontSize: 10, color: '#6b7280' }}> (latest)</span> : null}</td>
-                  <td style={gn}>{money(g.recVat)}</td>
-                  <td style={gn}>{money(g.recBase)}</td>
-                  <td style={s.td} />
-                </tr>
+                <React.Fragment key={`g${safePage}-${gi}`}>
+                  {showBand && (
+                    <tr className="band">
+                      <td colSpan={12}>{g._q.label}</td>
+                      <td className="n">{fmt(qSums[g._q.label].collected)}</td>
+                      <td />
+                      <td className="n">{fmt(qSums[g._q.label].recVat)}</td>
+                      <td className="n">{fmt(qSums[g._q.label].recBase)}</td>
+                    </tr>
+                  )}
+                  <tr>
+                    <td>{g.month}</td>
+                    <td title={g.first.clientName}>{g.first.clientName}</td>
+                    <td>{g.first.invoiceDate}</td>
+                    <td title={g.first.invoiceNumber}>{g.first.invoiceNumber}</td>
+                    <td className="n">{nz(g.total)}</td>
+                    <td className="n">{nz(g.vatable)}</td>
+                    <td className="n">{nz(g.outVat)}</td>
+                    <td className="n">{nz(g.wht)}</td>
+                    <td className="n">{nz(g.ar)}</td>
+                    <td className="n">{g.hasTotal ? '-' : ''}</td>
+                    <td className="n">{nz(g.atbc)}</td>
+                    <td className="n">{nz(g.rebate)}</td>
+                    <td className="n" style={{ overflow: 'visible' }}>
+                      <CollectionsCell
+                        items={g.items}
+                        total={g.collected}
+                        vat={g.recVat}
+                        base={g.recBase}
+                        locked={locked}
+                        onEdit={openEdit}
+                        onDelete={(x) => window.confirm('Delete this entry?') && bir.deleteRecovered(x.id)}
+                      />
+                    </td>
+                    <td>{lastDate}{g.items.length > 1 ? <span style={{ fontSize: 10, color: '#6b7280' }}> (latest)</span> : null}</td>
+                    <td className="n">{fmt(g.recVat)}</td>
+                    <td className="n">{fmt(g.recBase)}</td>
+                  </tr>
+                </React.Fragment>
               );
-            })()}
-              </React.Fragment>
-            ))}
+            })}
           </tbody>
           {groups.length > 0 && (
             <tfoot>
-              <tr style={{ fontWeight: 600, background: '#f9fafb' }}>
-                <td style={s.td} colSpan={4}>Total</td>
-                {['total', 'vatable', 'outVat', 'wht', 'ar'].map((k) => <td key={k} style={{ ...s.td, ...s.num }}>{money(gsum(k))}</td>)}
-                <td style={s.td} />
-                <td style={{ ...s.td, ...s.num }}>{money(gsum('atbc'))}</td>
-                <td style={{ ...s.td, ...s.num }}>{money(gsum('rebate'))}</td>
-                <td style={{ ...s.td, ...s.num }}>{money(gsum('collected'))}</td>
-                <td style={s.td} />
-                <td style={{ ...s.td, ...s.num }}>{money(gsum('recVat'))}</td>
-                <td style={{ ...s.td, ...s.num }}>{money(gsum('recBase'))}</td>
-                <td style={s.td} />
+              <tr>
+                <td colSpan={4}>Total (all {groups.length} invoices)</td>
+                {['total', 'vatable', 'outVat', 'wht', 'ar'].map((k) => <td key={k} className="n">{fmt(gsum(k))}</td>)}
+                <td />
+                <td className="n">{fmt(gsum('atbc'))}</td>
+                <td className="n">{fmt(gsum('rebate'))}</td>
+                <td className="n">{fmt(gsum('collected'))}</td>
+                <td />
+                <td className="n">{fmt(gsum('recVat'))}</td>
+                <td className="n">{fmt(gsum('recBase'))}</td>
               </tr>
             </tfoot>
           )}
         </table>
       </div>
+
+      <Pagination page={safePage} pageSize={pageSize} total={groups.length} onPage={setPage} onSize={setPageSize} unit={`invoices (${rows.length} of ${list.length} entries)`} />
+
       {open && (
         <Modal
           title={form.id ? 'Edit recovered receivable' : 'Add a recovered receivable'}
@@ -407,7 +432,7 @@ const RecoveredTab = ({ data, bir }) => {
           <Field label="Remarks"><Text value={form.remarks} onChange={set('remarks')} /></Field>
         </Modal>
       )}
-    </>
+    </div>
   );
 };
 
