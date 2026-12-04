@@ -1,5 +1,7 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import Pagination from '../bir2550qPagination';
+import { TABLE_CSS, Sel } from '../bir2550qTable';
 import { s, Field, Btn, Text, Num, Pick, Modal, useFilters, inRange, includesText, qInfo, today, n, PURCHASE_CATEGORIES } from '../bir2550qShared';
 
 const emptyPurchase = () => ({ transactionDate: today(), invoiceNumber: '', supplierName: '', supplierTin: '', branchCode: '', supplierAddress: '', category: 'DOMESTIC_GOODS', otherSpecify: '', netAmount: '', inputVat: null, exemptAmount: null, claimable: true, remarks: '' });
@@ -10,13 +12,24 @@ const purchaseTotal = (p) => n(p.netAmount) + n(p.inputVat) + n(p.exemptAmount);
 const plain = (v) => (Math.abs(n(v)) < 0.005 ? '' : n(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const fmtUsDate = (d) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}/${d.slice(0, 4)}` : (d || ''));
 
+// [label, width %, right-aligned]
+const COLS = [
+  ['Invoice Date', 7, false], ['Supplier TIN', 8, false], ['Branch Code', 5, false], ['Supplier Name', 13, false],
+  ['Supplier Address', 17, false], ['Invoice No.', 10, false], ['VATable Amount', 8, true], ['VAT Amount', 7, true],
+  ['Exempt Sales', 7, true], ['Total Amount', 8, true], ['Type', 5, false], ['', 5, false],
+];
+
 const PurchasesTab = ({ data, bir }) => {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(emptyPurchase());
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
   const { f, set: setFilter, reset, active } = useFilters(purchaseFilters);
   const locked = data.locked;
   const set = (k) => (v) => setForm((x) => ({ ...x, [k]: v }));
   const close = useCallback(() => setOpen(false), []);
+
+  useEffect(() => { setPage(1); }, [f.q, f.cat, f.claimed, f.from, f.to, bir.year, bir.quarter, pageSize]);
 
   const openNew = () => { setForm(emptyPurchase()); setOpen(true); };
   const openEdit = (p) => { setForm({ ...p, netAmount: p.netAmount ?? '' }); setOpen(true); };
@@ -63,19 +76,15 @@ const PurchasesTab = ({ data, bir }) => {
     return out;
   }, [rows]);
 
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const pageRows = rows.slice((safePage - 1) * pageSize, safePage * pageSize);
+
   const periodLabel = bir.quarter === 'ALL'
     ? String(bir.year === 'ALL' ? 'All years' : bir.year)
     : `Q${bir.quarter} ${bir.year === 'ALL' ? 'All years' : bir.year}`;
 
-  const heads = ['Invoice Date', 'Supplier TIN', 'Branch Code', 'Supplier Name', 'Supplier Address', 'Invoice No.', 'VATable Amount', 'VAT Amount', 'Exempt Sales', 'Total Amount', 'Type', ''];
-  const widths = ['7%', '8%', '5%', '13%', '17%', '10%', '8%', '7%', '7%', '8%', '5%', '5%'];
   const classLabel = (p) => (p.category === 'OTHER' && p.otherSpecify ? `Other: ${p.otherSpecify}` : PURCHASE_CATEGORIES[p.category]);
-
-  const grid = { border: '1px solid #d1d5db' };
-  const hd = { ...s.th, ...grid, textAlign: 'center', background: '#fff', color: '#111827', fontWeight: 700, padding: '8px 4px', whiteSpace: 'normal' };
-  const cd = { ...s.td, ...grid };
-  const cn = { ...s.td, ...grid, ...s.num };
-  const totalCell = { ...cn, fontWeight: 700, background: '#f3f4f6' };
 
   const isSvcForm = isServiceCat(form.category);
   const noVatForm = noVatCat(form.category);
@@ -84,89 +93,89 @@ const PurchasesTab = ({ data, bir }) => {
   const totalPreview = n(form.netAmount) + vatPreview + n(form.exemptAmount);
 
   return (
-    <>
-      <div style={{ ...s.card, ...s.toolbar }}>
-        <div style={{ flex: '1 1 220px' }}>
-          <Field label="Search"><Text placeholder="Invoice #, supplier, TIN, branch, address" value={f.q} onChange={setFilter('q')} /></Field>
-        </div>
-        <Field label="Classification">
-          <Pick options={{ ALL: 'All', ...PURCHASE_CATEGORIES }} value={f.cat} onChange={setFilter('cat')} />
-        </Field>
-        <Field label="Claimed">
-          <Pick options={{ ALL: 'All', YES: 'Claimed', NO: 'Not claimed' }} value={f.claimed} onChange={setFilter('claimed')} />
-        </Field>
-        <Field label="From"><Text type="date" value={f.from} onChange={setFilter('from')} /></Field>
-        <Field label="To"><Text type="date" value={f.to} onChange={setFilter('to')} /></Field>
-        {active && <Btn onClick={reset}><X size={14} /> Clear filters</Btn>}
-        <div style={{ marginLeft: 'auto' }}>
-          <Btn primary disabled={locked} onClick={openNew}><Plus size={14} /> Add purchase</Btn>
+    <div className="tb-root">
+      <style>{TABLE_CSS}</style>
+
+      <div className="tb-bar">
+        <input className="bir-in tb-search" placeholder="Search invoice #, supplier, TIN, branch, address" value={f.q} onChange={(e) => setFilter('q')(e.target.value)} />
+        <label>Class <Sel options={{ ALL: 'All', ...PURCHASE_CATEGORIES }} value={f.cat} onChange={setFilter('cat')} /></label>
+        <label>Claimed <Sel options={{ ALL: 'All', YES: 'Claimed', NO: 'Not claimed' }} value={f.claimed} onChange={setFilter('claimed')} /></label>
+        <label>From <input type="date" className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
+        <label>To <input type="date" className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
+        {active && <Btn style={{ padding: '4px 8px', fontSize: 12 }} onClick={reset}><X size={13} /> Clear</Btn>}
+        <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
+          <Btn primary style={{ padding: '4px 10px', fontSize: 12, whiteSpace: 'nowrap' }} disabled={locked} onClick={openNew}><Plus size={13} /> Add purchase</Btn>
         </div>
       </div>
 
-      <div className="bir-wrap" style={s.card}>
-        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>PURCHASES - INPUT TAX</div>
-        <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>
-          Showing {rows.length} of {(data.purchases || []).length} purchases. Red = no input VAT (exempt or non-VAT supplier). Greyed = not claimed. Hover the Type column to see the classification.
-        </div>
-        <table className="bir-table" style={{ border: '1px solid #d1d5db' }}>
-          <colgroup>{widths.map((w, i) => <col key={i} style={{ width: w }} />)}</colgroup>
+      <div className="tb-note" title="Red = no input VAT (exempt or non-VAT supplier). Greyed = not claimed. Hover the Type column to see the classification.">
+        PURCHASES - INPUT TAX. Showing {rows.length} of {(data.purchases || []).length}. Red = no input VAT. Greyed = not claimed. Totals cover all rows.
+      </div>
+
+      <div className="tb-card bir-wrap">
+        <table className="tb-table" style={{ minWidth: 1250 }}>
+          <colgroup>{COLS.map(([h, w], i) => <col key={i} style={{ width: `${w}%` }} />)}</colgroup>
           <thead>
-            <tr>{heads.map((h, i) => <th key={i} title={h} style={hd}>{h}</th>)}</tr>
+            <tr>{COLS.map(([h, , r], i) => <th key={i} title={h} className={r ? 'n' : ''}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td style={cd} colSpan={heads.length}>No purchases match.</td></tr>
+              <tr><td colSpan={COLS.length}>No purchases match.</td></tr>
             )}
-            {rows.length > 0 && (
-              <tr>
-                <td style={{ ...cd, fontWeight: 700, background: '#f3f4f6' }} colSpan={6}>{periodLabel}</td>
-                <td style={totalCell}>{plain(sums.vatable)}</td>
-                <td style={totalCell}>{plain(sums.vat)}</td>
-                <td style={totalCell}>{plain(sums.exempt)}</td>
-                <td style={totalCell}>{plain(sums.total)}</td>
-                <td style={{ ...cd, background: '#f3f4f6' }} colSpan={2} />
-              </tr>
-            )}
-            {rows.map((p, idx) => {
+            {pageRows.map((p, idx) => {
+              const prev = idx > 0 ? pageRows[idx - 1] : null;
               const claimedVat = p.claimable && n(p.inputVat) > 0;
-              const tone = claimedVat ? null : (p.claimable ? { color: '#dc2626' } : null);
-              const tc = { ...cd, ...tone };
-              const tn = { ...cn, ...tone };
+              const tone = claimedVat ? undefined : (p.claimable ? { color: '#dc2626' } : undefined);
+              const newBand = p._q && (!prev || prev._q.label !== p._q.label);
               return (
                 <React.Fragment key={p.id}>
-                {p._q && (idx === 0 || rows[idx - 1]._q.label !== p._q.label) && (
-                  <tr style={{ background: '#f3f4f6', fontWeight: 700 }}>
-                    <td style={cd} colSpan={6}>{p._q.label}</td>
-                    <td style={cn}>{plain(qSums[p._q.label].vatable)}</td>
-                    <td style={cn}>{plain(qSums[p._q.label].vat)}</td>
-                    <td style={cn}>{plain(qSums[p._q.label].exempt)}</td>
-                    <td style={cn}>{plain(qSums[p._q.label].total)}</td>
-                    <td style={cd} colSpan={2} />
+                  {newBand && (
+                    <tr className="band">
+                      <td colSpan={6}>{p._q.label}</td>
+                      <td className="n">{plain(qSums[p._q.label].vatable)}</td>
+                      <td className="n">{plain(qSums[p._q.label].vat)}</td>
+                      <td className="n">{plain(qSums[p._q.label].exempt)}</td>
+                      <td className="n">{plain(qSums[p._q.label].total)}</td>
+                      <td colSpan={2} />
+                    </tr>
+                  )}
+                  <tr className={!p.claimable ? 'dim' : ''} style={tone}>
+                    <td title={p.transactionDate}>{fmtUsDate(p.transactionDate)}</td>
+                    <td title={p.supplierTin}>{p.supplierTin}</td>
+                    <td className="c" title={p.branchCode}>{p.branchCode}</td>
+                    <td title={p.supplierName}>{p.supplierName}</td>
+                    <td title={p.supplierAddress}>{p.supplierAddress}</td>
+                    <td title={p.invoiceNumber}>{p.invoiceNumber}</td>
+                    <td className="n">{plain(p.netAmount)}</td>
+                    <td className="n">{plain(p.inputVat)}</td>
+                    <td className="n">{plain(p.exemptAmount)}</td>
+                    <td className="n">{plain(purchaseTotal(p))}</td>
+                    <td className="c" title={classLabel(p)}>{isServiceCat(p.category) ? 'Services' : 'Goods'}</td>
+                    <td style={{ overflow: 'visible' }}>
+                      <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => openEdit(p)}><Pencil size={12} /></Btn>{' '}
+                      <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => window.confirm('Delete this purchase?') && bir.deletePurchase(p.id)}><Trash2 size={12} /></Btn>
+                    </td>
                   </tr>
-                )}
-                <tr style={!p.claimable ? { opacity: 0.55 } : undefined}>
-                  <td style={tc} title={p.transactionDate}>{fmtUsDate(p.transactionDate)}</td>
-                  <td style={tc} title={p.supplierTin}>{p.supplierTin}</td>
-                  <td style={{ ...tc, textAlign: 'center' }} title={p.branchCode}>{p.branchCode}</td>
-                  <td style={tc} title={p.supplierName}><div className="clamp3">{p.supplierName}</div></td>
-                  <td style={tc} title={p.supplierAddress}><div className="clamp3">{p.supplierAddress}</div></td>
-                  <td style={tc} title={p.invoiceNumber}>{p.invoiceNumber}</td>
-                  <td style={tn}>{plain(p.netAmount)}</td>
-                  <td style={tn}>{plain(p.inputVat)}</td>
-                  <td style={tn}>{plain(p.exemptAmount)}</td>
-                  <td style={tn}>{plain(purchaseTotal(p))}</td>
-                  <td style={{ ...tc, textAlign: 'center' }} title={classLabel(p)}>{isServiceCat(p.category) ? 'Services' : 'Goods'}</td>
-                  <td style={tc}>
-                    <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => openEdit(p)}><Pencil size={12} /></Btn>{' '}
-                    <Btn style={{ padding: '2px 4px' }} disabled={locked} onClick={() => window.confirm('Delete this purchase?') && bir.deletePurchase(p.id)}><Trash2 size={12} /></Btn>
-                  </td>
-                </tr>
                 </React.Fragment>
               );
             })}
           </tbody>
+          {rows.length > 0 && (
+            <tfoot>
+              <tr>
+                <td colSpan={6}>{periodLabel} total (all {rows.length} rows)</td>
+                <td className="n">{plain(sums.vatable)}</td>
+                <td className="n">{plain(sums.vat)}</td>
+                <td className="n">{plain(sums.exempt)}</td>
+                <td className="n">{plain(sums.total)}</td>
+                <td colSpan={2} />
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
+
+      <Pagination page={safePage} pageSize={pageSize} total={rows.length} onPage={setPage} onSize={setPageSize} unit="purchases" />
 
       {open && (
         <Modal
@@ -211,7 +220,7 @@ const PurchasesTab = ({ data, bir }) => {
           </label>
         </Modal>
       )}
-    </>
+    </div>
   );
 };
 

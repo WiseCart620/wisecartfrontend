@@ -160,7 +160,7 @@ export default function Bir2550qPage({ companyId }) {
         </div>
       )}
 
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: tab === 'recovered' ? 'hidden' : 'auto', paddingBottom: 8 }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: tab === 'filing' ? 'auto' : 'hidden', paddingBottom: 8 }}>
         {!data ? (
           <div>{view.loading ? 'Loading...' : 'No data.'}</div>
         ) : (
