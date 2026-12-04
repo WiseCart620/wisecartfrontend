@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { X, Trash2, UploadCloud, Building2, Calendar, User, PackagePlus, ClipboardPaste } from 'lucide-react';
 import SearchableDropdown from '../../components/common/SaleSearchableDropdown';
-import VariationSearchableDropdown from '../../components/common/VariationSearchableDropdown';
+import MultiProductPicker from '../common/MultiProductPicker';
 import { makeStockKey, formatCurrency } from '../../utils/salesUtils';
 import { months } from '../../constants/salesConstants';
 import MassUploadModal from '../modals/MassUploadModal';
@@ -148,7 +148,22 @@ const SaleFormModal = ({
     setBulkPasteInput('');
   };
 
-  const grandTotal = itemsForTotals.reduce((sum, item) => {
+    const handleAddMultipleProducts = (opts) => {
+    if (!formData.branchId) return false;
+    const fresh = opts.filter(o => !formData.items.some(it => it.productId === o.parentProductId && (it.variationId ?? null) === (o.variationId ?? null)));
+    if (!fresh.length) return true;
+    const newItems = fresh.map(o => ({
+      productId: o.parentProductId,
+      variationId: o.variationId ?? null,
+      quantity: 0,
+      unitPrice: o.price > 0 ? String(o.price) : '',
+    }));
+    setFormData(prev => ({ ...prev, items: [...prev.items, ...newItems] }));
+    fresh.forEach(o => onLoadStock(o.parentProductId, formData.branchId, o.variationId ?? null));
+    return true;
+  };
+
+    const grandTotal = itemsForTotals.reduce((sum, item) => {
     if (!Array.isArray(productOptions)) return 0;
     const opt = productOptions.find(o =>
       o.parentProductId === item.productId &&
@@ -350,21 +365,7 @@ const SaleFormModal = ({
               )}
             >
               <div className="mb-5">
-                <VariationSearchableDropdown
-                  options={Array.isArray(productOptions) ? productOptions : []}
-                  value={selectedProductForAdd}
-                  onChange={setSelectedProductForAdd}
-                  placeholder="Select Product to Add..."
-                  required={false}
-                  formData={{ ...formData, fromBranchId: formData.branchId, items: formData.items }}
-                  index={-1}
-                  warehouseStocks={{}}
-                  branchStocks={branchStocks}
-                  loadingStocks={loadingStocks}
-                  onAddProduct={formData.branchId && !massUploadStockLoading ? onAddProduct : undefined}
-                  activeCompanyId={branchInfo?.companyId ?? null}
-                  loading={dataLoading}
-                />
+                <MultiProductPicker options={Array.isArray(productOptions) ? productOptions : []} existingItems={formData.items} onAdd={handleAddMultipleProducts} disabled={!formData.branchId || massUploadStockLoading} disabledHint="Select a branch first" activeCompanyId={branchInfo?.companyId ?? null} loading={dataLoading} />
               </div>
 
               {massUploadStockLoading ? (

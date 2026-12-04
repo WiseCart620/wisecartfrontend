@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Trash2, Package, Building2, Warehouse, FileText, Truck, ClipboardList } from 'lucide-react';
 import SearchableDropdown from '../common/SearchableDropdown';
-import VariationSearchableDropdown from '../common/VariationSearchableDropdown';
+import MultiProductPicker from '../common/MultiProductPicker';
 import { api } from '../../services/api';
 import { formatDateForInput } from '../../utils/dateUtils';
 
@@ -355,6 +355,24 @@ const DeliveryFormModal = ({
         setFormData({ ...formData, items: newItems });
         setTimeout(() => loadWarehouseStock(formData.selectedWarehouseId, selectedOption.parentProductId, selectedOption.variationId, newIndex), 100);
         setSelectedProductForAdd('');
+    };
+
+        const handleAddMultipleProducts = (opts) => {
+        if (!formData.selectedWarehouseId) { alert('Please select a warehouse first'); return false; }
+        const fresh = opts.filter(o => !formData.items.some(it => it.productId === o.parentProductId && (it.variationId ?? null) === (o.variationId ?? null)));
+        if (!fresh.length) return true;
+        const newItems = fresh.map(o => ({
+            productId: o.parentProductId,
+            variationId: o.variationId || null,
+            preparedQty: '',
+            deliveredQty: '',
+            uom: o.uom || '',
+            warehouseId: formData.selectedWarehouseId,
+            originalPreparedQty: 0
+        }));
+        setFormData(prev => ({ ...prev, items: [...prev.items, ...newItems] }));
+        fresh.forEach(o => loadWarehouseStock(formData.selectedWarehouseId, o.parentProductId, o.variationId, -1));
+        return true;
     };
 
     const handleBranchChange = (branchId) => {
@@ -795,20 +813,7 @@ const DeliveryFormModal = ({
                                 <label className="block text-[11px] font-medium text-gray-500 uppercase tracking-wide mb-1.5">
                                     Add Products *
                                 </label>
-                                <VariationSearchableDropdown
-                                    options={productOptions}
-                                    value={selectedProductForAdd}
-                                    onChange={(value) => setSelectedProductForAdd(value)}
-                                    placeholder="Select Product to Add..."
-                                    required={false}
-                                    formData={{ ...formData, fromWarehouseId: formData.selectedWarehouseId, selectedWarehouseName: selectedWarehouse?.warehouseName }}
-                                    index={-1}
-                                    warehouseStocks={warehouseStocks}
-                                    branchStocks={branchStocks}
-                                    loadingStocks={loadingStocks}
-                                    onAddProduct={handleAddProductToTable}
-                                    activeCompanyId={branchInfo?.companyId ?? null}
-                                />
+                                <MultiProductPicker options={productOptions} existingItems={formData.items} onAdd={handleAddMultipleProducts} disabled={!formData.selectedWarehouseId} disabledHint="Select a warehouse first" activeCompanyId={branchInfo?.companyId ?? null} />
                             </div>
 )}
 
