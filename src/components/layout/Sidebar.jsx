@@ -231,7 +231,7 @@ const Sidebar = ({ isOpen, toggle }) => {
 
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-full
+          fixed top-[var(--banner-h,0px)] bottom-0 left-0 z-50
           w-72 sm:w-64 ${sidebarCollapsed ? 'lg:w-[68px]' : 'lg:w-64'}
           bg-white text-gray-700 border-r border-gray-200 overflow-hidden
           transition-[width,transform] duration-200 ease-out will-change-[width] flex flex-col

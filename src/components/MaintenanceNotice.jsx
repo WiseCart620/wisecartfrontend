@@ -48,10 +48,10 @@ const MaintenanceNotice = () => {
   useEffect(() => {
     if (!notice || !ref.current) return undefined;
     const el = ref.current;
-    const apply = () => { document.body.style.paddingTop = el.offsetHeight + 'px'; };
+    const apply = () => { document.body.style.paddingTop = el.offsetHeight + 'px'; document.documentElement.style.setProperty('--banner-h', el.offsetHeight + 'px'); };
     apply();
     window.addEventListener('resize', apply);
-    return () => { window.removeEventListener('resize', apply); document.body.style.paddingTop = ''; };
+    return () => { window.removeEventListener('resize', apply); document.body.style.paddingTop = ''; document.documentElement.style.removeProperty('--banner-h'); };
   }, [notice]);
 
   if (skip || !notice) return null;
