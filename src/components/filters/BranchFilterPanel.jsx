@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import MultiSelectDropdown from '../common/MultiSelectDropdown';
 import ProductMultiSelectDropdown from '../common/ProductMultiSelectDropdown';
 import { canSeeFilter, canSeeFilterAny } from '../../context/AuthContext';
@@ -17,6 +17,18 @@ const BranchFilterPanel = ({
 }) => {
   const selectedCompanyIds = filters.companyIds || [];
   const selectedKeys = filters.productKeys || [];
+  // Select all = no product filter (rows outside the list stay), but every product is shown ticked
+  const [allSelected, setAllSelected] = useState(false);
+  useEffect(() => { setAllSelected(false); }, [selectedCompanyIds.join(',')]);
+  const handleProductChange = (ids, total) => {
+    if (ids.length > 0 && total > 0 && ids.length >= total) {
+      setAllSelected(true);
+      updateFilter('productKeys', []);
+      return;
+    }
+    setAllSelected(false);
+    updateFilter('productKeys', ids);
+  };
 
   const availableBranches = useMemo(() => {
     if (selectedCompanyIds.length === 0) return branches;
@@ -82,7 +94,7 @@ const BranchFilterPanel = ({
   if (!showBranchFilter) return null;
 
   const hasActiveFilters = (filters.companyIds?.length > 0) || (filters.branchIds?.length > 0) ||
-    (filters.productKeys?.length > 0) || filters.minQty || filters.maxQty || filters.startDate || filters.endDate;
+    (filters.productKeys?.length > 0) || allSelected || filters.minQty || filters.maxQty || filters.startDate || filters.endDate;
 
   return (
     <div className="py-1.5 mb-2">
@@ -156,8 +168,8 @@ const BranchFilterPanel = ({
           <div className="flex-1 min-w-[120px] max-w-[300px] [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
             <ProductMultiSelectDropdown
               options={productOptions}
-              selectedIds={selectedKeys}
-              onChange={(ids) => updateFilter('productKeys', ids)}
+              selectedIds={allSelected && selectedKeys.length === 0 ? productOptions.map(o => o.id) : selectedKeys}
+              onChange={(ids) => handleProductChange(ids, productOptions.length)}
               placeholder="Product / UPC / SKU"
               disabled={productOptions.length === 0}
             />
@@ -167,7 +179,7 @@ const BranchFilterPanel = ({
 
         {hasActiveFilters && (
           <button
-            onClick={clearFilters}
+            onClick={() => { setAllSelected(false); clearFilters(); }}
             className="text-sm text-orange-600 hover:text-orange-800 whitespace-nowrap flex-shrink-0"
           >
             Clear filters
