@@ -90,7 +90,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
   const set = (k) => (e) => update({ [k]: e.target.value });
   const recurring = false;
   const special = !!form.specialOnly;
-  const showSpecial = special || recurring;
+  const showSpecial = true; // regular cash advances can have special deductions too
   const specialTotal = form.overrides.reduce((s, o) => s + Number(o.amount || 0), 0);
 
   const addLine = () => update({ overrides: [...form.overrides, { date: '', amount: '', remarks: '' }] });
@@ -150,6 +150,13 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     if (lines.some(o => !o.date || o.amount === '' || Number(o.amount) < 0)) {
       toast.error('Each special deduction needs a date and an amount');
       return;
+    }
+    if (!special && !recurring) {
+      const from = form.startTerm || form.dateReleased;
+      if (lines.some(o => o.date < from)) {
+        toast.error('A special deduction cannot be before the deduction start date');
+        return;
+      }
     }
     if (special) {
       if (lines.length === 0 || specialTotal <= 0) {
@@ -505,12 +512,12 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
             {showSpecial && (
               <div>
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2 mb-2 border-b border-gray-200">
-                  Special Deductions
+                  Special Deductions{!special && ' (optional)'}
                 </h3>
                 <p className="text-xs text-gray-500 mb-3">
                   {special
                     ? 'Pick the cutoff date and amount for each deduction. One per cutoff.'
-                    : 'On these cutoffs, this amount is deducted instead of the monthly amount. One per cutoff.'}
+                    : recurring ? 'On these cutoffs, this amount is deducted instead of the monthly amount. One per cutoff.' : 'Deduct a different amount on chosen cutoffs. Use any date inside the cutoff, e.g. 10/30/2026 for the 30th cutoff. One per cutoff.'}
                 </p>
                 <div className="space-y-2">
                   {form.overrides.map((o, idx) => (
@@ -532,7 +539,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 <div className="flex items-center justify-between mt-3">
                   <button type="button" onClick={addLine}
                     className="inline-flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-100">
-                    <Plus size={14} /> Add special deduction
+                    <Plus size={14} /> {special ? 'Add special deduction' : 'Add cutoff'}
                   </button>
                   {special && (
                     <span className="text-sm text-gray-700">Total: <b>{money(specialTotal)}</b></span>
