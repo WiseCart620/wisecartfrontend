@@ -8,6 +8,7 @@ const DashboardHeader = ({
   setShowNotifications,
   businessInsights,
   alerts,
+  pendingCount = 0,
   loadStats,
   isLoading = false
 }) => {
@@ -42,10 +43,13 @@ const DashboardHeader = ({
         >
           <Bell size={18} className="text-gray-600" />
           <span className="text-sm text-gray-700 font-medium">Alerts</span>
-          {alerts.some(a => !a.isResolved) && (
+          {pendingCount > 0 ? (
+            <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-[11px] font-semibold ring-2 ring-white">
+              {pendingCount > 99 ? '99+' : pendingCount}
+            </span>
+          ) : alerts.some(a => !a.isResolved) && (
             <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-orange-500 rounded-full ring-2 ring-white"></span>
-          )}
-        </button>
+          )}</button>
       </div>
     </>
   );

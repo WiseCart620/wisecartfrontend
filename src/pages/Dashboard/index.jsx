@@ -555,7 +555,7 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <DashboardHeader
+            <DashboardHeader pendingCount={pendingCounts.payroll}
               showInsights={showInsights}
               setShowInsights={setShowInsights}
               businessInsights={businessInsights}
