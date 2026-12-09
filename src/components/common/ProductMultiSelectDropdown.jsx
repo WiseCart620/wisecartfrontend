@@ -135,10 +135,11 @@ const ProductMultiSelectDropdown = ({
                     {filtered.length > 0 && (
                         <button
                             type="button"
+                            onMouseDown={(e) => e.preventDefault()}
                             onClick={toggleAll}
-                            className="text-[11px] text-orange-600 hover:text-orange-800 font-medium mb-0.5 px-1"
+                            className="w-full text-left text-xs text-orange-600 hover:text-orange-800 hover:bg-orange-50 font-medium mb-1 px-2 py-1.5 rounded"
                         >
-                            {allSelected ? 'Clear all' : 'Select all'}
+                            {allSelected ? 'Clear all' : `Select all (${filtered.length})`}
                         </button>
                     )}
 

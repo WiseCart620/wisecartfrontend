@@ -15,7 +15,7 @@ export default function usePendingCounts() {
   const { user } = useAuth();
   const [c, setC] = useState({ leavePending: 0, toSubmit: 0, toApprove: 0, toPay: 0, alertsActive: 0 });
   const [insights, setInsights] = useState(insightCount);
-  const [sc, setSc] = useState({ salesPending: 0, deliveriesOpen: 0 });
+  const [sc, setSc] = useState({ salesPending: 0, deliveriesOpen: 0, procurementPending: 0, cashAdvancesPending: 0, journalPending: 0 });
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -55,6 +55,9 @@ export default function usePendingCounts() {
 
   const sales = Number(sc.salesPending || 0);
   const deliveries = Number(sc.deliveriesOpen || 0);
+  const procurement = Number(sc.procurementPending || 0);
+  const cashAdvances = Number(sc.cashAdvancesPending || 0);
+  const journal = Number(sc.journalPending || 0);
 
-  return { leave, runs, payroll, alerts, insights, sales, deliveries, dashboard: payroll + alerts + insights };
+  return { leave, runs, payroll, alerts, insights, sales, deliveries, procurement, cashAdvances, journal, dashboard: payroll + alerts + insights };
 }
