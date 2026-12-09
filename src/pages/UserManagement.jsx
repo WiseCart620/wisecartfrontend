@@ -67,16 +67,12 @@ const FILTERS = {
     { key: 'quantity', label: 'Stock Qty' },
   ],
   warehouse_inventory: [
-    { key: 'search', label: 'Search' },
-    { key: 'company', label: 'Company' },
-    { key: 'branch', label: 'Branch' },
-    { key: 'warehouse', label: 'Warehouse' },
-    { key: 'product', label: 'Product' },
-    { key: 'quantity', label: 'Stock Qty' },
-    { key: 'date', label: 'Date Range' },
+    { key: 'status', label: 'Status' },
     { key: 'type', label: 'Transaction Type' },
-    { key: 'verifiedBy', label: 'Verified By' },
-    { key: 'items', label: 'Item Count' },
+    { key: 'warehouse', label: 'Warehouse' },
+    { key: 'branch', label: 'Branch' },
+    { key: 'date', label: 'Date Range' },
+    { key: 'product', label: 'Product' },
   ],
 };
 

@@ -239,7 +239,7 @@ const canSeeOwnFilter = (user, feature, filterKey, alwaysShow = []) => {
 // Inventory Record page (/inventory): uses the "Inventory Record" ticks
 export const canSeeInventoryFilter = (user, key) => canSeeOwnFilter(user, 'inventory', key, []);
 // Warehouse Inventory page (/warehouse-inventory): uses the "Warehouse Inventory" ticks
-export const canSeeWarehouseFilter = (user, key) => canSeeOwnFilter(user, 'warehouse_inventory', key, ['status']);
+export const canSeeWarehouseFilter = (user, key) => canSeeOwnFilter(user, 'warehouse_inventory', key, []);
 
 export const hasPermission = (user, feature) => can(user, feature, 'view');
 
