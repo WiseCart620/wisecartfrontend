@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import usePendingCounts from '../../hooks/usePendingCounts';
+import usePendingCounts, { setInsightCount } from '../../hooks/usePendingCounts';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import {
@@ -343,6 +343,8 @@ const Dashboard = () => {
   }, [overview, companyId, branchId, trendView, selectedYear]);
 
 
+  useEffect(() => { setInsightCount((businessInsights || []).length); }, [businessInsights]);
+
   const totalAlerts = alerts.filter(a => !a.isResolved).length + pendingCounts.payroll;
   const periodQuery = () => {
     const p = new URLSearchParams();
@@ -555,7 +557,7 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <DashboardHeader pendingCount={pendingCounts.payroll}
+            <DashboardHeader pendingCount={pendingCounts.alerts + pendingCounts.payroll}
               showInsights={showInsights}
               setShowInsights={setShowInsights}
               businessInsights={businessInsights}

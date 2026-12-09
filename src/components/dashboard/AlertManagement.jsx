@@ -1,3 +1,4 @@
+import { refreshPendingCounts } from '../../hooks/usePendingCounts';
 import { useAuth } from '../../context/AuthContext';
 import { ui } from '../../utils/uiAccess';
 import React, { useState, useMemo, useCallback, memo, useEffect, useRef } from 'react';
@@ -305,6 +306,7 @@ const AlertManagement = ({ pending = { leave: 0, runs: 0 }, onGo = () => {},
 
   const refreshAfterMutation = useCallback(async () => {
     await loadAlerts(alertsCurrentPage, getResolvedParam(), currentFilters);
+    refreshPendingCounts();
   }, [loadAlerts, alertsCurrentPage, getResolvedParam, currentFilters]);
 
   const handleResolveOne = useCallback(async (alertItem) => {

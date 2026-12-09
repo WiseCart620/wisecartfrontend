@@ -4,9 +4,17 @@ import { useAuth, can } from '../context/AuthContext';
 
 export const refreshPendingCounts = () => window.dispatchEvent(new Event('pending-counts-refresh'));
 
+// the Dashboard page publishes its Business Insights count here so the sidebar can show it
+let insightCount = 0;
+export const setInsightCount = (n) => {
+  insightCount = Number(n) || 0;
+  window.dispatchEvent(new Event('insight-count-changed'));
+};
+
 export default function usePendingCounts() {
   const { user } = useAuth();
-  const [c, setC] = useState({ leavePending: 0, toSubmit: 0, toApprove: 0, toPay: 0 });
+  const [c, setC] = useState({ leavePending: 0, toSubmit: 0, toApprove: 0, toPay: 0, alertsActive: 0 });
+  const [insights, setInsights] = useState(insightCount);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -20,11 +28,14 @@ export default function usePendingCounts() {
     load();
     const t = setInterval(load, 60000);
     const onVis = () => { if (document.visibilityState === 'visible') load(); };
+    const onInsight = () => setInsights(insightCount);
     window.addEventListener('pending-counts-refresh', load);
+    window.addEventListener('insight-count-changed', onInsight);
     document.addEventListener('visibilitychange', onVis);
     return () => {
       clearInterval(t);
       window.removeEventListener('pending-counts-refresh', load);
+      window.removeEventListener('insight-count-changed', onInsight);
       document.removeEventListener('visibilitychange', onVis);
     };
   }, [load]);
@@ -34,6 +45,8 @@ export default function usePendingCounts() {
     (can(user, 'payroll', 'approve') ? Number(c.toApprove || 0) : 0) +
     (can(user, 'payroll', 'pay') ? Number(c.toPay || 0) : 0) +
     (can(user, 'payroll', 'submit') ? Number(c.toSubmit || 0) : 0);
+  const payroll = leave + runs;
+  const alerts = Number(c.alertsActive || 0);
 
-  return { leave, runs, payroll: leave + runs };
+  return { leave, runs, payroll, alerts, insights, dashboard: payroll + alerts + insights };
 }

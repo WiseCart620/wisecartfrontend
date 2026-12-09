@@ -200,9 +200,9 @@ const Sidebar = ({ isOpen, toggle }) => {
   const onNavigate = () => { setTip(null); if (window.innerWidth < 1024) toggle(); };
 
   /* ── sections ── */
-  const badgeText = (n) => (n > 99 ? '99+' : String(n));
+  const badgeText = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
   const withBadge = (i) => {
-    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.payroll : 0;
+    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.dashboard : 0;
     return n > 0 ? { ...i, badge: { text: badgeText(n), tone: 'orange' } } : i;
   };
 
@@ -348,8 +348,8 @@ const Sidebar = ({ isOpen, toggle }) => {
                 >
                   <span>{section.label}</span>
                   <span className="flex items-center gap-2">
-                    {section.key === 'payroll' && pending.payroll > 0 && closedSections[section.key] && !q && (
-                      <span className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-[11px] font-semibold normal-case tracking-normal">{badgeText(pending.payroll)}</span>
+                    {(section.key === 'payroll' ? pending.payroll : section.key === 'general' ? pending.dashboard : 0) > 0 && closedSections[section.key] && !q && (
+                      <span className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-[11px] font-semibold normal-case tracking-normal">{badgeText(section.key === 'payroll' ? pending.payroll : pending.dashboard)}</span>
                     )}
                     <ChevronDown size={14} className={`transition-transform duration-200 ${closedSections[section.key] ? '-rotate-90' : ''}`} />
                   </span>
