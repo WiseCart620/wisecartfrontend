@@ -79,7 +79,7 @@ const BranchFilterPanel = ({
         );
     }
 
-    const priced = products.flatMap((p) => {
+    return products.flatMap((p) => {
       if (!p) return [];
       if (p.variations && p.variations.length > 0) {
         return p.variations
@@ -89,30 +89,6 @@ const BranchFilterPanel = ({
       const hasCompanyPrice = (p.companyBasePrices || []).some((cbp) => selectedCompanyIds.includes(cbp.company?.id));
       return hasCompanyPrice ? [make(p.id, null, p.productName, null, p.sku, p.upc)] : [];
     });
-
-    // extraFromSummaries: products with stock but no company price still get an option
-    const have = new Set(priced.map((o) => o.id));
-    const withVars = new Set(
-      productSummaries.filter((s) => s.variationId != null).map((s) => String(s.productId ?? s.id))
-    );
-    const extra = productSummaries
-      .filter((s) => s.variationId != null || !withVars.has(String(s.productId ?? s.id)))
-      .map((s) =>
-        make(
-          s.productId ?? s.id,
-          s.variationId,
-          s.productName,
-          s.combinationDisplay || s.variationName,
-          s.variationSku || s.sku,
-          s.variationUpc || s.upc
-        )
-      )
-      .filter((o) => {
-        if (have.has(o.id)) return false;
-        have.add(o.id);
-        return true;
-      });
-    return [...priced, ...extra];
   }, [products, productSummaries, selectedCompanyIds]);
 
   if (!showBranchFilter) return null;
