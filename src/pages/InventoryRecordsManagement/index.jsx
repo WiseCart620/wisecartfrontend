@@ -11,7 +11,7 @@ import useInventory from '../../hooks/data/useInventory';
 import { getCurrentUser, isAdmin } from '../../utils/authUtils';
 import { api } from '../../services/api';
 import ProductMultiSelectDropdown from '../../components/common/ProductMultiSelectDropdown';
-import { useAuth, can, canSeeFilter } from '../../context/AuthContext';
+import { useAuth, can, canSeeWarehouseFilter } from '../../context/AuthContext';
 import { ui } from '../../utils/uiAccess';
 import { useReferenceData } from '../../context/ReferenceDataContext';
 
@@ -1092,7 +1092,7 @@ const InventoryRecordsManagement = () => {
             startDateFilter={startDateFilter} setStartDateFilter={setStartDateFilter}
             endDateFilter={endDateFilter} setEndDateFilter={setEndDateFilter}
             warehouses={warehouses} branches={branches} onClearFilters={clearAllFilters}
-            productSlot={canSeeFilter(user, 'inventory', 'product') ? (
+            productSlot={canSeeWarehouseFilter(user, 'product') ? (
               <ProductMultiSelectDropdown
                 options={productOptions}
                 selectedIds={allProductsSelected && !hasProductFilter ? productOptions.map(o => o.id) : selectedProductOptionIds}

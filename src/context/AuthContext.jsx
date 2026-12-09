@@ -227,6 +227,20 @@ export const canSeeFilterAny = (user, feature, filterKey) => {
   if (['company', 'quantity'].includes(filterKey)) return true;
   return canSeeFilter(user, 'inventory', filterKey);
 };
+// Each page uses only its own filter ticks. A filter with no tick of its own shows with that page's view access.
+const canSeeOwnFilter = (user, feature, filterKey, alwaysShow = []) => {
+  if (!user) return false;
+  if (user.role === 'SUPER_ADMIN') return true;
+  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  if (!perms.includes(`${feature}:view`)) return false;
+  if (alwaysShow.includes(filterKey)) return true;
+  return canSeeFilter(user, feature, filterKey);
+};
+// Inventory Record page (/inventory): uses the "Inventory Record" ticks
+export const canSeeInventoryFilter = (user, key) => canSeeOwnFilter(user, 'inventory', key, ['company', 'quantity']);
+// Warehouse Inventory page (/warehouse-inventory): uses the "Warehouse Inventory" ticks
+export const canSeeWarehouseFilter = (user, key) => canSeeOwnFilter(user, 'warehouse_inventory', key, ['status']);
+
 export const hasPermission = (user, feature) => can(user, feature, 'view');
 
 // Route wrapper gated by a specific feature:action permission (finer-grained than PermissionRoute)

@@ -2,7 +2,7 @@
 import React from 'react';
 import SearchableWarehouseDropdown from '../common/SearchableWarehouseDropdown';
 import MultiSelectDropdown from '../common/MultiSelectDropdown';
-import { canSeeFilter } from '../../context/AuthContext';
+import { canSeeWarehouseFilter } from '../../context/AuthContext';
 
 // label above, control below
 const Field = ({ label, className = '', children }) => (
@@ -65,7 +65,7 @@ const InventoryFilters = ({
         {leadingSlot}
 
 
-        {canSeeFilter(user, 'inventory', 'status') && (
+        {canSeeWarehouseFilter(user, 'status') && (
           <Field label="Status" className="flex-1 min-w-[110px] lg:min-w-0">
             <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className={selectCls}>
               <option value="ALL">All</option>
@@ -75,7 +75,7 @@ const InventoryFilters = ({
           </Field>
         )}
 
-        {canSeeFilter(user, 'inventory', 'type') && (
+        {canSeeWarehouseFilter(user, 'type') && (
           <Field label="Type" className="flex-1 min-w-[110px] lg:min-w-0">
             <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className={selectCls}>
               <option value="ALL">All</option>
@@ -87,7 +87,7 @@ const InventoryFilters = ({
           </Field>
         )}
 
-        {canSeeFilter(user, 'inventory', 'warehouse') && (
+        {canSeeWarehouseFilter(user, 'warehouse') && (
           <>
             <Field label="From Warehouse" className={item}>
               <div className={dropdownFix}>
@@ -112,7 +112,7 @@ const InventoryFilters = ({
           </>
         )}
 
-        {canSeeFilter(user, 'inventory', 'branch') && (
+        {canSeeWarehouseFilter(user, 'branch') && (
           <>
             <Field label="From Branch" className={item}>
               <div className={dropdownFix}>
@@ -139,7 +139,7 @@ const InventoryFilters = ({
           </>
         )}
 
-        {canSeeFilter(user, 'inventory', 'date') && (
+        {canSeeWarehouseFilter(user, 'date') && (
           <Field label="Date range" className="shrink-0">
             <div className="h-8 flex items-center gap-0.5 border border-gray-300 rounded px-1.5 bg-white">
               <input

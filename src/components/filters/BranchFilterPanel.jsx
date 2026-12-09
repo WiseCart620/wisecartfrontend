@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import MultiSelectDropdown from '../common/MultiSelectDropdown';
 import ProductMultiSelectDropdown from '../common/ProductMultiSelectDropdown';
-import { canSeeFilter, canSeeFilterAny } from '../../context/AuthContext';
+import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../context/AuthContext';
 
 const BranchFilterPanel = ({
   user,
@@ -99,7 +99,7 @@ const BranchFilterPanel = ({
   return (
     <div className="py-1.5 mb-2">
       <div className="flex flex-nowrap items-center gap-1.5">
-        {canSeeFilterAny(user, 'warehouse_inventory', 'company') && (
+        {canSeeInventoryFilter(user, 'company') && (
           <div className="flex-1 min-w-[90px] max-w-[200px] [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
             <MultiSelectDropdown
               options={companies.map(c => ({ id: c.id, name: c.companyName }))}
@@ -111,7 +111,7 @@ const BranchFilterPanel = ({
           </div>
         )}
 
-        {canSeeFilterAny(user, 'warehouse_inventory', 'branch') && (
+        {canSeeInventoryFilter(user, 'branch') && (
           <div className="flex-1 min-w-[90px] max-w-[200px] [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
             <MultiSelectDropdown
               options={availableBranches.map(b => ({ id: b.id, name: b.branchName, code: b.branchCode }))}
@@ -125,7 +125,7 @@ const BranchFilterPanel = ({
 
 
 
-        {canSeeFilterAny(user, 'warehouse_inventory', 'quantity') && (
+        {canSeeInventoryFilter(user, 'quantity') && (
           <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2 flex-shrink-0">
             <span className="text-[11px] text-gray-400 whitespace-nowrap pl-0.5">Stock</span>
             <input
@@ -146,7 +146,7 @@ const BranchFilterPanel = ({
           </div>
         )}
 
-        {canSeeFilterAny(user, 'warehouse_inventory', 'date') && (
+        {canSeeInventoryFilter(user, 'date') && (
           <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2 flex-shrink-0">
             <span className="text-[11px] text-gray-400 whitespace-nowrap pl-0.5">Date</span>
             <input
@@ -164,7 +164,7 @@ const BranchFilterPanel = ({
             />
           </div>
         )}
-        {canSeeFilterAny(user, 'warehouse_inventory', 'product') && (
+        {canSeeInventoryFilter(user, 'product') && (
           <div className="flex-1 min-w-[120px] max-w-[300px] [&>div>button]:!h-8 [&>div>button]:!py-0 [&>div>button]:!text-sm">
             <ProductMultiSelectDropdown
               options={productOptions}

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import MultiSelectDropdown from '../common/MultiSelectDropdown';
-import { canSeeFilter, canSeeFilterAny } from '../../context/AuthContext';
+import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../context/AuthContext';
 import { ui } from '../../utils/uiAccess';
 
 const ProductSummaryReportPanel = ({
@@ -36,7 +36,7 @@ const ProductSummaryReportPanel = ({
     return (
         <div className="py-1 mb-1">
             <div className="flex flex-nowrap items-end gap-1.5">
-                {canSeeFilterAny(user, 'warehouse_inventory', 'date') && (
+                {canSeeInventoryFilter(user, 'date') && (
                     <>
                         <div className="flex-1 min-w-[108px] max-w-[124px]">
                             <label className="block text-[10px] text-gray-500 leading-tight">Date From</label>
@@ -59,7 +59,7 @@ const ProductSummaryReportPanel = ({
                     </>
                 )}
 
-                {canSeeFilterAny(user, 'warehouse_inventory', 'warehouse') && (
+                {canSeeInventoryFilter(user, 'warehouse') && (
                     <div className="flex-1 min-w-[100px] max-w-[140px]">
                         <label className="block text-[10px] text-gray-500 leading-tight">Warehouse</label>
                         <select
@@ -76,7 +76,7 @@ const ProductSummaryReportPanel = ({
                     </div>
                 )}
 
-                {canSeeFilterAny(user, 'warehouse_inventory', 'company') && (
+                {canSeeInventoryFilter(user, 'company') && (
                     <div className={`flex-1 min-w-[90px] max-w-[150px] ${dropdownFix}`}>
                         <label className="block text-[10px] text-gray-500 leading-tight">Company</label>
                         <MultiSelectDropdown
@@ -92,7 +92,7 @@ const ProductSummaryReportPanel = ({
                         />
                     </div>
                 )}
-                {canSeeFilterAny(user, 'warehouse_inventory', 'branch') && (
+                {canSeeInventoryFilter(user, 'branch') && (
                     <div className={`flex-1 min-w-[90px] max-w-[150px] ${dropdownFix}`}>
                         <label className="block text-[10px] text-gray-500 leading-tight">Branch</label>
                         <MultiSelectDropdown

@@ -1,6 +1,6 @@
 import React from 'react';
 import SearchableWarehouseDropdown from '../common/SearchableWarehouseDropdown';
-import { canSeeFilter, canSeeFilterAny } from '../../context/AuthContext';
+import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../context/AuthContext';
 
 import { useEffect } from 'react';
 import ProductMultiSelectDropdown from '../common/ProductMultiSelectDropdown';
@@ -15,10 +15,10 @@ const WarehouseFilterPanel = ({
   clearFilters
 }) => {
   const selectedKeys = filters.productKeys || [];
-  const canProduct = canSeeFilterAny(user, 'warehouse_inventory', 'product');
-  const canWarehouse = canSeeFilterAny(user, 'warehouse_inventory', 'warehouse');
-  const canQuantity = canSeeFilterAny(user, 'warehouse_inventory', 'quantity');
-  const canDate = canSeeFilterAny(user, 'warehouse_inventory', 'date');
+  const canProduct = canSeeInventoryFilter(user, 'product');
+  const canWarehouse = canSeeInventoryFilter(user, 'warehouse');
+  const canQuantity = canSeeInventoryFilter(user, 'quantity');
+  const canDate = canSeeInventoryFilter(user, 'date');
 
   useEffect(() => {
     if (!canWarehouse && filters.warehouse) updateFilter('warehouse', '');
