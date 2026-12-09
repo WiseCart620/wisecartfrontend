@@ -11,6 +11,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../context/AuthContext';
 import { pageAllowed } from '../../utils/sidebarAccess';
 import usePendingCounts from '../../hooks/usePendingCounts';
+import useWarehouseInvPending from '../../hooks/useWarehouseInvPending';
 
 // File lives in /public, so it is served from the site root. Spaces and brackets are URL-encoded.
 const LOGO_SRC = '/WISECART%20Logo%20(2).png';
@@ -102,6 +103,7 @@ const Sidebar = ({ isOpen, toggle }) => {
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
   const selfOnly = isSelfOnly(user);
   const pending = usePendingCounts();
+  const whInvPending = useWarehouseInvPending(user);
 
   /* ── permissions (unchanged logic) ── */
   const mainMenuItems = isSuperAdmin
@@ -202,11 +204,11 @@ const Sidebar = ({ isOpen, toggle }) => {
   /* ── sections ── */
   const badgeText = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
   const withBadge = (i) => {
-    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.dashboard : i.to === '/sales' ? pending.sales : i.to === '/deliveries' ? pending.deliveries : i.to === '/procurement' ? pending.procurement : i.to === '/loans-benefits' ? pending.cashAdvances : i.to === '/sales/journal' ? pending.journal : 0;
+    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.dashboard : i.to === '/sales' ? pending.sales : i.to === '/deliveries' ? pending.deliveries : i.to === '/procurement' ? pending.procurement : i.to === '/loans-benefits' ? pending.cashAdvances : i.to === '/sales/journal' ? pending.journal : i.to === '/warehouse-inventory' ? whInvPending : 0;
     return n > 0 ? { ...i, badge: { text: badgeText(n), tone: 'orange' } } : i;
   };
 
-  const groupCount = (k) => (k === 'payroll' ? pending.payroll + pending.cashAdvances : k === 'general' ? pending.dashboard + pending.procurement : k === 'sales' ? pending.sales + pending.journal : k === 'deliveries' ? pending.deliveries : 0);
+  const groupCount = (k) => (k === 'payroll' ? pending.payroll + pending.cashAdvances : k === 'general' ? pending.dashboard + pending.procurement + whInvPending : k === 'sales' ? pending.sales + pending.journal : k === 'deliveries' ? pending.deliveries : 0);
 
   const q = query.trim().toLowerCase();
   const sections = [
