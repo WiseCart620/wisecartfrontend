@@ -1158,6 +1158,17 @@ const PaymentModal = ({ profile, profiles = [], editingPayment, onClose, onSaved
         </div>
     );
 };
+// keeps digits, one dot (max 2 decimals) and a leading minus, and adds thousands commas while typing
+const commaInput = (v) => {
+    let s = String(v ?? '').replace(/[^0-9.\-]/g, '');
+    const neg = s.startsWith('-');
+    s = s.replace(/-/g, '');
+    const dot = s.indexOf('.');
+    let ip = dot < 0 ? s : s.slice(0, dot);
+    const dp = dot < 0 ? null : s.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+    ip = ip.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + ip + (dp !== null ? '.' + dp : '');
+};
 const num = (v) => Number(String(v ?? '').replace(/,/g, '')) || 0;
 const r2 = (n) => { const v = Number(n) || 0; return Math.round(v * 100 + (v < 0 ? -1e-6 : 1e-6)) / 100; };
 const emptyLine = () => ({ invoiceNo: '', gross: '', ewt: '' });
@@ -1356,7 +1367,7 @@ const DvPaymentModal = ({ profiles, onClose, onSaved, presetProfile }) => {
                         </div>
                         <div>
                             <label className={labelCls}>DV Total Amount (net) *</label>
-                            <input value={dvAmount} onChange={(e) => setDvAmount(e.target.value)} inputMode="decimal" placeholder="0.00"
+                            <input value={dvAmount} onChange={(e) => setDvAmount(commaInput(e.target.value))} inputMode="decimal" placeholder="0.00"
                                 className="h-11 w-full px-3 border-2 border-[#2CA01C] rounded-lg text-base font-bold text-right focus:outline-none" />
                         </div>
                     </div>
@@ -1378,7 +1389,7 @@ const DvPaymentModal = ({ profiles, onClose, onSaved, presetProfile }) => {
                                             <input value={r.docNo} onChange={(e) => setRow(i, { docNo: e.target.value.replace(/\s+/g, '') })} placeholder="3300020691" className={`${cell} font-mono`} />
                                             <input value={r.ref} onChange={(e) => setRow(i, { ref: e.target.value })} placeholder="0027-003" className={`${cell} font-semibold`} />
                                             {showDate && <input type="date" value={r.itemDate || ""} onChange={(e) => setRow(i, { itemDate: e.target.value })} disabled={c.isDed} title="Invoice date on the voucher" className={`${cell} tabular-nums disabled:bg-gray-100`} />}
-<input value={r.gross} onChange={(e) => setRow(i, { gross: e.target.value })} inputMode="decimal" placeholder="0.00" className={`${cell} text-right tabular-nums`} />
+<input value={r.gross} onChange={(e) => setRow(i, { gross: commaInput(e.target.value) })} inputMode="decimal" placeholder="0.00" className={`${cell} text-right tabular-nums`} />
                                             <div className="flex items-center gap-1.5">
                                                 <input
                                                     type="checkbox"
@@ -1388,8 +1399,8 @@ const DvPaymentModal = ({ profiles, onClose, onSaved, presetProfile }) => {
                                                     className="w-4 h-4 flex-shrink-0"
                                                 />
                                                 <input
-                                                    value={r.ewt !== '' ? r.ewt : (c.ewt > 0 ? c.ewt.toFixed(2) : '')}
-                                                    onChange={(e) => setRow(i, { ewt: e.target.value })}
+                                                    value={r.ewt !== '' ? r.ewt : (c.ewt > 0 ? fmt(c.ewt) : '')}
+                                                    onChange={(e) => setRow(i, { ewt: commaInput(e.target.value) })}
                                                     inputMode="decimal"
                                                     placeholder="0.00"
                                                     className={`${cell} text-right tabular-nums`}
@@ -1872,7 +1883,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                                 type="text"
                                 inputMode="decimal"
                                 value={amount}
-                                onChange={(e) => { setAmount(e.target.value); setError(''); }}
+                                onChange={(e) => { setAmount(commaInput(e.target.value)); setError(''); }}
                                 placeholder="0.00"
                                 className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
                             />
@@ -1925,12 +1936,12 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                                                     </div>
                                                 )}
                                                 {showDate && <input type="date" value={r.itemDate || ""} onChange={(e) => setRow(i, { itemDate: e.target.value })} disabled={c.isDed} title="Invoice date on the voucher" className={`${cell} tabular-nums disabled:bg-gray-100`} />}
-<input value={r.gross} onChange={(e) => setRow(i, { gross: e.target.value })} inputMode="decimal" placeholder="0.00" className={`${cell} text-right tabular-nums`} />
+<input value={r.gross} onChange={(e) => setRow(i, { gross: commaInput(e.target.value) })} inputMode="decimal" placeholder="0.00" className={`${cell} text-right tabular-nums`} />
                                                 <div className="flex items-center gap-1">
                                                     <input type="checkbox" checked={!!r.ewtOn} onChange={(e) => setRow(i, { ewtOn: e.target.checked, ewt: '' })}
                                                         title="Auto EWT (1% of VAT-exclusive amount)" className="w-3.5 h-3.5 flex-shrink-0" />
-                                                    <input value={r.ewt !== '' ? r.ewt : (c.ewt > 0 ? c.ewt.toFixed(2) : '')}
-                                                        onChange={(e) => setRow(i, { ewt: e.target.value })} inputMode="decimal" placeholder="0.00"
+                                                    <input value={r.ewt !== '' ? r.ewt : (c.ewt > 0 ? fmt(c.ewt) : '')}
+                                                        onChange={(e) => setRow(i, { ewt: commaInput(e.target.value) })} inputMode="decimal" placeholder="0.00"
                                                         className={`${cell} text-right tabular-nums`} />
                                                 </div>
                                                 <div className={`text-right text-xs font-bold tabular-nums ${c.amount < 0 ? 'text-red-600' : ''}`}>
@@ -2004,7 +2015,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                                     <div key={i} className="grid grid-cols-[1.2fr_1.2fr_1fr_24px] gap-2 items-center">
                                         <input value={r.doc} onChange={(e) => setDed(i, { doc: e.target.value.replace(/\s+/g, '') })} placeholder="3700001167" className="h-9 w-full px-2 border border-gray-300 rounded text-xs font-mono bg-white" />
                                         <input value={r.ref} onChange={(e) => setDed(i, { ref: e.target.value })} placeholder="Ref. No." className="h-9 w-full px-2 border border-gray-300 rounded text-xs font-semibold bg-white" />
-                                        <input value={r.amount} onChange={(e) => setDed(i, { amount: e.target.value })} inputMode="decimal" placeholder="0.00" className="h-9 w-full px-2 border border-gray-300 rounded text-xs text-right tabular-nums bg-white" />
+                                        <input value={r.amount} onChange={(e) => setDed(i, { amount: commaInput(e.target.value) })} inputMode="decimal" placeholder="0.00" className="h-9 w-full px-2 border border-gray-300 rounded text-xs text-right tabular-nums bg-white" />
                                         <button type="button" aria-label="Remove deduction" onClick={() => setDedRows(prev => prev.filter((_, k) => k !== i))} className="w-6 h-9 text-gray-500 hover:text-red-600 text-base">&times;</button>
                                     </div>
                                 ))}
@@ -2032,7 +2043,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                                     <div key={i} className="grid grid-cols-[1.2fr_1.2fr_1fr_24px] gap-2 items-center">
                                         <input value={r.doc} onChange={(e) => setFr(i, { doc: e.target.value.replace(/\s+/g, '') })} placeholder="1800000077" className="h-9 w-full px-2 border border-gray-300 rounded text-xs font-mono bg-white" />
                                         <input value={r.ref} onChange={(e) => setFr(i, { ref: e.target.value })} placeholder="FREIGHT CHARGES" className="h-9 w-full px-2 border border-gray-300 rounded text-xs font-semibold bg-white" />
-                                        <input value={r.amount} onChange={(e) => setFr(i, { amount: e.target.value })} inputMode="decimal" placeholder="0.00" className="h-9 w-full px-2 border border-gray-300 rounded text-xs text-right tabular-nums bg-white" />
+                                        <input value={r.amount} onChange={(e) => setFr(i, { amount: commaInput(e.target.value) })} inputMode="decimal" placeholder="0.00" className="h-9 w-full px-2 border border-gray-300 rounded text-xs text-right tabular-nums bg-white" />
                                         <button type="button" aria-label="Remove" onClick={() => setFrRows(prev => prev.filter((_, k) => k !== i))} className="w-6 h-9 text-gray-500 hover:text-red-600 text-base">&times;</button>
                                     </div>
                                 ))}
