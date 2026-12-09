@@ -1040,6 +1040,7 @@ const InventoryRecordsManagement = () => {
     .map(o => o.id);
 
   const handleProductIdsChange = (ids) => {
+    console.log("SELECT-ALL-DEBUG", ids.length, productOptions.length);
     // selecting every option means no product filter (rows outside the list stay), but the ticks stay shown
     if (productOptions.length > 0 && ids.length >= productOptions.length) {
       setProductFilters([]);
