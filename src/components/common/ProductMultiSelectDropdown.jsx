@@ -9,6 +9,7 @@ const ProductMultiSelectDropdown = ({
     placeholder = 'All Products',
     searchPlaceholder = 'Search by name, SKU, or UPC...',
     disabled = false,
+    emptyMeansAll = false,
 }) => {
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
@@ -43,6 +44,10 @@ const ProductMultiSelectDropdown = ({
         };
     }, [open]);
 
+    // when the parent treats an empty selection as "all products", show everything as ticked
+    const implicitAll = emptyMeansAll && selectedIds.length === 0;
+    const isChecked = (id) => implicitAll || selectedIds.includes(id);
+
     const searchLower = search.toLowerCase();
     const filtered = options.filter(o =>
         !search ||
@@ -54,20 +59,26 @@ const ProductMultiSelectDropdown = ({
     );
 
     const sortedFiltered = [...filtered].sort((a, b) => {
-        const aSelected = selectedIds.includes(a.id);
-        const bSelected = selectedIds.includes(b.id);
+        const aSelected = isChecked(a.id);
+        const bSelected = isChecked(b.id);
         if (aSelected && !bSelected) return -1;
         if (!aSelected && bSelected) return 1;
         return 0;
     });
 
-    const allSelected = filtered.length > 0 && filtered.every(o => selectedIds.includes(o.id));
+    const allSelected = filtered.length > 0 && filtered.every(o => isChecked(o.id));
 
     const toggle = (id) => {
+        if (implicitAll) {
+            // everything was ticked: unticking one means "all except this one"
+            onChange(options.filter(o => o.id !== id).map(o => o.id));
+            return;
+        }
         onChange(selectedIds.includes(id) ? selectedIds.filter(x => x !== id) : [...selectedIds, id]);
     };
 
     const toggleAll = () => {
+        if (implicitAll) return;
         const ids = filtered.map(o => o.id);
         if (allSelected) onChange(selectedIds.filter(id => !ids.includes(id)));
         else onChange([...new Set([...selectedIds, ...ids])]);
@@ -139,7 +150,7 @@ const ProductMultiSelectDropdown = ({
                             onClick={toggleAll}
                             className="w-full text-left text-xs text-orange-600 hover:text-orange-800 hover:bg-orange-50 font-medium mb-1 px-2 py-1.5 rounded"
                         >
-                            {allSelected ? 'Clear all' : `Select all (${filtered.length})`}
+                            {implicitAll ? `All ${options.length} selected (no filter)` : allSelected ? 'Clear all' : `Select all (${filtered.length})`}
                         </button>
                     )}
 
@@ -151,7 +162,7 @@ const ProductMultiSelectDropdown = ({
                                 <label key={o.id} className="flex items-start gap-2 px-1.5 py-1 text-xs hover:bg-orange-50 cursor-pointer rounded">
                                     <input
                                         type="checkbox"
-                                        checked={selectedIds.includes(o.id)}
+                                        checked={isChecked(o.id)}
                                         onChange={() => toggle(o.id)}
                                         className="checkbox-orange mt-0.5"
                                     />

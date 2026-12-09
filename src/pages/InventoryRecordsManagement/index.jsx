@@ -1089,6 +1089,7 @@ const InventoryRecordsManagement = () => {
                 options={productOptions}
                 selectedIds={selectedProductOptionIds}
                 onChange={handleProductIdsChange}
+                emptyMeansAll
                 placeholder="Product / UPC / SKU"
               />
             ) : null}

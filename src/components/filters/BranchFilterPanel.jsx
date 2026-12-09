@@ -160,6 +160,7 @@ const BranchFilterPanel = ({
               onChange={(ids) => updateFilter('productKeys', ids.length > 0 && ids.length >= productOptions.length ? [] : ids)}
               placeholder="Product / UPC / SKU"
               disabled={productOptions.length === 0}
+              emptyMeansAll
             />
           </div>
         )}
