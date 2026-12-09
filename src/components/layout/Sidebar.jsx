@@ -202,13 +202,13 @@ const Sidebar = ({ isOpen, toggle }) => {
   /* ── sections ── */
   const badgeText = (n) => (n > 99 ? '99+' : String(n));
   const withBadge = (i) => {
-    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : 0;
+    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.payroll : 0;
     return n > 0 ? { ...i, badge: { text: badgeText(n), tone: 'orange' } } : i;
   };
 
   const q = query.trim().toLowerCase();
   const sections = [
-    { key: 'general', label: 'General', short: 'Gen', items: mainMenuItems },
+    { key: 'general', label: 'General', short: 'Gen', items: mainMenuItems.map(withBadge) },
     { key: 'sales', label: 'Sales', short: 'Sal', items: showSales ? visibleSalesSubItems : [] },
     { key: 'deliveries', label: 'Deliveries', short: 'Del', items: showDeliveries ? visibleDeliveriesSubItems : [] },
     { key: 'payroll', label: 'Payroll', short: 'Pay', items: showPayroll ? [...visiblePayrollSubItems.filter(i => !i.bir).map(withBadge), ...(visiblePayrollSubItems.some(i => i.bir) ? [{ label: 'BIR Reports', icon: FileSpreadsheet, groupKey: 'bir', children: visiblePayrollSubItems.filter(i => i.bir) }] : [])] : [] },
