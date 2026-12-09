@@ -2395,8 +2395,29 @@ const InvoicingProfile = ({ onBack }) => {
         }
     };
 
+    // invoices (other than the ones being deleted) that still have a payment under the same DV number
+    const otherDvInvoices = (paymentIds) => {
+        const nr = (s) => String(s || '').trim().toLowerCase();
+        const ids = new Set(paymentIds);
+        const dvs = new Set();
+        profiles.forEach(pr => (pr.payments || []).forEach(y => {
+            if (ids.has(y.id) && Number(y.amount || 0) >= 0 && nr(y.referenceNumber)) dvs.add(nr(y.referenceNumber));
+        }));
+        const out = {};
+        profiles.forEach(pr => (pr.payments || []).forEach(y => {
+            if (ids.has(y.id) || Number(y.amount || 0) <= 0) return;
+            const k = nr(y.referenceNumber);
+            if (dvs.has(k)) out[pr.id] = { inv: pr.invoiceNumber || ('#' + pr.id), dv: String(y.referenceNumber).trim() };
+        }));
+        return Object.values(out);
+    };
+
     const handleDeletePayment = async (profileId, paymentId) => {
-        if (!window.confirm('Delete this payment record? This cannot be undone.')) return;
+        const others = otherDvInvoices([paymentId]);
+        const msg = others.length
+            ? 'DV ' + others[0].dv + ' also has payments on invoice ' + others.map(o => o.inv).join(', ') + '.\n\nDeleting only this one leaves the DV incomplete. Delete only this payment?\n\nThis cannot be undone.'
+            : 'Delete this payment record? This cannot be undone.';
+        if (!window.confirm(msg)) return;
         try {
             const res = await api.delete(`/invoice-profiles/${profileId}/payments/${paymentId}`);
             if (res.success) {
@@ -3122,7 +3143,10 @@ const InvoicingProfile = ({ onBack }) => {
                     onEditPayment={(p, payment, group) => { setEditingGroup(group || null); setEditingPayment(payment); setPaymentProfile(p); }}
                     onEditReduced={(profile, payment) => setReducedEdit({ profile, payment })}
                     onDeleteGroup={async (profileId, ids) => {
-                        if (!window.confirm('Delete all ' + ids.length + ' payments of this DV? This cannot be undone.')) return;
+                        const grpOthers = otherDvInvoices(ids);
+        const grpMsg = 'Delete all ' + ids.length + ' payments of this DV? This cannot be undone.'
+            + (grpOthers.length ? '\n\nDV ' + grpOthers[0].dv + ' also has payments on invoice ' + grpOthers.map(o => o.inv).join(', ') + ', which will stay.' : '');
+        if (!window.confirm(grpMsg)) return;
                         let updated = null;
                         for (const id of ids) {
                             const res = await api.delete(`/invoice-profiles/${profileId}/payments/${id}`);
