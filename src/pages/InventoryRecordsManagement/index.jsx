@@ -1038,8 +1038,7 @@ const InventoryRecordsManagement = () => {
     .map(o => o.id);
 
   const handleProductIdsChange = (ids) => {
-    // selecting every option means no product filter, so rows outside the list are not dropped
-    if (productOptions.length > 0 && ids.length >= productOptions.length) { setProductFilters([]); return; }
+    // a full selection stays a real selection so Select all keeps its ticks
     const next = ids
       .map(id => productOptions.find(o => o.id === id))
       .filter(Boolean)
@@ -1089,7 +1088,6 @@ const InventoryRecordsManagement = () => {
                 options={productOptions}
                 selectedIds={selectedProductOptionIds}
                 onChange={handleProductIdsChange}
-                emptyMeansAll
                 placeholder="Product / UPC / SKU"
               />
             ) : null}
