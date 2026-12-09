@@ -1038,6 +1038,8 @@ const InventoryRecordsManagement = () => {
     .map(o => o.id);
 
   const handleProductIdsChange = (ids) => {
+    // selecting every option means no product filter, so rows outside the list are not dropped
+    if (productOptions.length > 0 && ids.length >= productOptions.length) { setProductFilters([]); return; }
     const next = ids
       .map(id => productOptions.find(o => o.id === id))
       .filter(Boolean)
