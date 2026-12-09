@@ -13,7 +13,7 @@ import { ActionPopover } from './RowMenu';
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };
 const SCHEDULE_LABEL = { SPLIT: 'Split (15th & 30th)', FIRST_CUTOFF: '15th only', SECOND_CUTOFF: '30th only' };
 const EMPTY = {
-  employeeId: '', amount: '', purpose: '', advanceType: 'RECURRING',
+  employeeId: '', amount: '', purpose: '', advanceType: 'ONE_TIME',
   dateReleased: today(), startTerm: '', endTerm: '', deductionSchedule: 'SPLIT',
   specialOnly: false, overrides: [],
 };
@@ -88,7 +88,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
 
   const update = (patch) => setForm(p => ({ ...p, ...patch }));
   const set = (k) => (e) => update({ [k]: e.target.value });
-  const recurring = form.advanceType === 'RECURRING';
+  const recurring = false;
   const special = !!form.specialOnly;
   const showSpecial = special || recurring;
   const specialTotal = form.overrides.reduce((s, o) => s + Number(o.amount || 0), 0);
@@ -114,7 +114,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       employeeId: String(i.employeeId),
       amount: String(i.amount ?? ''),
       purpose: i.purpose || '',
-      advanceType: i.advanceType || 'ONE_TIME',
+      advanceType: 'ONE_TIME',
       dateReleased: i.dateReleased || today(),
       startTerm: i.advanceType === 'RECURRING'
         ? (isOpenStart(i.startTerm) ? '' : i.startTerm)
@@ -307,14 +307,6 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
               onChange={(v) => setFilters(p => ({ ...p, status: v }))}
             />
           </div>
-          <div>
-            <label className="block text-xs font-medium text-gray-700 mb-1">Type</label>
-            <SearchableSelect
-              allLabel="All types" typeable={false} value={filters.type}
-              options={Object.entries(TYPE_LABEL).map(([value, label]) => ({ value, label }))}
-              onChange={(v) => setFilters(p => ({ ...p, type: v }))}
-            />
-          </div>
           {hasFilters && (
             <button type="button" onClick={() => setFilters({ search: '', status: '', type: '' })}
               className="px-3 py-2 border border-gray-300 rounded text-sm hover:bg-white">Clear</button>
@@ -342,7 +334,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
           <table className="w-full min-w-0 [&_th]:!px-3 [&_td]:!px-3">
             <thead className="bg-white">
               <tr>
-                {['Employee', 'Type', 'Purpose', 'Amount', 'Period', 'Paid', 'Balance', 'Status'].map(h => (
+                {['Employee', 'Purpose', 'Amount', 'Period', 'Paid', 'Balance', 'Status'].map(h => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">{h}</th>
                 ))}
                 
@@ -350,9 +342,9 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
             </thead>
             <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {loading ? (
-                <tr><td colSpan="8" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
+                <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan="8" className="px-4 py-8 text-center text-gray-500">
+                <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">
                   {hasFilters ? 'No cash advances match the filters' : 'No records'}
                 </td></tr>
               ) : pageItems.map(i => (
@@ -362,11 +354,6 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                       <EmployeeAvatar name={i.employeeName} photoUrl={photoOf[i.employeeId]} />
                       {i.employeeName}
                     </div>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <span className={`px-2.5 py-1 text-xs font-medium rounded-full ${i.advanceType === 'RECURRING' ? 'bg-orange-50 text-orange-700 ring-1 ring-orange-200' : 'bg-gray-100 text-gray-700 ring-1 ring-gray-200'}`}>
-                      {TYPE_LABEL[i.advanceType] || '—'}
-                    </span>
                   </td>
                   <td className="px-4 py-3 text-gray-700" title={i.purpose}><div style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(i.purpose || '-').replace(/\s+/g, ' ')}</div></td>
                   <td className="px-4 py-3 whitespace-nowrap">
@@ -415,7 +402,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         return (
           <ActionPopover pos={pop} onClose={() => setPop(null)}
             title={i.employeeName}
-            subtitle={`${money(i.amount)} \u00b7 ${TYPE_LABEL[i.advanceType] || 'Cash advance'}`}
+            subtitle={`${money(i.amount)}`}
             items={[
               { label: 'View details & payments', icon: Eye, onClick: () => openView(i) },
               i.docReference && i.docReference.startsWith('contracts/') && { label: 'View document', icon: Paperclip, onClick: () => viewDoc(i.docReference) },
@@ -446,7 +433,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                     onChange={(v) => update({ employeeId: v })}
                   />
                 </Field>
-                {editing && editing.advanceType !== 'RECURRING' && (<Field label="Type" required>
+                {false && (<Field label="Type" required>
                   <SearchableSelect
                     typeable={false}
                     value={form.advanceType}
@@ -582,7 +569,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       {viewFor && (() => {
         const v = items.find(x => x.id === viewFor.id) || viewFor;
         return (
-          <Modal title="Cash Advance Details" subtitle={`${v.employeeName} · ${TYPE_LABEL[v.advanceType] || 'Cash advance'}`} onClose={() => setViewFor(null)}>
+          <Modal title="Cash Advance Details" subtitle={`${v.employeeName}`} onClose={() => setViewFor(null)}>
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-gray-200 border-y border-gray-200 py-4">
                 <div className="sm:pr-6"><div className="text-sm text-gray-500">Amount</div><div className="text-2xl font-semibold mt-1">{money(v.amount)}</div></div>

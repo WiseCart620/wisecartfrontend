@@ -1,14 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const API = import.meta.env.VITE_API_BASE_URL || 'https://backend.wisecart.ph/api';
 const NOTICE_URL = API.replace(/\/$/, '') + '/maintenance-notice';
 const FIELD_ONLY = import.meta.env.VITE_FIELD_ONLY === 'true';
 const POLL_MS = 30000;
-const KEY = 'maintenance-notice-dismissed';
-const fmt = (d) => new Date(d).toLocaleString('en-PH', { dateStyle: 'full', timeStyle: 'short' });
+const fmt = (d) => new Date(d).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+const cd = (ms) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}h ${String(m).padStart(2, '0')}m ${String(s % 60).padStart(2, '0')}s`;
+};
 
 const MaintenanceNotice = () => {
   const [notice, setNotice] = useState(null);
+  const [now, setNow] = useState(Date.now());
+  const ref = useRef(null);
   const skip = FIELD_ONLY || window.Capacitor?.isNativePlatform?.() || window.location.pathname.startsWith('/field');
 
   useEffect(() => {
@@ -21,10 +28,7 @@ const MaintenanceNotice = () => {
         const data = await res.json();
         if (stop) return;
         const expired = data.endsAt && Date.now() > new Date(data.endsAt).getTime();
-        if (!data.active || expired) { setNotice(null); return; }
-        let dismissed = null;
-        try { dismissed = sessionStorage.getItem(KEY); } catch { /* storage blocked */ }
-        setNotice(String(data.id) === dismissed ? null : data);
+        setNotice(!data.active || expired ? null : data);
       } catch { /* ignore network errors, try again next poll */ }
     };
     check();
@@ -34,29 +38,38 @@ const MaintenanceNotice = () => {
     return () => { stop = true; clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, [skip]);
 
+  useEffect(() => {
+    if (!notice) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [notice]);
+
+  // push the page down so the banner does not cover the content
+  useEffect(() => {
+    if (!notice || !ref.current) return undefined;
+    const el = ref.current;
+    const apply = () => { document.body.style.paddingTop = el.offsetHeight + 'px'; };
+    apply();
+    window.addEventListener('resize', apply);
+    return () => { window.removeEventListener('resize', apply); document.body.style.paddingTop = ''; };
+  }, [notice]);
+
   if (skip || !notice) return null;
 
-  const close = () => {
-    try { sessionStorage.setItem(KEY, String(notice.id)); } catch { /* ignore */ }
-    setNotice(null);
-  };
+  const start = notice.startsAt ? new Date(notice.startsAt).getTime() : null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <h2 className="text-lg font-semibold text-gray-900">{notice.title || 'Scheduled Maintenance'}</h2>
-        <p className="mt-3 whitespace-pre-line text-sm text-gray-700">{notice.message}</p>
-        {(notice.startsAt || notice.endsAt) && (
-          <div className="mt-4 rounded-lg bg-orange-50 p-3 text-sm text-gray-800">
-            {notice.startsAt && <div><span className="font-medium">Starts:</span> {fmt(notice.startsAt)}</div>}
-            {notice.endsAt && <div><span className="font-medium">Expected end:</span> {fmt(notice.endsAt)}</div>}
-          </div>
+    <div ref={ref} className="fixed inset-x-0 top-0 z-[9999] bg-orange-600 px-4 py-2 text-white shadow-md">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm">
+        <span className="font-semibold">{notice.title || 'Scheduled Maintenance'}</span>
+        {notice.message && <span className="whitespace-pre-line">{notice.message}</span>}
+        {start && (
+          <span className="rounded bg-black/25 px-2 py-0.5 font-semibold tabular-nums">
+            {now < start ? `Starts in ${cd(start - now)}` : 'Maintenance in progress'}
+          </span>
         )}
-        <div className="mt-5 flex justify-end">
-          <button onClick={close} className="rounded bg-orange-600 px-5 py-2 text-sm font-medium text-white hover:bg-orange-700">
-            Got it
-          </button>
-        </div>
+        {notice.startsAt && <span>Starts: {fmt(notice.startsAt)}</span>}
+        {notice.endsAt && <span>Expected end: {fmt(notice.endsAt)}</span>}
       </div>
     </div>
   );
