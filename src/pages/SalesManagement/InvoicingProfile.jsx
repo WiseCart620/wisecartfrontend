@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import InvoiceReportModal, { profileToReport } from '../../components/modals/InvoiceReportModal';
 import { api } from '../../services/api';
 import toast from 'react-hot-toast';
-import { ArrowLeft, X, Trash2, Eye, ChevronDown, ChevronUp, FileText, Pencil } from 'lucide-react';
+import { ArrowLeft, X, Trash2, Eye, ChevronDown, ChevronUp, FileText, Pencil, AlertTriangle } from 'lucide-react';
 import '../../styles/invoice-print.css';
 import { useAuth, can, canSeeFilter } from '../../context/AuthContext';
 import { ui } from '../../utils/uiAccess';
@@ -2254,6 +2254,46 @@ const FilterField = ({ label, className = '', children }) => (
     </div>
 );
 
+const ConfirmModal = ({ dlg, onCancel, onConfirm }) => {
+    useEffect(() => {
+        const h = (e) => { if (e.key === 'Escape') onCancel(); };
+        window.addEventListener('keydown', h);
+        return () => window.removeEventListener('keydown', h);
+    }, [onCancel]);
+    if (!dlg) return null;
+    const warn = dlg.tone === 'warn';
+    return (
+        <div className="fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4" onClick={onCancel}>
+            <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()} role="alertdialog" aria-modal="true">
+                <div className="p-6 flex items-start gap-4">
+                    <div className={'w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ' + (warn ? 'bg-amber-100 text-amber-600' : 'bg-red-100 text-red-600')}>
+                        {warn ? <AlertTriangle size={22} /> : <Trash2 size={22} />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <div className="text-base font-semibold text-gray-900">{dlg.title}</div>
+                        {dlg.message && <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{dlg.message}</p>}
+                        {dlg.details && dlg.details.length > 0 && (
+                            <div className="mt-3 border border-gray-200 rounded-lg bg-gray-50 divide-y divide-gray-200 text-xs">
+                                {dlg.details.map((d, i) => (
+                                    <div key={i} className="flex items-start justify-between gap-3 px-3 py-2">
+                                        <span className="text-gray-500">{d.label}</span>
+                                        <span className="font-semibold text-gray-800 text-right break-words">{d.value}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        <p className="text-xs text-gray-500 mt-3">This cannot be undone.</p>
+                    </div>
+                </div>
+                <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-2">
+                    <button autoFocus onClick={onCancel} className="px-4 py-2 border border-gray-300 bg-white rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition">Cancel</button>
+                    <button onClick={onConfirm} className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition">{dlg.confirmLabel || 'Delete'}</button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const hasLinkCharge = (pay) => (pay.charges || []).some(c => /^(Reduced by DV|Deducted DV|Reversal of DV)/i.test(String(c.label || '').trim()));
 
 const InvoicingProfile = ({ onBack }) => {
@@ -2395,6 +2435,11 @@ const InvoicingProfile = ({ onBack }) => {
         }
     };
 
+    const [confirmDlg, setConfirmDlg] = useState(null);
+    const confirmResolver = useRef(null);
+    const askConfirm = (opts) => new Promise((resolve) => { confirmResolver.current = resolve; setConfirmDlg(opts); });
+    const closeConfirm = (ok) => { const r = confirmResolver.current; confirmResolver.current = null; setConfirmDlg(null); if (r) r(ok); };
+
     // invoices (other than the ones being deleted) that still have a payment under the same DV number
     const otherDvInvoices = (paymentIds) => {
         const nr = (s) => String(s || '').trim().toLowerCase();
@@ -2414,10 +2459,10 @@ const InvoicingProfile = ({ onBack }) => {
 
     const handleDeletePayment = async (profileId, paymentId) => {
         const others = otherDvInvoices([paymentId]);
-        const msg = others.length
-            ? 'DV ' + others[0].dv + ' also has payments on invoice ' + others.map(o => o.inv).join(', ') + '.\n\nDeleting only this one leaves the DV incomplete. Delete only this payment?\n\nThis cannot be undone.'
-            : 'Delete this payment record? This cannot be undone.';
-        if (!window.confirm(msg)) return;
+        const ok = await askConfirm(others.length
+            ? { tone: 'warn', title: 'Delete only this payment?', message: 'This DV is recorded on more than one invoice. Deleting just this payment leaves the DV incomplete.', details: [{ label: 'DV number', value: others[0].dv }, { label: 'Also paid on invoice', value: others.map(o => o.inv).join(', ') }], confirmLabel: 'Delete payment' }
+            : { tone: 'danger', title: 'Delete this payment?', message: 'This payment record will be removed from the invoice.', confirmLabel: 'Delete payment' });
+        if (!ok) return;
         try {
             const res = await api.delete(`/invoice-profiles/${profileId}/payments/${paymentId}`);
             if (res.success) {
@@ -3144,9 +3189,14 @@ const InvoicingProfile = ({ onBack }) => {
                     onEditReduced={(profile, payment) => setReducedEdit({ profile, payment })}
                     onDeleteGroup={async (profileId, ids) => {
                         const grpOthers = otherDvInvoices(ids);
-        const grpMsg = 'Delete all ' + ids.length + ' payments of this DV? This cannot be undone.'
-            + (grpOthers.length ? '\n\nDV ' + grpOthers[0].dv + ' also has payments on invoice ' + grpOthers.map(o => o.inv).join(', ') + ', which will stay.' : '');
-        if (!window.confirm(grpMsg)) return;
+                        const ok = await askConfirm({
+                            tone: grpOthers.length ? 'warn' : 'danger',
+                            title: 'Delete all ' + ids.length + ' payments of this DV?',
+                            message: grpOthers.length ? 'The payments of this DV on other invoices will stay.' : 'Every payment saved under this DV on this invoice will be removed.',
+                            details: grpOthers.length ? [{ label: 'DV number', value: grpOthers[0].dv }, { label: 'Stays on invoice', value: grpOthers.map(o => o.inv).join(', ') }] : [],
+                            confirmLabel: 'Delete DV',
+                        });
+                        if (!ok) return;
                         let updated = null;
                         for (const id of ids) {
                             const res = await api.delete(`/invoice-profiles/${profileId}/payments/${id}`);
@@ -3166,6 +3216,8 @@ const InvoicingProfile = ({ onBack }) => {
                 />
             )}
 
+
+            {confirmDlg && <ConfirmModal dlg={confirmDlg} onCancel={() => closeConfirm(false)} onConfirm={() => closeConfirm(true)} />}
 
             {reducedEdit && (
                 <EditReducedModal
