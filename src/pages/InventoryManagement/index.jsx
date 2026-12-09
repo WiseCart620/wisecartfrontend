@@ -4,7 +4,7 @@ import { BarChart3, Building, Store, RefreshCw, Lock } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
 // Hooks
-import { useAuth, canSeeFilter } from '../../context/AuthContext';
+import { useAuth, canSeeFilter, canSeeInventoryFilter } from '../../context/AuthContext';
 import { ui } from '../../utils/uiAccess';
 import useInventory from '../../hooks/data/useInventory';
 import { useTransactionHandlers } from '../../hooks/useTransactionHandlers';
@@ -713,7 +713,7 @@ const InventoryManagement = () => {
               showVariationFilter={showVariationFilter}
               setShowVariationFilter={setShowVariationFilter}
               extra={
-                <div className="flex-1 min-w-[110px] max-w-[260px] [&>div>button]:!h-7 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!px-2 [&>div>button]:!text-xs [&>div>button>span]:!truncate [&>div>button>span]:!whitespace-nowrap">
+                <div style={canSeeInventoryFilter(user, 'product') ? undefined : { display: 'none' }} className="flex-1 min-w-[110px] max-w-[260px] [&>div>button]:!h-7 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!px-2 [&>div>button]:!text-xs [&>div>button>span]:!truncate [&>div>button>span]:!whitespace-nowrap">
                   <label className="block text-[10px] text-gray-500 leading-tight">Product / UPC / SKU</label>
                   <ProductMultiSelectDropdown
                     options={productFilterOptions}

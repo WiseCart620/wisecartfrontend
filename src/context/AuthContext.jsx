@@ -237,7 +237,7 @@ const canSeeOwnFilter = (user, feature, filterKey, alwaysShow = []) => {
   return canSeeFilter(user, feature, filterKey);
 };
 // Inventory Record page (/inventory): uses the "Inventory Record" ticks
-export const canSeeInventoryFilter = (user, key) => canSeeOwnFilter(user, 'inventory', key, ['company', 'quantity']);
+export const canSeeInventoryFilter = (user, key) => canSeeOwnFilter(user, 'inventory', key, []);
 // Warehouse Inventory page (/warehouse-inventory): uses the "Warehouse Inventory" ticks
 export const canSeeWarehouseFilter = (user, key) => canSeeOwnFilter(user, 'warehouse_inventory', key, ['status']);
 

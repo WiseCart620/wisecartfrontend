@@ -63,6 +63,8 @@ const FILTERS = {
     { key: 'branch', label: 'Branch' },
     { key: 'date', label: 'Date Range' },
     { key: 'product', label: 'Product/UPC/SKU' },
+    { key: 'company', label: 'Company' },
+    { key: 'quantity', label: 'Stock Qty' },
   ],
   warehouse_inventory: [
     { key: 'search', label: 'Search' },
