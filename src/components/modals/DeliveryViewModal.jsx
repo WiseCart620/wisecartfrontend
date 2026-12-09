@@ -2,6 +2,28 @@
 import React from 'react';
 import { X, Printer, Edit2, Package, Check } from 'lucide-react';
 
+const Row = ({ label, children }) => (
+  <div className="flex gap-2 text-xs leading-5">
+    <span className="w-24 shrink-0 text-gray-500">{label}</span>
+    <span className="text-gray-900 font-medium min-w-0 break-words">{children}</span>
+  </div>
+);
+
+const Card = ({ title, children, className = '' }) => (
+  <div className={`p-3 rounded border border-gray-200 bg-white ${className}`}>
+    <h3 className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{title}</h3>
+    {children}
+  </div>
+);
+
+const fmtDate = (d) =>
+  new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+const fmtDateTime = (d) =>
+  new Date(d).toLocaleString('en-US', {
+    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+
 const DeliveryViewModal = ({
   delivery,
   onClose,
@@ -12,22 +34,22 @@ const DeliveryViewModal = ({
 }) => {
   const getStatusColor = (status) => {
     const colors = {
-      PREPARING: 'bg-yellow-100 text-yellow-800',
-      IN_TRANSIT: 'bg-purple-100 text-purple-800',
-      DELIVERED: 'bg-green-100 text-green-800',
-      CANCELLED: 'bg-red-100 text-red-800',
-      CUSTOM: 'bg-gray-100 text-gray-800'
+      PREPARING: 'bg-yellow-100 text-yellow-800 border-yellow-300',
+      IN_TRANSIT: 'bg-purple-100 text-purple-800 border-purple-300',
+      DELIVERED: 'bg-green-100 text-green-800 border-green-300',
+      CANCELLED: 'bg-red-100 text-red-800 border-red-300',
+      CUSTOM: 'bg-gray-100 text-gray-800 border-gray-300'
     };
-    return colors[status] || 'bg-gray-100 text-gray-800';
+    return colors[status] || 'bg-gray-100 text-gray-800 border-gray-300';
   };
 
   if (isLoading || !delivery) {
     return (
-      <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-2xl max-w-5xl w-full max-h-[95vh] overflow-y-auto shadow-2xl">
+      <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2 sm:p-4">
+        <div className="bg-white rounded-lg max-w-4xl w-full shadow-2xl">
           <div className="p-8 text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
-            <p className="mt-2 text-gray-500">Loading delivery details...</p>
+            <div className="inline-block animate-spin rounded-full h-6 w-6 border-b-2 border-orange-600"></div>
+            <p className="mt-2 text-xs text-gray-500">Loading delivery details...</p>
           </div>
         </div>
       </div>
@@ -50,6 +72,7 @@ const DeliveryViewModal = ({
   const totalDelivered = displayItems.reduce((s, it) => s + (it.deliveredQty ?? 0), 0);
   const isDelivered = delivery.status === 'DELIVERED';
   const hasVariance = isDelivered && totalPrepared !== totalDelivered;
+  const variance = totalDelivered - totalPrepared;
   const warehouses = Object.values(
     (delivery.items || []).reduce((acc, it) => {
       if (it.warehouse?.id != null) acc[it.warehouse.id] = it.warehouse;
@@ -58,338 +81,200 @@ const DeliveryViewModal = ({
   );
   const warehouseAddress = (w) =>
     [w.address, w.city, w.province].filter(Boolean).join(', ');
+
+  const branchAddress = delivery.branch?.address
+    ? [delivery.branch.address, delivery.branch.city, delivery.branch.province].filter(Boolean).join(', ')
+    : null;
+
+  const iconBtn = 'p-1.5 bg-transparent border rounded transition';
+
   return (
-    <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-2 sm:p-6">
-      <div className="bg-white rounded-xl sm:rounded-2xl max-w-5xl w-full max-h-[98vh] sm:max-h-[95vh] overflow-y-auto shadow-2xl">
-        <div className="p-4 sm:p-8 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white rounded-t-xl sm:rounded-t-2xl z-10">
-          <h2 className="text-lg sm:text-2xl font-bold text-gray-900">Delivery Details</h2>
-          <div className="flex items-center gap-2">
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+        {/* Header */}
+        <div className="shrink-0 px-5 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+          <h2 className="text-base font-semibold text-gray-900">Delivery Details</h2>
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => onPrint(delivery)}
               title="Print Receipt"
               aria-label="Print Receipt"
-              className="p-2 bg-transparent border border-orange-500 text-orange-600 hover:bg-orange-50 rounded transition"
+              className={`${iconBtn} border-orange-500 text-orange-600 hover:bg-orange-50`}
             >
-              <Printer size={16} />
+              <Printer size={14} />
             </button>
-            {(
-              <button
-                onClick={() => onEdit(delivery)}
-                title="Edit Delivery"
-                aria-label="Edit Delivery"
-                className="p-2 bg-transparent border border-orange-500 text-orange-600 hover:bg-orange-50 rounded transition"
-              >
-                <Edit2 size={16} />
-              </button>
-            )}
+            <button
+              onClick={() => onEdit(delivery)}
+              title="Edit Delivery"
+              aria-label="Edit Delivery"
+              className={`${iconBtn} border-orange-500 text-orange-600 hover:bg-orange-50`}
+            >
+              <Edit2 size={14} />
+            </button>
             <button
               onClick={onClose}
               title="Close"
               aria-label="Close"
-              disabled={isLoading}
-              className="p-2 bg-transparent border border-gray-300 text-gray-600 hover:bg-gray-100 rounded transition"
+              className="p-1 ml-1 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded transition"
             >
-              <X size={16} />
+              <X size={18} />
             </button>
           </div>
         </div>
 
-        <div className="p-4 sm:p-8">
-          <div className="space-y-4 sm:space-y-6">
+        {/* Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <Card title="Record">
+              <Row label="Receipt #">{delivery.deliveryReceiptNumber}</Row>
+              <Row label="Date">{fmtDate(delivery.date)}</Row>
+              {delivery.purchaseOrderNumber && <Row label="PO #">{delivery.purchaseOrderNumber}</Row>}
+              {delivery.datePrepared && <Row label="Prepared on">{fmtDateTime(delivery.datePrepared)}</Row>}
+              {delivery.dateDelivered && <Row label="Delivered on">{fmtDateTime(delivery.dateDelivered)}</Row>}
+            </Card>
 
-            {/* Header Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Delivery Receipt #</label>
-                <p className="text-lg font-semibold text-gray-900">{delivery.deliveryReceiptNumber}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Date</label>
-                <p className="text-lg font-semibold text-gray-900">
-                  {new Date(delivery.date).toLocaleDateString('en-US', {
-                    year: 'numeric', month: 'long', day: 'numeric'
-                  })}
-                </p>
-              </div>
-            </div>
-
-            {/* Prepared and Delivered Dates */}
-            {(delivery.datePrepared || delivery.dateDelivered) && (
-              <div className="grid grid-cols-2 gap-6">
-                {delivery.datePrepared && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-500 mb-1">Date Prepared</label>
-                    <p className="text-base font-semibold text-gray-900">
-                      {new Date(delivery.datePrepared).toLocaleString('en-US', {
-                        year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                      })}
-                    </p>
-                  </div>
-                )}
-                {delivery.dateDelivered && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-500 mb-1">Date Delivered</label>
-                    <p className="text-base font-semibold text-green-700">
-                      {new Date(delivery.dateDelivered).toLocaleString('en-US', {
-                        year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
-                      })}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Branch / Company + Warehouse */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="p-4 bg-slate-50 rounded border border-slate-200">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Delivered To (Branch)</label>
-                    <p className="text-base font-semibold text-slate-800">{delivery.branch?.branchName}</p>
-                    <p className="text-sm text-slate-600">Code: {delivery.branch?.branchCode || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Company</label>
-                    <p className="text-base font-semibold text-slate-800">{delivery.company?.companyName}</p>
-                    <p className="text-sm text-slate-600">TIN: {delivery.company?.tin || 'N/A'}</p>
-                  </div>
-                </div>
-                <div className="mt-3">
-                  <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Delivery Address</label>
-                  <p className="text-sm text-slate-700">
-                    {delivery.branch?.address
-                      ? `${delivery.branch.address}, ${delivery.branch.city || ''}, ${delivery.branch.province || ''}`.trim()
-                      : 'No address specified'}
-                  </p>
-                </div>
-                {delivery.branch?.contactNumber && (
-                  <div className="mt-2">
-                    <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Contact Number</label>
-                    <p className="text-sm text-slate-700">{delivery.branch.contactNumber}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-4 bg-slate-50 rounded border border-slate-200">
-                <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">
-                  Shipped From (Warehouse)
-                </label>
-                {warehouses.length === 0 ? (
-                  <p className="text-sm text-slate-400 italic">No warehouse specified</p>
-                ) : (
-                  <div className="space-y-3">
-                    {warehouses.map((w) => (
-                      <div key={w.id}>
-                        <p className="text-base font-semibold text-slate-800">{w.warehouseName}</p>
-                        <p className="text-sm text-slate-600">Code: {w.warehouseCode || 'N/A'}</p>
-                        {warehouseAddress(w) && (
-                          <p className="text-sm text-slate-700 mt-1">{warehouseAddress(w)}</p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Delivery Info */}
-            <div className="p-4 bg-slate-50 rounded border border-slate-200">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Delivery Prepared By</label>
-                  <p className="text-base font-semibold text-slate-800">{delivery.preparedBy || 'Not specified'}</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Transmittal</label>
-                  <p className="text-base text-slate-800">{delivery.transmittal || 'Not specified'}</p>
-                </div>
-              </div>
-              {delivery.remarks && (
-                <div className="mt-3">
-                  <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Delivery Remarks</label>
-                  <p className="text-sm text-slate-700 p-2 bg-white rounded">{delivery.remarks}</p>
-                </div>
+            <Card title="Locations">
+              <Row label="To branch">
+                {delivery.branch?.branchName || 'N/A'}
+                <span className="block text-gray-500 font-normal">Code: {delivery.branch?.branchCode || 'N/A'}</span>
+              </Row>
+              <Row label="Address">{branchAddress || 'No address specified'}</Row>
+              {delivery.branch?.contactNumber && <Row label="Contact">{delivery.branch.contactNumber}</Row>}
+              <Row label="Company">
+                {delivery.company?.companyName || 'N/A'}
+                <span className="block text-gray-500 font-normal">TIN: {delivery.company?.tin || 'N/A'}</span>
+              </Row>
+              {warehouses.length === 0 ? (
+                <Row label="From warehouse"><span className="italic text-gray-400 font-normal">Not specified</span></Row>
+              ) : (
+                warehouses.map((w) => (
+                  <Row key={w.id} label="From warehouse">
+                    {w.warehouseName}
+                    <span className="block text-gray-500 font-normal">Code: {w.warehouseCode || 'N/A'}</span>
+                    {warehouseAddress(w) && <span className="block text-gray-500 font-normal">{warehouseAddress(w)}</span>}
+                  </Row>
+                ))
               )}
-            </div>
+            </Card>
 
-            {/* Additional Details */}
-            <div className="grid grid-cols-2 gap-6">
-              {delivery.purchaseOrderNumber && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-500 mb-1">Purchase Order #</label>
-                  <p className="text-base text-gray-900">{delivery.purchaseOrderNumber}</p>
-                </div>
-              )}
-              <div>
-                <label className="block text-sm font-medium text-gray-500 mb-1">Status</label>
-                <span className={`inline-flex px-3 py-1 text-sm font-semibold rounded-full ${getStatusColor(delivery.status)}`}>
-                  {delivery.customStatus || delivery.status}
+            <Card title="Status">
+              <div className="mb-1.5">
+                <span className={`px-2 py-0.5 rounded text-[11px] whitespace-nowrap border ${getStatusColor(delivery.status)}`}>
+                  {delivery.customStatus || delivery.status?.replace('_', ' ')}
                 </span>
               </div>
+              <Row label="Prepared by">{delivery.preparedBy || 'Not specified'}</Row>
+              <Row label="Transmittal">{delivery.transmittal || 'Not specified'}</Row>
+              {isDelivered && (
+                <div className="mt-1.5 flex items-center gap-1 text-xs text-green-700">
+                  <Check size={12} /> Delivery completed
+                </div>
+              )}
+            </Card>
+          </div>
+
+          {delivery.remarks && (
+            <div className="px-3 py-2 rounded border border-gray-200 bg-gray-50">
+              <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Remarks </span>
+              <span className="text-xs text-gray-700">{delivery.remarks}</span>
             </div>
+          )}
 
-            {/* ── Items Table ──────────────────────────────────────────────── */}
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <label className="block text-sm font-medium text-gray-700">
-                  Delivery Items ({displayItems.length}{hasActiveProductFilter ? ` of ${delivery.items?.length || 0}` : ''} items)
-                </label>
-                {/* Quick totals summary */}
-                {displayItems.length > 0 && (
-                  <div className="flex items-center gap-3 text-sm">
-                    <div className="flex items-center gap-1">
-                      <span className="text-gray-500">Prepared:</span>
-                      <span className="font-bold text-orange-700">{totalPrepared.toLocaleString('en-US')} pcs</span>
-                    </div>
-                    {isDelivered && (
-                      <>
-                        <span className="text-gray-300">|</span>
-                        <div className="flex items-center gap-1">
-                          <span className="text-gray-500">Delivered:</span>
-                          <span className="font-bold text-green-700">{totalDelivered.toLocaleString('en-US')} pcs</span>
-                        </div>
-                      </>
-                    )}
-                    {hasVariance && (
-                      <>
-                        <span className="text-gray-300">|</span>
-                        <div className="flex items-center gap-1">
-                          <span className="text-gray-500">Variance:</span>
-                          <span className={`font-bold ${totalDelivered < totalPrepared ? 'text-red-600' : 'text-orange-600'}`}>
-                            {totalDelivered - totalPrepared > 0 ? '+' : ''}{totalDelivered - totalPrepared} pcs
-                          </span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div className="max-h-[420px] border border-gray-200 rounded overflow-auto">
-                <table className="w-full min-w-[600px]">
-                  <thead className="bg-white sticky top-0 z-10 shadow-[inset_0_-1px_0_#e5e7eb]">
-                    <tr>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase w-10">Number</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Product</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SKU & UPC</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Warehouse</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Prepared Qty</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Delivered Qty</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">UOM</th>
-                    </tr>
-                  </thead>
-
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {displayItems.length > 0 ? (
-                      displayItems.map((item, index) => (
-                        <tr key={index} className="hover:bg-white">
-                          <td className="px-4 py-3 text-center text-sm text-gray-400 font-medium">{index + 1}</td>
-                          <td className="px-4 py-3 text-sm font-medium text-gray-900">
-                            {item.product?.productName || 'Unknown Product'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">
-                            <div className="text-xs text-gray-800 break-all">
-                              <span className="text-gray-400">SKU:</span> {item.product?.sku || 'N/A'}
-                            </div>
-                            <div className="text-xs text-gray-500 break-all mt-0.5">
-                              <span className="text-gray-400">UPC:</span> {item.product?.upc || 'N/A'}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-sm">
-                            <div className="flex items-center gap-2">
-                              <Package size={14} className="text-orange-500 flex-shrink-0" />
-                              <div>
-                                <div className="font-semibold text-gray-900">{item.warehouse?.warehouseName || 'N/A'}</div>
-                                {item.warehouse?.warehouseCode && (
-                                  <div className="text-xs text-gray-500">Code: {item.warehouse.warehouseCode}</div>
-                                )}
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-sm text-right font-semibold text-orange-700">
-                            {item.preparedQty != null ? item.preparedQty.toLocaleString('en-US') : '—'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-right font-semibold text-green-700">
-                            {item.deliveredQty != null ? item.deliveredQty.toLocaleString('en-US') : '—'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-600">{item.uom || 'pcs'}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan="7" className="px-4 py-8 text-center text-gray-500 italic">
-                          {hasActiveProductFilter ? 'No items match the active product filter' : 'No items found'}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-
-                  {/* ── Totals footer ─────────────────────────────────────── */}
-                  {displayItems.length > 0 && (
-                    <tfoot className="sticky bottom-0 z-10 bg-white">
-                      <tr className="bg-white border-t-2 border-gray-300">
-                        <td colSpan={4} className="px-4 py-3 text-right">
-                          <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">
-                            Total ({displayItems.length} item{displayItems.length !== 1 ? 's' : ''})
-                          </span>
-                        </td>
-                        {/* Prepared total */}
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <span className="text-sm font-bold text-orange-800">{totalPrepared.toLocaleString('en-US')}</span>
-                            <span className="text-xs text-orange-500">pcs</span>
+          {/* Items */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-1.5">
+              Items{hasActiveProductFilter ? ` (filtered: ${displayItems.length} of ${delivery.items?.length || 0})` : ''}
+            </h3>
+            <div className="overflow-auto max-h-[40vh] rounded border border-gray-200">
+              <table className="w-full min-w-[560px]">
+                <thead className="bg-gray-50 sticky top-0 z-10">
+                  <tr>
+                    <th className="px-3 py-2 text-center text-[11px] font-semibold text-gray-500 uppercase w-10">#</th>
+                    <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase">Product</th>
+                    <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase">Warehouse</th>
+                    <th className="px-3 py-2 text-right text-[11px] font-semibold text-gray-500 uppercase w-24">Prepared</th>
+                    <th className="px-3 py-2 text-right text-[11px] font-semibold text-gray-500 uppercase w-24">Delivered</th>
+                    <th className="px-3 py-2 text-left text-[11px] font-semibold text-gray-500 uppercase w-16">UOM</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {displayItems.length > 0 ? (
+                    displayItems.map((item, index) => (
+                      <tr key={index} className="hover:bg-gray-50">
+                        <td className="px-3 py-2 text-center text-xs text-gray-400 align-top">{index + 1}</td>
+                        <td className="px-3 py-2 text-xs">
+                          <div className="font-medium text-gray-900">{item.product?.productName || 'Unknown Product'}</div>
+                          <div className="text-gray-500 mt-0.5">
+                            SKU: {item.product?.sku || 'N/A'} <span className="text-gray-300 mx-1">|</span> UPC: {item.product?.upc || 'N/A'}
                           </div>
                         </td>
-                        {/* Delivered total */}
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                          {isDelivered ? (
-                            <div className="inline-flex items-center justify-end gap-1">
-                              <span className="text-sm font-bold text-green-800">{totalDelivered.toLocaleString('en-US')}</span>
-                              <span className="text-xs text-green-500">pcs</span>
+                        <td className="px-3 py-2 text-xs align-top">
+                          <div className="flex items-start gap-1.5">
+                            <Package size={12} className="text-orange-500 shrink-0 mt-0.5" />
+                            <div>
+                              <div className="font-medium text-gray-900">{item.warehouse?.warehouseName || 'N/A'}</div>
+                              {item.warehouse?.warehouseCode && (
+                                <div className="text-gray-500">Code: {item.warehouse.warehouseCode}</div>
+                              )}
                             </div>
-                          ) : (
-                            <span className="text-xs text-gray-400 italic">Pending</span>
-                          )}
+                          </div>
                         </td>
-                        <td className="px-4 py-3" />
+                        <td className="px-3 py-2 text-xs text-right font-semibold text-gray-900 align-top">
+                          {item.preparedQty != null ? item.preparedQty.toLocaleString('en-US') : '—'}
+                        </td>
+                        <td className="px-3 py-2 text-xs text-right font-semibold text-gray-900 align-top">
+                          {item.deliveredQty != null ? item.deliveredQty.toLocaleString('en-US') : '—'}
+                        </td>
+                        <td className="px-3 py-2 text-xs text-gray-600 align-top">{item.uom || 'pcs'}</td>
                       </tr>
-
-                      {/* Variance row — only when delivered qty ≠ prepared qty */}
-                      {hasVariance && (
-                        <tr className="bg-amber-50 border-t border-amber-200">
-                          <td colSpan={3} className="px-4 py-2 text-right">
-                            <span className="text-xs font-semibold text-amber-600 uppercase tracking-wide">Variance</span>
-                          </td>
-                          <td colSpan={2} className="px-4 py-2 text-right whitespace-nowrap">
-                            <span className={`text-sm font-bold ${totalDelivered < totalPrepared ? 'text-red-600' : 'text-orange-600'}`}>
-                              {totalDelivered - totalPrepared > 0 ? '+' : ''}{totalDelivered - totalPrepared} pcs
-                            </span>
-                            <span className="text-xs text-amber-500 ml-1">
-                              ({totalDelivered < totalPrepared ? 'short' : 'over'})
-                            </span>
-                          </td>
-                          <td className="px-4 py-2" />
-                        </tr>
-                      )}
-                    </tfoot>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="6" className="px-6 py-8 text-center text-xs text-gray-500 italic">
+                        {hasActiveProductFilter ? 'No items match the active product filter' : 'No items found'}
+                      </td>
+                    </tr>
                   )}
-                </table>
-              </div>
+                </tbody>
+              </table>
             </div>
-
-            {/* Delivery Completion Info */}
-            {isDelivered && (
-              <div className="p-4 bg-green-50 rounded border border-green-200 mt-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <Check className="text-green-600" size={20} />
-                  <h3 className="text-sm font-medium text-green-800">Delivery Completed</h3>
-                </div>
-                <p className="text-sm text-green-700">
-                  This delivery has been marked as delivered. All items have been successfully transferred to the branch.
-                </p>
-              </div>
-            )}
           </div>
+        </div>
+
+        {/* Footer */}
+        <div className="shrink-0 px-5 py-3 border-t border-gray-200 bg-gray-50 flex flex-wrap justify-between items-center gap-2">
+          {displayItems.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-gray-600">
+              <span>{displayItems.length} product{displayItems.length !== 1 ? 's' : ''}</span>
+              <span className="text-gray-300">|</span>
+              <span>Prepared: <span className="text-gray-900 font-semibold">{totalPrepared.toLocaleString('en-US')}</span></span>
+              <span className="text-gray-300">|</span>
+              <span>
+                Delivered:{' '}
+                {isDelivered
+                  ? <span className="text-gray-900 font-semibold">{totalDelivered.toLocaleString('en-US')}</span>
+                  : <span className="text-gray-400 italic font-normal">Pending</span>}
+              </span>
+              {hasVariance && (
+                <>
+                  <span className="text-gray-300">|</span>
+                  <span>
+                    Variance:{' '}
+                    <span className={`font-semibold ${variance < 0 ? 'text-red-600' : 'text-orange-600'}`}>
+                      {variance > 0 ? '+' : ''}{variance} ({variance < 0 ? 'short' : 'over'})
+                    </span>
+                  </span>
+                </>
+              )}
+            </div>
+          ) : <div />}
+
+          <button
+            onClick={onClose}
+            className="px-4 py-1.5 border border-gray-300 bg-white rounded hover:bg-gray-100 transition font-medium text-xs"
+          >
+            Close
+          </button>
         </div>
       </div>
     </div>
