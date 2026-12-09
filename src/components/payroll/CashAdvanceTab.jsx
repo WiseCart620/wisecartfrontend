@@ -407,7 +407,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
               { label: 'View details & payments', icon: Eye, onClick: () => openView(i) },
               i.docReference && i.docReference.startsWith('contracts/') && { label: 'View document', icon: Paperclip, onClick: () => viewDoc(i.docReference) },
               canApprove && i.status === 'PENDING' && { label: 'Approve', icon: CheckCircle, onClick: () => approve(i) },
-              canEdit && i.status === 'PENDING' && { label: 'Edit', icon: Edit2, onClick: () => openEdit(i) },
+              canEdit && (i.status === 'PENDING' || i.status === 'ACTIVE') && { label: 'Edit', icon: Edit2, onClick: () => openEdit(i) },
               canEdit && (i.status === 'ACTIVE' || i.status === 'PENDING') && { label: 'Cancel', icon: Ban, danger: true, onClick: () => cancel(i) },
               canEdit && i.status === 'CANCELLED' && { label: 'Delete', icon: Trash2, danger: true, onClick: () => remove(i) },
             ]} />
@@ -658,6 +658,9 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 <p className="text-xs text-gray-500 mt-2">Payments are recorded automatically when a payroll run is approved.</p>
               </div>
               <div className="flex justify-end pt-2 border-t">
+                {canEdit && (v.status === 'PENDING' || v.status === 'ACTIVE') && (
+                  <button onClick={() => { setViewFor(null); openEdit(v); }} className="mr-2 px-4 py-2 bg-orange-600 text-white rounded text-sm hover:bg-orange-700">Edit</button>
+                )}
                 <button onClick={() => setViewFor(null)} className="px-4 py-2 border border-gray-300 rounded text-sm hover:bg-white">Close</button>
               </div>
             </div>
