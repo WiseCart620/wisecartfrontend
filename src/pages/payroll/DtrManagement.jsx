@@ -12,7 +12,6 @@ import SearchableSelect from '../../components/payroll/SearchableSelect';
 import EmployeeAvatar from '../../components/payroll/EmployeeAvatar';
 import BiometricImport from '../../components/payroll/BiometricImport';
 import RowMenu from '../../components/payroll/RowMenu';
-import Pagination from '../../components/common/Pagination';
 import usePagination from '../../components/payroll/usePagination';
 
 const now = new Date();
@@ -36,12 +35,29 @@ const t12 = (ldt) => {
   return `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
 };
 // office (biometric) punches after 6:00 PM are counted only until 6:00 PM
-const SHIFT = { fieldStart: '09:00', fieldEnd: '18:00', officeStart: '08:00', officeEnd: '17:00' }; const capOut = (v) => (v.source === 'BIO' && v.timeOut && v.timeOut.slice(11, 16) > SHIFT.officeEnd ? v.timeOut.slice(0, 11) + SHIFT.officeEnd + ':00' : v.timeOut);
+const SHIFT = { fieldStart: '09:00', fieldEnd: '18:00', officeStart: '08:00', officeEnd: '17:00' };
+// shift settings by effective date: each date uses the setting that was active on that date
+const SHIFT_HIST = {};
+const loadShiftHist = () => api.get('/dtr/shift-history').then((r) => {
+  if (r.success && r.data) { Object.keys(SHIFT_HIST).forEach((k) => delete SHIFT_HIST[k]); Object.assign(SHIFT_HIST, r.data); }
+}).catch(() => { });
+const cfgAt = (date) => {
+  const day = String(date || '').slice(0, 10);
+  const k = Object.keys(SHIFT_HIST).sort().filter((x) => x <= day).pop();
+  const m = k ? SHIFT_HIST[k] : null;
+  if (!m) return SHIFT;
+  return {
+    officeStart: m.DTR_OFFICE_SHIFT_START || SHIFT.officeStart, officeEnd: m.DTR_OFFICE_SHIFT_END || SHIFT.officeEnd,
+    fieldStart: m.DTR_SHIFT_START || SHIFT.fieldStart, fieldEnd: m.DTR_SHIFT_END || SHIFT.fieldEnd,
+    followShift: m.DTR_FIELD_FOLLOW ? m.DTR_FIELD_FOLLOW === 'Y' : SHIFT.followShift,
+  };
+};
+const capOut = (v) => { const oe = cfgAt(v.timeIn).officeEnd; return v.source === 'BIO' && v.timeOut && v.timeOut.slice(11, 16) > oe ? v.timeOut.slice(0, 11) + oe + ':00' : v.timeOut; };
 // time inside the shift window: office 9:00-18:00, field 10:00-19:00
 const isRestDay = (s) => { const g = new Date(s.slice(0, 10) + 'T00:00:00').getDay(); return g === 0 || g === 6; };
 // shift window of a day: the normal one, or the moved one when HR approved the early time-in
 const shiftOf = (v, d) => {
-  const [s0, e0] = v.source === 'BIO' ? [SHIFT.officeStart, SHIFT.officeEnd] : [SHIFT.fieldStart, SHIFT.fieldEnd];
+  const cf = cfgAt(v.timeIn); const [s0, e0] = v.source === 'BIO' ? [cf.officeStart, cf.officeEnd] : [cf.fieldStart, cf.fieldEnd];
   if (!d || !d.earlyApproved || !d.firstIn) return [s0, e0];
   const toM = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
   const fi = hhmm(d.firstIn);
@@ -51,7 +67,7 @@ const shiftOf = (v, d) => {
 };
 const inShift = (v, d) => {
   if (!v.timeIn || !v.timeOut) return null;
-  if (v.source !== 'BIO' && SHIFT.followShift === false) return dur(v.timeIn, v.timeOut);   // field workers, Follow start and end unchecked: whole visit counts
+  if (v.source !== 'BIO' && cfgAt(v.timeIn).followShift === false) return dur(v.timeIn, v.timeOut);   // field workers, Follow start and end unchecked: whole visit counts
   if (isRestDay(v.timeIn)) return dur(v.timeIn, v.timeOut);   // Sat/Sun: no shift window
   const [s, e] = shiftOf(v, d);
   const day = v.timeIn.slice(0, 11);
@@ -885,7 +901,7 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
 const ShiftModal = ({ onClose, onSaved }) => {
   const [f, setF] = useState(null);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { api.get('/dtr/shift-config').then(r => { if (r.success) setF(r.data); }).catch(() => toast.error('Failed to load shift hours')); }, []);
+  useEffect(() => { api.get('/dtr/shift-config').then(r => { if (r.success) setF({ ...r.data, effectiveFrom: new Date().toLocaleDateString('en-CA') }); }).catch(() => toast.error('Failed to load shift hours')); }, []);
   const set = (k, v) => setF(p => ({ ...p, [k]: v }));
   const save = async () => {
     setSaving(true);
@@ -932,6 +948,9 @@ const ShiftModal = ({ onClose, onSaved }) => {
               <Field label="Lunch minutes (office)"><input type="number" min="0" max="240" className={inputCls} value={f.officeLunchMinutes ?? f.lunchMinutes} onChange={(e) => set('officeLunchMinutes', e.target.value)} /></Field>
             </div>
           </div>
+          <Field label="Apply starting from (earlier dates keep their old shift)">
+            <input type="date" className={inputCls} value={f.effectiveFrom || ''} onChange={(e) => set('effectiveFrom', e.target.value)} />
+          </Field>
           <div className="flex justify-end gap-2 pt-4 border-t">
             <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded text-sm">Cancel</button>
             <button onClick={save} disabled={saving} className="px-4 py-2 bg-orange-600 text-white rounded text-sm hover:bg-orange-700 disabled:opacity-50">{saving ? 'Saving...' : 'Save'}</button>
@@ -974,6 +993,7 @@ const DtrInner = () => {
   }, [from, to]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { api.get('/dtr/shift-config').then(r => { if (r.success && r.data) { Object.assign(SHIFT, r.data); setShiftVer(v => v + 1); } }).catch(() => { }); }, []);
+  useEffect(() => { loadShiftHist().then(() => setShiftVer(v => v + 1)); }, []);
 
   const shown = rows.filter(r => (!onlyField || r.fieldWorker)
     && (!name || r.employeeName.toLowerCase().includes(name.toLowerCase())))
@@ -1239,7 +1259,7 @@ const DtrInner = () => {
       {confirm && <ConfirmModal title={confirm.title} message={confirm.message} confirmLabel={confirm.confirmLabel} cancelLabel={confirm.cancelLabel} danger={confirm.danger}
         onConfirm={confirm.run} onCancel={() => setConfirm(null)} />}
       {notice && <NoticeModal title={notice.title} message={notice.message} tone={notice.tone} items={notice.items} onClose={() => setNotice(null)} />}
-      {showShift && <ShiftModal onClose={() => setShowShift(false)} onSaved={(c) => { Object.assign(SHIFT, c); setShowShift(false); setShiftVer(v => v + 1); load(); }} />}
+      {showShift && <ShiftModal onClose={() => setShowShift(false)} onSaved={(c) => { Object.assign(SHIFT, c); setShowShift(false); loadShiftHist().then(() => { setShiftVer(v => v + 1); load(); }); }} />}
       {showBio && <BiometricImport onClose={() => setShowBio(false)} onDone={() => { setShowBio(false); load(); }} />}
       {viewEmp && <DtrView emp={viewEmp} from={from} to={to} canEdit={canEdit} canPost={canPost} canDelete={canDelete} onChanged={load}
         onEdit={(d) => setEditor({ emp: viewEmp, date: d })} onClose={() => setViewEmp(null)} />}
