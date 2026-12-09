@@ -555,7 +555,7 @@ const groupPayments = (payments) => {
     return out;
 };
 
-const DvGroupEntry = ({ idx, dv, items, onDelete, onEdit, onEditReduced, isAdmin, profiles }) => {
+const DvGroupEntry = ({ idx, dv, items, onDelete, onDeleteGroup, onEdit, onEditReduced, isAdmin, profiles }) => {
     const [isOpen, setIsOpen] = useState(true);
     const dvRef = String(dv || '').trim();
     const dvCharges = useDvCharges(dvRef);
@@ -612,6 +612,15 @@ const DvGroupEntry = ({ idx, dv, items, onDelete, onEdit, onEditReduced, isAdmin
                             className="w-7 h-7 rounded flex items-center justify-center text-gray-600 hover:bg-gray-100 hover:text-black transition"
                         >
                             <Pencil size={14} />
+                        </button>
+                    )}
+                    {isAdmin && !anyReduced && (
+                        <button
+                            onClick={(e) => { e.stopPropagation(); onDeleteGroup && onDeleteGroup(items.map((p) => p.id)); }}
+                            title="Delete this DV"
+                            className="w-7 h-7 rounded flex items-center justify-center text-black hover:bg-gray-100 hover:text-red-600 transition"
+                        >
+                            <Trash2 size={14} />
                         </button>
                     )}
                     <div className="w-7 h-7 flex items-center justify-center text-gray-600">
@@ -684,7 +693,7 @@ const DvGroupEntry = ({ idx, dv, items, onDelete, onEdit, onEditReduced, isAdmin
         </div>
     );
 };
-const DetailModal = ({ profile, profiles = [], onClose, onAddPayment, onEditPayment, onDeletePayment, onEditReduced, isAdmin }) => {
+const DetailModal = ({ profile, profiles = [], onClose, onAddPayment, onEditPayment, onDeletePayment, onDeleteGroup, onEditReduced, isAdmin }) => {
     const totalPaid = getTotalSettled(profile);
     const bal = getBalance(profile);
     const overpaid = getOverpaidAmount(profile);
@@ -741,6 +750,7 @@ const DetailModal = ({ profile, profiles = [], onClose, onAddPayment, onEditPaym
                                     isAdmin={isAdmin}
                                     onDelete={(paymentId) => onDeletePayment(profile.id, paymentId)}
                                     onEdit={() => { onEditPayment(profile, g.items[0], g.items); }}
+                                    onDeleteGroup={(ids) => onDeleteGroup(profile.id, ids)}
                                 />
                             ) : (
                                 <PaymentEntry
@@ -3111,6 +3121,20 @@ const InvoicingProfile = ({ onBack }) => {
                     onAddPayment={(p) => { setEditingPayment(null); setPaymentProfile(p); }}
                     onEditPayment={(p, payment, group) => { setEditingGroup(group || null); setEditingPayment(payment); setPaymentProfile(p); }}
                     onEditReduced={(profile, payment) => setReducedEdit({ profile, payment })}
+                    onDeleteGroup={async (profileId, ids) => {
+                        if (!window.confirm('Delete all ' + ids.length + ' payments of this DV? This cannot be undone.')) return;
+                        let updated = null;
+                        for (const id of ids) {
+                            const res = await api.delete(`/invoice-profiles/${profileId}/payments/${id}`);
+                            if (!res.success) { toast.error(res.message || 'Failed to delete payment'); break; }
+                            updated = res.data?.data || res.data;
+                        }
+                        load();
+                        if (updated) {
+                            setProfiles(prev => prev.map(p => (p.id === profileId ? updated : p)));
+                            setDetailProfile(updated);
+                        }
+                    }}
                     onDeletePayment={async (profileId, paymentId) => {
                         const updated = await handleDeletePayment(profileId, paymentId);
                         if (updated) setDetailProfile(updated);
