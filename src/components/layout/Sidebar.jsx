@@ -10,6 +10,7 @@ import {
 import { NavLink } from 'react-router-dom';
 import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../context/AuthContext';
 import { pageAllowed } from '../../utils/sidebarAccess';
+import usePendingCounts from '../../hooks/usePendingCounts';
 
 // File lives in /public, so it is served from the site root. Spaces and brackets are URL-encoded.
 const LOGO_SRC = '/WISECART%20Logo%20(2).png';
@@ -72,7 +73,7 @@ const NavItem = ({ item, collapsed, onNavigate, onTip }) => {
       onMouseEnter={(e) => collapsed && onTip({ label: item.label, rect: e.currentTarget.getBoundingClientRect() })}
       onMouseLeave={() => onTip(null)}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-lg text-sm transition-colors
+        `relative flex items-center gap-3 rounded-lg text-sm transition-colors
         ${collapsed ? 'justify-center w-10 h-10 mx-auto' : 'px-3 py-2'}
         ${isActive
           ? 'bg-orange-50 text-orange-600 font-normal'
@@ -86,6 +87,9 @@ const NavItem = ({ item, collapsed, onNavigate, onTip }) => {
           {item.badge.text}
         </span>
       )}
+      {collapsed && item.badge && (
+        <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-500 text-white text-[10px] font-semibold flex items-center justify-center">{item.badge.text}</span>
+      )}
     </NavLink>
   );
 };
@@ -97,6 +101,7 @@ const Sidebar = ({ isOpen, toggle }) => {
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
   const selfOnly = isSelfOnly(user);
+  const pending = usePendingCounts();
 
   /* ── permissions (unchanged logic) ── */
   const mainMenuItems = isSuperAdmin
@@ -195,12 +200,18 @@ const Sidebar = ({ isOpen, toggle }) => {
   const onNavigate = () => { setTip(null); if (window.innerWidth < 1024) toggle(); };
 
   /* ── sections ── */
+  const badgeText = (n) => (n > 99 ? '99+' : String(n));
+  const withBadge = (i) => {
+    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : 0;
+    return n > 0 ? { ...i, badge: { text: badgeText(n), tone: 'orange' } } : i;
+  };
+
   const q = query.trim().toLowerCase();
   const sections = [
     { key: 'general', label: 'General', short: 'Gen', items: mainMenuItems },
     { key: 'sales', label: 'Sales', short: 'Sal', items: showSales ? visibleSalesSubItems : [] },
     { key: 'deliveries', label: 'Deliveries', short: 'Del', items: showDeliveries ? visibleDeliveriesSubItems : [] },
-    { key: 'payroll', label: 'Payroll', short: 'Pay', items: showPayroll ? [...visiblePayrollSubItems.filter(i => !i.bir), ...(visiblePayrollSubItems.some(i => i.bir) ? [{ label: 'BIR Reports', icon: FileSpreadsheet, groupKey: 'bir', children: visiblePayrollSubItems.filter(i => i.bir) }] : [])] : [] },
+    { key: 'payroll', label: 'Payroll', short: 'Pay', items: showPayroll ? [...visiblePayrollSubItems.filter(i => !i.bir).map(withBadge), ...(visiblePayrollSubItems.some(i => i.bir) ? [{ label: 'BIR Reports', icon: FileSpreadsheet, groupKey: 'bir', children: visiblePayrollSubItems.filter(i => i.bir) }] : [])] : [] },
     { key: 'data', label: 'Data Entry', short: 'Data', items: showDataEntry ? visibleDataEntryItems : [] },
     { key: 'admin', label: 'Admin', short: 'Adm', items: isSuperAdmin ? [{ to: '/users', label: 'User Management', icon: UserPlus }] : [] },
   ]
@@ -336,10 +347,12 @@ const Sidebar = ({ isOpen, toggle }) => {
                   aria-expanded={!closedSections[section.key]}
                 >
                   <span>{section.label}</span>
-                  <ChevronDown
-                    size={14}
-                    className={`transition-transform duration-200 ${closedSections[section.key] ? '-rotate-90' : ''}`}
-                  />
+                  <span className="flex items-center gap-2">
+                    {section.key === 'payroll' && pending.payroll > 0 && closedSections[section.key] && !q && (
+                      <span className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-[11px] font-semibold normal-case tracking-normal">{badgeText(pending.payroll)}</span>
+                    )}
+                    <ChevronDown size={14} className={`transition-transform duration-200 ${closedSections[section.key] ? '-rotate-90' : ''}`} />
+                  </span>
                 </button>
               )}
               <div className={`space-y-0.5 ${!sidebarCollapsed && !q && closedSections[section.key] ? 'hidden' : ''}`}>

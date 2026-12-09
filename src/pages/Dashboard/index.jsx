@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import usePendingCounts from '../../hooks/usePendingCounts';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import {
@@ -36,6 +37,8 @@ const extractObject = (res) =>
   (res && res.data && !Array.isArray(res.data) && typeof res.data === 'object') ? res.data : (res || {});
 
 const Dashboard = () => {
+  const pendingCounts = usePendingCounts();
+  const goPending = useNavigate();
   const [stats, setStats] = useState({
     totalSales: 0,
     activeSales: 0,
@@ -340,7 +343,7 @@ const Dashboard = () => {
   }, [overview, companyId, branchId, trendView, selectedYear]);
 
 
-  const totalAlerts = alerts.filter(a => !a.isResolved).length;
+  const totalAlerts = alerts.filter(a => !a.isResolved).length + pendingCounts.payroll;
   const periodQuery = () => {
     const p = new URLSearchParams();
     if (performanceView !== 'overall') p.set('year', performanceYear);
@@ -1261,7 +1264,7 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-        <AlertManagement
+        <AlertManagement pending={pendingCounts} onGo={goPending}
           showNotifications={showNotifications}
           setShowNotifications={setShowNotifications}
           alerts={alerts}

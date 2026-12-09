@@ -156,7 +156,7 @@ const AlertRow = memo(({ alertItem, index, isThisResolving, bulkLoading, onResol
 
 AlertRow.displayName = 'AlertRow';
 
-const AlertManagement = ({
+const AlertManagement = ({ pending = { leave: 0, runs: 0 }, onGo = () => {},
   showNotifications,
   setShowNotifications,
   alerts,
@@ -595,7 +595,24 @@ const AlertManagement = ({
           )}
         </div>
 
-        {/* ── Tabs ──────────────────────────────────────────────────── */}
+        {(pending.leave > 0 || pending.runs > 0) && (
+        <div className="px-5 py-2.5 bg-orange-50 border-b border-orange-100 flex flex-wrap items-center gap-3 flex-shrink-0">
+          <span className="text-[11px] font-semibold text-orange-800 uppercase tracking-wide">Needs your action</span>
+          {pending.leave > 0 && (
+            <button onClick={() => { if (typeof setShowNotifications === 'function') setShowNotifications(false); onGo('/leave'); }}
+              className="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-[12px] text-orange-800 hover:bg-orange-100">
+              {pending.leave} pending leave request{pending.leave > 1 ? 's' : ''}
+            </button>
+          )}
+          {pending.runs > 0 && (
+            <button onClick={() => { if (typeof setShowNotifications === 'function') setShowNotifications(false); onGo('/payroll-runs'); }}
+              className="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-[12px] text-orange-800 hover:bg-orange-100">
+              {pending.runs} payroll run{pending.runs > 1 ? 's' : ''} awaiting action
+            </button>
+          )}
+        </div>
+      )}
+{/* ── Tabs ──────────────────────────────────────────────────── */}
         <div className="flex items-center gap-1.5 px-5 py-2.5 bg-white/70 border-b border-gray-100 flex-shrink-0">
           <button
             className={`px-3.5 py-1.5 rounded font-semibold text-[12px] transition-colors ${activeTab === 'active' ? 'bg-orange-600 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-100'}`}
