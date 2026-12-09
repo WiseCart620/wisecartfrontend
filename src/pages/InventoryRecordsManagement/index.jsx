@@ -429,6 +429,7 @@ const InventoryRecordsManagement = () => {
   const [startDateFilter, setStartDateFilter] = useState('');
   const [endDateFilter, setEndDateFilter] = useState('');
   const [productFilters, setProductFilters] = useState([]);
+  const [allProductsSelected, setAllProductsSelected] = useState(false);
   const hasProductFilter = productFilters.length > 0;
   const FILTERED_FETCH_SIZE = 5000;
 
@@ -1028,6 +1029,7 @@ const InventoryRecordsManagement = () => {
     setFromBranchFilter(''); setToBranchFilter(''); setStartDateFilter('');
     setEndDateFilter(''); setSearchTerm(''); setStatusFilter('ALL');
     setProductFilters([]);
+    setAllProductsSelected(false);
   };
 
   const selectedProductOptionIds = productOptions
@@ -1038,7 +1040,14 @@ const InventoryRecordsManagement = () => {
     .map(o => o.id);
 
   const handleProductIdsChange = (ids) => {
-    // a full selection stays a real selection so Select all keeps its ticks
+    // selecting every option means no product filter (rows outside the list stay), but the ticks stay shown
+    if (productOptions.length > 0 && ids.length >= productOptions.length) {
+      setProductFilters([]);
+      setAllProductsSelected(true);
+      setCurrentPage(1);
+      return;
+    }
+    setAllProductsSelected(false);
     const next = ids
       .map(id => productOptions.find(o => o.id === id))
       .filter(Boolean)
@@ -1086,7 +1095,7 @@ const InventoryRecordsManagement = () => {
             productSlot={canSeeFilter(user, 'inventory', 'product') ? (
               <ProductMultiSelectDropdown
                 options={productOptions}
-                selectedIds={selectedProductOptionIds}
+                selectedIds={allProductsSelected && !hasProductFilter ? productOptions.map(o => o.id) : selectedProductOptionIds}
                 onChange={handleProductIdsChange}
                 placeholder="Product / UPC / SKU"
               />
