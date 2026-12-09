@@ -15,12 +15,17 @@ export default function usePendingCounts() {
   const { user } = useAuth();
   const [c, setC] = useState({ leavePending: 0, toSubmit: 0, toApprove: 0, toPay: 0, alertsActive: 0 });
   const [insights, setInsights] = useState(insightCount);
+  const [sc, setSc] = useState({ salesPending: 0, deliveriesOpen: 0 });
 
   const load = useCallback(async () => {
     if (!user) return;
     try {
       const r = await api.get('/pending-counts');
       if (r.success && r.data) setC(r.data);
+    } catch { /* ignore */ }
+    try {
+      const s = await api.get('/sidebar-counts');
+      if (s.success && s.data) setSc(s.data);
     } catch { /* ignore */ }
   }, [user]);
 
@@ -48,5 +53,8 @@ export default function usePendingCounts() {
   const payroll = leave + runs;
   const alerts = Number(c.alertsActive || 0);
 
-  return { leave, runs, payroll, alerts, insights, dashboard: payroll + alerts + insights };
+  const sales = Number(sc.salesPending || 0);
+  const deliveries = Number(sc.deliveriesOpen || 0);
+
+  return { leave, runs, payroll, alerts, insights, sales, deliveries, dashboard: payroll + alerts + insights };
 }

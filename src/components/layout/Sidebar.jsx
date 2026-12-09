@@ -202,15 +202,17 @@ const Sidebar = ({ isOpen, toggle }) => {
   /* ── sections ── */
   const badgeText = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
   const withBadge = (i) => {
-    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.dashboard : 0;
+    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.dashboard : i.to === '/sales' ? pending.sales : i.to === '/deliveries' ? pending.deliveries : 0;
     return n > 0 ? { ...i, badge: { text: badgeText(n), tone: 'orange' } } : i;
   };
+
+  const groupCount = (k) => (k === 'payroll' ? pending.payroll : k === 'general' ? pending.dashboard : k === 'sales' ? pending.sales : k === 'deliveries' ? pending.deliveries : 0);
 
   const q = query.trim().toLowerCase();
   const sections = [
     { key: 'general', label: 'General', short: 'Gen', items: mainMenuItems.map(withBadge) },
-    { key: 'sales', label: 'Sales', short: 'Sal', items: showSales ? visibleSalesSubItems : [] },
-    { key: 'deliveries', label: 'Deliveries', short: 'Del', items: showDeliveries ? visibleDeliveriesSubItems : [] },
+    { key: 'sales', label: 'Sales', short: 'Sal', items: showSales ? visibleSalesSubItems.map(withBadge) : [] },
+    { key: 'deliveries', label: 'Deliveries', short: 'Del', items: showDeliveries ? visibleDeliveriesSubItems.map(withBadge) : [] },
     { key: 'payroll', label: 'Payroll', short: 'Pay', items: showPayroll ? [...visiblePayrollSubItems.filter(i => !i.bir).map(withBadge), ...(visiblePayrollSubItems.some(i => i.bir) ? [{ label: 'BIR Reports', icon: FileSpreadsheet, groupKey: 'bir', children: visiblePayrollSubItems.filter(i => i.bir) }] : [])] : [] },
     { key: 'data', label: 'Data Entry', short: 'Data', items: showDataEntry ? visibleDataEntryItems : [] },
     { key: 'admin', label: 'Admin', short: 'Adm', items: isSuperAdmin ? [{ to: '/users', label: 'User Management', icon: UserPlus }] : [] },
@@ -348,8 +350,8 @@ const Sidebar = ({ isOpen, toggle }) => {
                 >
                   <span>{section.label}</span>
                   <span className="flex items-center gap-2">
-                    {(section.key === 'payroll' ? pending.payroll : section.key === 'general' ? pending.dashboard : 0) > 0 && closedSections[section.key] && !q && (
-                      <span className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-[11px] font-semibold normal-case tracking-normal">{badgeText(section.key === 'payroll' ? pending.payroll : pending.dashboard)}</span>
+                    {groupCount(section.key) > 0 && closedSections[section.key] && !q && (
+                      <span className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-[11px] font-semibold normal-case tracking-normal">{badgeText(groupCount(section.key))}</span>
                     )}
                     <ChevronDown size={14} className={`transition-transform duration-200 ${closedSections[section.key] ? '-rotate-90' : ''}`} />
                   </span>
