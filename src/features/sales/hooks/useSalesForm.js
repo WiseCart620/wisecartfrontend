@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { api } from '../services/api';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import { makeStockKey, extractArray } from '../utils/salesUtils';
-import { invalidateSalesCache } from '../utils/salesCache';
+import { makeStockKey, extractArray } from '../../../utils/salesUtils';
+import { invalidateSalesCache } from '../salesCache';
 
 const DEFAULT_FORM = {
   branchId: '',

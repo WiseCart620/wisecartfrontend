@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import InvoiceReportModal, { profileToReport } from '../../components/modals/InvoiceReportModal';
-import { api } from '../../services/api';
+import InvoiceReportModal, { profileToReport } from '../components/InvoiceReportModal';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
 import { ArrowLeft, X, Trash2, Eye, ChevronDown, ChevronUp, FileText, Pencil, AlertTriangle } from 'lucide-react';
-import '../../styles/invoice-print.css';
-import { useAuth, can, canSeeFilter } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
-import Pagination from '../../components/common/Pagination';
+import '../styles/invoice-print.css';
+import { useAuth, can, canSeeFilter } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
+import Pagination from '../../../components/common/Pagination';
 
 
 const fmt = (n) =>

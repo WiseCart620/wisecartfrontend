@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { X, Trash2, UploadCloud, Building2, Calendar, User, PackagePlus, ClipboardPaste } from 'lucide-react';
-import SearchableDropdown from '../../components/common/SaleSearchableDropdown';
-import MultiProductPicker from '../common/MultiProductPicker';
-import { makeStockKey, formatCurrency } from '../../utils/salesUtils';
-import { months } from '../../constants/salesConstants';
-import MassUploadModal from '../modals/MassUploadModal';
+import SearchableDropdown from '../../../components/common/SaleSearchableDropdown';
+import MultiProductPicker from '../../../components/common/MultiProductPicker';
+import { makeStockKey, formatCurrency } from '../../../utils/salesUtils';
+import { months } from '../salesConstants';
+import MassUploadModal from '../../../components/modals/MassUploadModal';
 
 const FormSection = ({ icon: Icon, title, action, children }) => (
   <div className="bg-white border border-gray-200 rounded">

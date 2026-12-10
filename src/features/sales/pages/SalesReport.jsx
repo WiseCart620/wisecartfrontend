@@ -1,11 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { X, FileText, Printer, ChevronDown, ChevronUp, ChevronLeft, Package } from 'lucide-react';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import MultiSelectDropdown from '../../components/common/MultiSelectDropdown';
-import VariationSearchableDropdown from '../../components/common/VariationSearchableDropdown';
-import { useAuth, canSeeFilter } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
+import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import VariationSearchableDropdown from '../../../components/common/VariationSearchableDropdown';
+import { useAuth, canSeeFilter } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 

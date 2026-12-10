@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { formatAmount as fmt } from '../../utils/currencyUtils';
+import { formatAmount as fmt } from '../../../utils/currencyUtils';
 import { Plus, FileText, ChevronDown } from 'lucide-react';
-import MultiSelectDropdown from '../../components/common/MultiSelectDropdown';
-import ProductMultiSelectDropdown from '../../components/common/ProductMultiSelectDropdown';
-import { canSeeFilter } from '../../context/AuthContext';
+import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import { canSeeFilter } from '../../../context/AuthContext';
 
 const FilterLabel = ({ children }) => (
   <span className="text-[11px] font-medium text-gray-500 leading-none pl-0.5 whitespace-nowrap">{children}</span>

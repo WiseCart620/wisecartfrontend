@@ -1,8 +1,8 @@
 // src/components/modals/SaleViewModal.jsx
 import React from 'react';
 import { X } from 'lucide-react';
-import { formatCurrency, formatPHDateTime, formatServerUtcToPH } from '../../utils/salesUtils';
-import { months } from '../../constants/salesConstants';
+import { formatCurrency, formatPHDateTime, formatServerUtcToPH } from '../../../utils/salesUtils';
+import { months } from '../salesConstants';
 
 const Row = ({ label, children }) => (
   <div className="flex gap-2 text-xs leading-5">

@@ -1,30 +1,30 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import '../../styles/invoice-print.css';
-import '../../styles/sales-report-print.css';
-import '../../styles/sales-memo-print.css';
-import { api } from '../../services/api';
+import '../styles/invoice-print.css';
+import '../styles/sales-report-print.css';
+import '../styles/sales-memo-print.css';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import { useAuth, can } from '../../context/AuthContext';
+import { useAuth, can } from '../../../context/AuthContext';
 
 
-import { months, monthsFull, DEFAULT_FILTER_DATA, SALE_STATUS } from '../../constants/salesConstants';
-import { useSalesData } from '../../hooks/useSalesData';
-import { useSalesForm } from '../../hooks/useSalesForm';
-import { useProductOptions } from '../../hooks/useProductOptions';
-import InvoiceReportModal from '../../components/modals/InvoiceReportModal'
-import SalesFilters from '../../components/filters/SalesFilters';
-import SalesTable from '../../components/tables/SalesTable';
-import SaleFormModal from '../../components/forms/SaleFormModal';
-import SaleViewModal from '../../components/modals/SaleViewModal';
-import InvoiceFilterModal from '../../components/modals/InvoiceFilterModal';
-import StatusProductsModal from '../../components/modals/StatusProductsModal';
-import SalesSummaryModal from '../../components/modals/SalesSummaryModal';
-import DuplicateSaleWarningModal from '../../components/modals/DuplicateSaleWarningModal';
-import InsufficientStockModal from '../../components/modals/InsufficientStockModal';
+import { months, monthsFull, DEFAULT_FILTER_DATA, SALE_STATUS } from '../salesConstants';
+import { useSalesData } from '../hooks/useSalesData';
+import { useSalesForm } from '../hooks/useSalesForm';
+import { useProductOptions } from '../../../hooks/useProductOptions';
+import InvoiceReportModal from '../components/InvoiceReportModal'
+import SalesFilters from '../components/SalesFilters';
+import SalesTable from '../components/SalesTable';
+import SaleFormModal from '../components/SaleFormModal';
+import SaleViewModal from '../components/SaleViewModal';
+import InvoiceFilterModal from '../components/InvoiceFilterModal';
+import StatusProductsModal from '../../../components/modals/StatusProductsModal';
+import SalesSummaryModal from '../components/SalesSummaryModal';
+import DuplicateSaleWarningModal from '../components/DuplicateSaleWarningModal';
+import InsufficientStockModal from '../../../components/modals/InsufficientStockModal';
 import InvoicingProfile from './InvoicingProfile';
 import SalesReport from './SalesReport';
-import { LoadingOverlay } from '../../components/common/LoadingOverlay';
+import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
 
 const extractDuplicateMessage = (rawMsg) => {
   if (typeof rawMsg === 'string' && rawMsg.startsWith('DUPLICATE_INVOICE_NUMBER:')) {

@@ -16,7 +16,7 @@ import SidebarRoute from './components/common/SidebarRoute';
 
 import LoginPage from './pages/LoginPage';
 import Dashboard from './pages/Dashboard';
-import SalesManagement from './pages/SalesManagement/index.jsx';
+import SalesManagement from './features/sales/pages/SalesManagement.jsx';
 import EmployeeManagement from './features/payroll/pages/EmployeeManagement.jsx';
 import LoansAndBenefits from './features/payroll/pages/LoansAndBenefits';
 import ProductManagement from './pages/ProductManagement';

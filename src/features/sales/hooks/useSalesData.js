@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { api } from '../services/api';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import { extractArray } from '../utils/salesUtils';
-import { invalidateSalesCache, clearSseRefreshTimer, setSseRefreshTimer } from '../utils/salesCache';
+import { extractArray } from '../../../utils/salesUtils';
+import { invalidateSalesCache, clearSseRefreshTimer, setSseRefreshTimer } from '../salesCache';
 
 const buildSalesParams = (filterData, statusFilter, searchTerm, page = 0, size = 50) => {
   const startDateObj = filterData.startDate ? new Date(filterData.startDate) : null;

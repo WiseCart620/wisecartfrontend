@@ -1,9 +1,9 @@
 import React from 'react';
 import { Edit2, Trash2, Check } from 'lucide-react';
-import RowActions from '../../components/common/RowActions';
-import Pagination from '../../components/common/Pagination';
-import { formatCurrency } from '../../utils/salesUtils';
-import { months } from '../../constants/salesConstants';
+import RowActions from '../../../components/common/RowActions';
+import Pagination from '../../../components/common/Pagination';
+import { formatCurrency } from '../../../utils/salesUtils';
+import { months } from '../salesConstants';
 
 const PAGE_SIZE = 50;
 

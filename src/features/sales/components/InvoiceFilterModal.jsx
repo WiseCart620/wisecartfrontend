@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Search } from 'lucide-react';
-import SearchableDropdown from '../../components/common/SaleSearchableDropdown';
-import { monthsFull } from '../../constants/salesConstants';
-import { api } from '../../services/api';
+import SearchableDropdown from '../../../components/common/SaleSearchableDropdown';
+import { monthsFull } from '../salesConstants';
+import { api } from '../../../services/api';
 
 // Static class map: Tailwind can't see classes built like `border-${color}-600`
 const TAX_ACTIVE = {
