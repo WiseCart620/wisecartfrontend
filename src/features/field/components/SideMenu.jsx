@@ -3,7 +3,6 @@ import { History, CalendarDays, LogOut, ChevronLeft } from 'lucide-react';
 import EmployeeAvatar from '../../payroll/components/EmployeeAvatar';
 
 const SideMenu = ({ open, me, name, onClose, onHistory, onLeave, onLogout }) => {
-    if (false) return null;
     return (
         <div className={`fixed inset-0 z-[45] flex ${open ? '' : 'pointer-events-none'}`} onClick={onClose} aria-hidden={!open}>
             <div className={`absolute inset-0 bg-stone-900/50 transition-opacity duration-300 ease-out ${open ? 'opacity-100' : 'opacity-0'}`} />
