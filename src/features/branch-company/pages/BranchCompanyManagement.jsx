@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, X } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
-import BranchTable from '../../components/tables/BranchTable';
-import CompanyTable from '../../components/tables/CompanyTable';
-import BranchViewModal from '../../components/modals/BranchViewModal';
-import CompanyViewModal from '../../components/modals/CompanyViewModal';
-import BranchCompanyModal from '../../components/modals/BranchCompanyModal';
-import { LoadingOverlay } from '../../components/common/LoadingOverlay';
-import { api } from '../../services/api';
-import { useBranchesCompanies } from '../../hooks/useBranchCompany';
-import { useAuth, can } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
+import BranchTable from '../components/BranchTable';
+import CompanyTable from '../components/CompanyTable';
+import BranchViewModal from '../components/BranchViewModal';
+import CompanyViewModal from '../components/CompanyViewModal';
+import BranchCompanyModal from '../components/BranchCompanyModal';
+import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import { api } from '../../../services/api';
+import { useBranchesCompanies } from '../hooks/useBranchCompany';
+import { useAuth, can } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
 
 const BranchCompanyManagement = () => {
   const { user } = useAuth();

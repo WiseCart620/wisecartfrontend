@@ -20,7 +20,7 @@ import SalesManagement from './pages/SalesManagement/index.jsx';
 import EmployeeManagement from './features/payroll/pages/EmployeeManagement.jsx';
 import LoansAndBenefits from './features/payroll/pages/LoansAndBenefits';
 import ProductManagement from './pages/ProductManagement';
-import BranchCompanyManagement from './pages/BranchCompanyManagement/index.jsx';
+import BranchCompanyManagement from './features/branch-company/pages/BranchCompanyManagement.jsx';
 import WarehouseInventory from './pages/InventoryRecordsManagement/index.jsx';
 import NotFound from './pages/NotFound';
 import Layout from './components/layout/Layout';

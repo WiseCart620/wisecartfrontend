@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Building2, Users, ChevronDown } from 'lucide-react';
-import SearchableDropdown from '../common/SearchableDropdown';
-import { api } from '../../services/api';
+import SearchableDropdown from '../../../components/common/SearchableDropdown';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
 
 const BranchCompanyModal = ({ onClose, onSave, companies, branches, editingData = null }) => {
