@@ -11,7 +11,7 @@ import PayrollRunDetail from '../components/PayrollRunDetail';
 import OvertimeEntries from '../components/OvertimeEntries';
 import ReimbursementTab from '../components/ReimbursementTab';
 import DisbursementTab from '../components/DisbursementTab';
-import { runOptionsFor, computePeriod, computePeriodFor } from '../../../utils/payrollPeriods';
+import { runOptionsFor, computePeriod, computePeriodFor } from '../utils/payrollPeriods';
 import SearchableSelect from '../components/SearchableSelect';
 import Pagination from '../../../components/common/Pagination';
 import usePagination from '../../../hooks/ui/usePagination';

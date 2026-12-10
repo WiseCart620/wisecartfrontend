@@ -9,7 +9,7 @@ import EmployeeAvatar from './EmployeeAvatar';
 import { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
 import Pagination from '../../../components/common/Pagination';
 import usePagination from '../../../hooks/ui/usePagination';
-import { useRunLocks, isLockedOn } from '../../../utils/payrollLock';
+import { useRunLocks, isLockedOn } from '../utils/payrollLock';
 import EmployeeSearchBox from './EmployeeSearchBox';
 
 const ENTRY_CODES = new Set(['REGULAR_OT', 'REST_DAY', 'SPECIAL_HOLIDAY', 'REGULAR_HOLIDAY',

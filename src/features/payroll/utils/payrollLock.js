@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api } from '../services/api';
+import { api } from '../../../services/api';
 
 // date ranges of approved / paid payroll runs
 export const useRunLocks = () => {

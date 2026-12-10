@@ -7,7 +7,7 @@ import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../../../components/common/Pagination';
 import usePagination from '../../../hooks/ui/usePagination';
-import { useRunLocks, isLockedOn } from '../../../utils/payrollLock';
+import { useRunLocks, isLockedOn } from '../utils/payrollLock';
 
 const STATUS = {
   PENDING: { label: 'Pending', pill: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-500' },

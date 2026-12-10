@@ -198,7 +198,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
     setBusy(true);
     const tid = toast.loading('Preparing payslips...');
     try {
-      const { buildPayslipPdf, loadLogo } = await import('../../../utils/payslipPdf');
+      const { buildPayslipPdf, loadLogo } = await import('../utils/payslipPdf');
       const JSZip = (await import('jszip')).default;
       const zip = new JSZip();
       const used = new Map();
@@ -250,7 +250,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
 
       const res = await fetch('/ubp-template.xlsx');
       if (!res.ok) throw new Error('ubp-template.xlsx not found in the public folder');
-      const { buildUbpXlsx } = await import('../../../utils/ubpExport');
+      const { buildUbpXlsx } = await import('../utils/ubpExport');
       const blob = await buildUbpXlsx(await res.arrayBuffer(), { remarks, sourceAccount, lines });
 
       const a = document.createElement('a');

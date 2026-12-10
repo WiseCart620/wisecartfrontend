@@ -36,7 +36,7 @@ import DtrManagement from './features/payroll/pages/DtrManagement';
 import FieldApp from './features/field/pages/FieldApp';
 
 
-import MyPayslips from './pages/MyPayslips';
+import MyPayslips from './features/payroll/pages/MyPayslips';
 // Sends the user to the first page shown in their sidebar (same order as Sidebar.jsx).
 const HomeRedirect = () => {
   const { user } = useAuth();

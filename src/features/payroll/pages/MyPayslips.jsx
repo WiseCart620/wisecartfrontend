@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { formatAmount as peso } from '../utils/currencyUtils';
+import { formatAmount as peso } from '../../../utils/currencyUtils';
 import toast from 'react-hot-toast';
-import { api } from '../services/api';
-import PayslipDrilldown from '../features/payroll/pages/PayslipDrilldown';
+import { api } from '../../../services/api';
+import PayslipDrilldown from './PayslipDrilldown';
 
 const day = (s) => (s ? new Date(s + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '');
 

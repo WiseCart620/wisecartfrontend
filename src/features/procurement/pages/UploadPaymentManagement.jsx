@@ -11,7 +11,7 @@ import LoadingOverlay from '../../../components/common/LoadingOverlay';
 import Pagination from '../../../components/common/Pagination';
 import useFitPageSize from '../../../hooks/ui/useFitPageSize';
 import { getFileUrl, getPlaceholderImage, getFileDownloadUrl } from '../../../utils/fileUtils';
-import { philippineBanks } from '../../../utils/philippineBanks';
+import { philippineBanks } from '../philippineBanks';
 import ShippingModal from '../components/modals/ShippingModal';
 import OthersModal from '../components/modals/OthersModal';
 import { RowActionsMenu } from '../../../components/common/RowPopovers';
