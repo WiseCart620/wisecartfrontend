@@ -3,11 +3,11 @@ import { Toaster } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { useAuth, can, canUi, uiAllowed } from '../../context/AuthContext';
-import LoanAccountsTab from '../../components/payroll/LoanAccountsTab';
-import HmoTab from '../../components/payroll/HmoTab';
-import AgenciesTab from '../../components/payroll/AgenciesTab';
-import CashAdvanceTab from '../../components/payroll/CashAdvanceTab';
-import PageShell from '../../components/payroll/PageShell';
+import LoanAccountsTab from '../../features/payroll/components/LoanAccountsTab';
+import HmoTab from '../../features/payroll/components/HmoTab';
+import AgenciesTab from '../../features/payroll/components/AgenciesTab';
+import CashAdvanceTab from '../../features/payroll/components/CashAdvanceTab';
+import PageShell from '../../features/payroll/components/PageShell';
 
 const TABS = [
   { key: 'loans', label: 'Loans' },

@@ -6,11 +6,11 @@ import { api } from '../services/api';
 import { LoadingOverlay } from '../components/common/LoadingOverlay';
 import Pagination from '../components/common/Pagination';
 import { useIsSuperAdmin } from '../context/AuthContext';
-import PageAccessMatrix, { MATRIX_GROUPS } from '../components/payroll/PageAccessMatrix';
-import FeatureAccessMatrix from '../components/payroll/FeatureAccessMatrix';
-import PagePermissionMatrix from '../components/payroll/PagePermissionMatrix';
+import PageAccessMatrix, { MATRIX_GROUPS } from '../features/payroll/components/PageAccessMatrix';
+import FeatureAccessMatrix from '../features/payroll/components/FeatureAccessMatrix';
+import PagePermissionMatrix from '../features/payroll/components/PagePermissionMatrix';
 
-import SearchableSelect from '../components/payroll/SearchableSelect';
+import SearchableSelect from '../features/payroll/components/SearchableSelect';
 
 const ACTION_LABELS = {
   view: 'View', create: 'Create', edit: 'Edit', delete: 'Delete',

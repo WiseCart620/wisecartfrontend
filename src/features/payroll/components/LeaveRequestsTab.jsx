@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import { Plus, Check, X as XIcon, Ban, Trash2, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import { inputCls, today, Field, Modal } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
-import { useRunLocks, isLockedOn } from '../../utils/payrollLock';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
+import { useRunLocks, isLockedOn } from '../../../utils/payrollLock';
 
 const STATUS = {
   PENDING: { label: 'Pending', pill: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-500' },

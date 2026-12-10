@@ -5,7 +5,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { registerPlugin, CapacitorHttp } from '@capacitor/core';
 import { quietRequest } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import EmployeeAvatar from '../../components/payroll/EmployeeAvatar';
+import EmployeeAvatar from '../../features/payroll/components/EmployeeAvatar';
 
 const PH = 'Asia/Manila';
 const phDate = () => new Date().toLocaleDateString('en-CA', { timeZone: PH });

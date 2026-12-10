@@ -6,12 +6,12 @@ import { Navigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { useAuth, uiAllowed } from '../../context/AuthContext';
 import { ui } from '../../utils/uiAccess';
-import { inputCls, Field, Modal } from '../../components/payroll/Shared';
-import PageShell from '../../components/payroll/PageShell';
-import SearchableSelect from '../../components/payroll/SearchableSelect';
-import EmployeeAvatar from '../../components/payroll/EmployeeAvatar';
-import BiometricImport from '../../components/payroll/BiometricImport';
-import RowMenu from '../../components/payroll/RowMenu';
+import { inputCls, Field, Modal } from '../../features/payroll/components/Shared';
+import PageShell from '../../features/payroll/components/PageShell';
+import SearchableSelect from '../../features/payroll/components/SearchableSelect';
+import EmployeeAvatar from '../../features/payroll/components/EmployeeAvatar';
+import BiometricImport from '../../features/payroll/components/BiometricImport';
+import RowMenu from '../../features/payroll/components/RowMenu';
 import usePagination from '../../hooks/ui/usePagination';
 
 const now = new Date();

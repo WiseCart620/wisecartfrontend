@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Trash2, Edit2, CheckCircle, ChevronRight, ChevronDown, Check, Search, Plus, Paperclip } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
-import { useAuth, can } from '../../context/AuthContext';
+import { api } from '../../../services/api';
+import { useAuth, can } from '../../../context/AuthContext';
 import { inputCls, Field, MoneyInput, Modal } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
-import { useRunLocks, isLockedOn } from '../../utils/payrollLock';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
+import { useRunLocks, isLockedOn } from '../../../utils/payrollLock';
 import EmployeeSearchBox from './EmployeeSearchBox';
 
 const ENTRY_CODES = new Set(['REGULAR_OT', 'REST_DAY', 'SPECIAL_HOLIDAY', 'REGULAR_HOLIDAY',

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
-import { useAuth, can } from '../../context/AuthContext';
+import { api } from '../../../services/api';
+import { useAuth, can } from '../../../context/AuthContext';
 import { inputCls, Field, MoneyInput } from './Shared';
 
 const OT_FIELDS = [

@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Wallet, Ban, Paperclip, Eye, Edit2, CheckCircle, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
-import { useAuth, can } from '../../context/AuthContext';
+import { api } from '../../../services/api';
+import { useAuth, can } from '../../../context/AuthContext';
 import { inputCls, money, today, Field, Modal, STATUS_STYLE, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 import { ActionPopover } from './RowMenu';
 
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };

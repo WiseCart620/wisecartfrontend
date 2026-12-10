@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Trash2, RefreshCw, ChevronDown, ChevronRight, Search, Edit2, Check, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import { inputCls, money, today, Field, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
-import { useAuth, can } from '../../context/AuthContext';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import { useAuth, can } from '../../../context/AuthContext';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 
 const agencyLabel = (n) => {
   const k = (n || '').toLowerCase();

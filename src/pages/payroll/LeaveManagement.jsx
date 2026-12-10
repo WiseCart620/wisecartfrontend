@@ -3,10 +3,10 @@ import { Toaster } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { api } from '../../services/api';
 import { useAuth, can, canUi, uiAllowed } from '../../context/AuthContext';
-import LeaveRequestsTab from '../../components/payroll/LeaveRequestsTab';
-import LeaveBalancesTab from '../../components/payroll/LeaveBalancesTab';
-import LeaveTypesTab from '../../components/payroll/LeaveTypesTab';
-import PageShell from '../../components/payroll/PageShell';
+import LeaveRequestsTab from '../../features/payroll/components/LeaveRequestsTab';
+import LeaveBalancesTab from '../../features/payroll/components/LeaveBalancesTab';
+import LeaveTypesTab from '../../features/payroll/components/LeaveTypesTab';
+import PageShell from '../../features/payroll/components/PageShell';
 
 const TABS = [
   { key: 'requests', label: 'Requests' },

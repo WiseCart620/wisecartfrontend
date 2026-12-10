@@ -2,11 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronRight, UserCheck, UserX, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import { money } from './Shared';
 import EmployeeAvatar from './EmployeeAvatar';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 import SearchableSelect from './SearchableSelect';
 
 const thisYear = new Date().getFullYear();

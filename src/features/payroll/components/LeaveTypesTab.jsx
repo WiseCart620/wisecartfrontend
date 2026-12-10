@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Edit2, Trash2, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import { inputCls, Field, Modal, MoneyInput } from './Shared';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 import SearchableSelect from './SearchableSelect';
 
 const EMPTY = { leaveTypeName: '', paid: true, maxPerMonth: '', monthlyAccrual: '0.5' };

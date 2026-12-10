@@ -3,8 +3,8 @@ import toast, { Toaster } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { api } from '../../../services/api';
 import { useAuth, can, uiAllowed } from '../../../context/AuthContext';
-import PageShell from '../../../components/payroll/PageShell';
-import { inputCls } from '../../../components/payroll/Shared';
+import PageShell from '../../payroll/components/PageShell';
+import { inputCls } from '../../payroll/components/Shared';
 import { exportEwt } from './birWithholdingExport';
 
 const BASE = '/payroll/bir/ewt';

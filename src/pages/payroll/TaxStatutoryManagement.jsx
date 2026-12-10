@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { useAuth, can, canUi, uiAllowed } from '../../context/AuthContext';
-import TaxBracketsTab from '../../components/payroll/TaxBracketsTab';
-import StatutoryContributionsTab from '../../components/payroll/StatutoryContributionsTab';
-import StatutoryBracketsTab from '../../components/payroll/StatutoryBracketsTab';
-import PageShell from '../../components/payroll/PageShell';
+import TaxBracketsTab from '../../features/payroll/components/TaxBracketsTab';
+import StatutoryContributionsTab from '../../features/payroll/components/StatutoryContributionsTab';
+import StatutoryBracketsTab from '../../features/payroll/components/StatutoryBracketsTab';
+import PageShell from '../../features/payroll/components/PageShell';
 
 const TABS = [
   { key: 'statutory', label: 'Statutory Contributions' },

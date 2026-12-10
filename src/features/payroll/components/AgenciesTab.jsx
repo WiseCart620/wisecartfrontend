@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Edit2, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import { inputCls } from './Shared';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 
 const AgenciesTab = ({ agencies, canCreate, canEdit, canDelete, onChanged }) => {
   const [name, setName] = useState('');

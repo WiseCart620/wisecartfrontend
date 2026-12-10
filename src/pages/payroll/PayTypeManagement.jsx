@@ -5,12 +5,12 @@ import { api } from '../../services/api';
 import { LoadingOverlay } from '../../components/common/LoadingOverlay';
 import { useAuth, can, uiAllowed } from '../../context/AuthContext';
 import { Navigate } from 'react-router-dom';
-import OvertimeRatesCard from '../../components/payroll/OvertimeRatesCard';
-import { MoneyInput } from '../../components/payroll/Shared';
+import OvertimeRatesCard from '../../features/payroll/components/OvertimeRatesCard';
+import { MoneyInput } from '../../features/payroll/components/Shared';
 import Pagination from '../../components/common/Pagination';
 import usePagination from '../../hooks/ui/usePagination';
-import PageShell from '../../components/payroll/PageShell';
-import SearchableSelect from '../../components/payroll/SearchableSelect';
+import PageShell from '../../features/payroll/components/PageShell';
+import SearchableSelect from '../../features/payroll/components/SearchableSelect';
 
 const EMPTY = { payTypeName: '', category: 'EARNING', isTaxable: true, unit: 'HOURS', includeInEntries: false };
 const inputCls = 'w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition';

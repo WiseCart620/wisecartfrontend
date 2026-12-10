@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
-import { inputCls, Modal, money } from '../../../components/payroll/Shared';
+import { inputCls, Modal, money } from '../../payroll/components/Shared';
 import { fullName, n } from './birReportFormat';
 import { th, thL } from './birReportStyles';
 

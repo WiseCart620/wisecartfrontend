@@ -2,12 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus, Wallet, Ban, Paperclip, Eye, Edit2, ChevronDown, ChevronRight, Trash2, RotateCcw, MoreVertical } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import { inputCls, money, today, Field, Modal, STATUS_STYLE, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
-import { SecureImage } from '../../pages/payroll/EmployeeDocumentsModal';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import { SecureImage } from '../../../pages/payroll/EmployeeDocumentsModal';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 import LoanPopover from './LoanPopover';
 
 const LOAN_TYPES = ['Salary Loan', 'Housing Loan', 'Emergency Loan'];

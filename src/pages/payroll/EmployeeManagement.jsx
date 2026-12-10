@@ -8,10 +8,10 @@ import { LoadingOverlay } from '../../components/common/LoadingOverlay';
 import Pagination from '../../components/common/Pagination';
 import { useAuth, can, uiAllowed } from '../../context/AuthContext';
 import { Navigate } from 'react-router-dom';
-import { MoneyInput } from '../../components/payroll/Shared';
-import PageShell from '../../components/payroll/PageShell';
-import SearchableSelect from '../../components/payroll/SearchableSelect';
-import RowMenu from '../../components/payroll/RowMenu';
+import { MoneyInput } from '../../features/payroll/components/Shared';
+import PageShell from '../../features/payroll/components/PageShell';
+import SearchableSelect from '../../features/payroll/components/SearchableSelect';
+import RowMenu from '../../features/payroll/components/RowMenu';
 
 
 const EMPTY_FORM = {

@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Trash2, ChevronDown, ChevronRight, Search, RefreshCw, Calculator } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useAuth, can } from '../../context/AuthContext';
-import { api } from '../../services/api';
+import { useAuth, can } from '../../../context/AuthContext';
+import { api } from '../../../services/api';
 import { inputCls, Field, Modal, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 import { fullNameOf } from './EmployeeCell';
 
 const thisYear = new Date().getFullYear();

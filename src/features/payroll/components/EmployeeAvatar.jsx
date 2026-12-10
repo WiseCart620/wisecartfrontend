@@ -1,5 +1,5 @@
 import React from 'react';
-import { SecureImage } from '../../pages/payroll/EmployeeDocumentsModal';
+import { SecureImage } from '../../../pages/payroll/EmployeeDocumentsModal';
 
 const EmployeeAvatar = ({ name = '', photoUrl, size = 32 }) => {
   const initials = name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';

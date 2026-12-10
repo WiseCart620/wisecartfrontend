@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ArrowLeft, Send, CheckCircle, XCircle, Download, Wallet, RefreshCw, Save, Edit2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
-import { useAuth, can } from '../../context/AuthContext';
+import { api } from '../../../services/api';
+import { useAuth, can } from '../../../context/AuthContext';
 import { money, MoneyInput } from './Shared';
-import PayslipDrilldown from '../../pages/payroll/PayslipDrilldown';
+import PayslipDrilldown from '../../../pages/payroll/PayslipDrilldown';
 import EmployeeAvatar from './EmployeeAvatar';
 
 const LABEL = { DRAFT: 'On-Going', SUBMITTED: 'On-Going (For Approval)', APPROVED: 'Approved', REJECTED: 'Rejected', PAID: 'Paid' };
@@ -198,7 +198,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
     setBusy(true);
     const tid = toast.loading('Preparing payslips...');
     try {
-      const { buildPayslipPdf, loadLogo } = await import('../../utils/payslipPdf');
+      const { buildPayslipPdf, loadLogo } = await import('../../../utils/payslipPdf');
       const JSZip = (await import('jszip')).default;
       const zip = new JSZip();
       const used = new Map();
@@ -250,7 +250,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
 
       const res = await fetch('/ubp-template.xlsx');
       if (!res.ok) throw new Error('ubp-template.xlsx not found in the public folder');
-      const { buildUbpXlsx } = await import('../../utils/ubpExport');
+      const { buildUbpXlsx } = await import('../../../utils/ubpExport');
       const blob = await buildUbpXlsx(await res.arrayBuffer(), { remarks, sourceAccount, lines });
 
       const a = document.createElement('a');

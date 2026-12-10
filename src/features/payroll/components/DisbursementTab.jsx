@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Send, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import { inputCls, money, Field, Modal } from './Shared';
 import EmployeeCell, { useEmployeeDirectory } from './EmployeeCell';
 import SearchableSelect from './SearchableSelect';
-import Pagination from '../common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 
 const CHANNELS = ['BANK_TRANSFER', 'PAYROLL_CARD', 'CASH', 'CHECK'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { inputCls } from '../../../components/payroll/Shared';
+import { inputCls } from '../../payroll/components/Shared';
 import { buildSalaryMonitoring } from './birSalaryMonitoringExport';
 import BirReportPage from '../shared/BirReportPage';
 import TipCell from '../shared/TipCell';

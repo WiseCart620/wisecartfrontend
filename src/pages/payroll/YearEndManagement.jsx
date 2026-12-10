@@ -2,8 +2,8 @@ import React from 'react';
 import { Toaster } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
 import { useAuth, can, uiAllowed } from '../../context/AuthContext';
-import ThirteenthMonthTab from '../../components/payroll/ThirteenthMonthTab';
-import PageShell from '../../components/payroll/PageShell';
+import ThirteenthMonthTab from '../../features/payroll/components/ThirteenthMonthTab';
+import PageShell from '../../features/payroll/components/PageShell';
 
 const YearEndManagementInner = () => {
   const { user } = useAuth();

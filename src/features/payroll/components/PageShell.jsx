@@ -1,5 +1,5 @@
 import React from 'react';
-import '../../styles/payroll-compact.css';
+import '../../../styles/payroll-compact.css';
 
 // Title on the left, tabs on the right (same row). Body fills the screen; table scrolls inside its card.
 const PageShell = ({
