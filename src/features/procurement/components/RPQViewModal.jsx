@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import { formatCurrency, formatNumberWithCommas, formatNumber } from '../../../utils/procurementUtils';
+import { formatCurrency, formatNumberWithCommas, formatNumber } from '../procurementUtils';
 import { getFileUrl, getFileDownloadUrl } from '../../../utils/fileUtils';
 
 const RPQViewModal = ({ rpq, onClose, onRefresh, onConfirmSuccess }) => {

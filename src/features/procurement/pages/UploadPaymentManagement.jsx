@@ -1,20 +1,20 @@
-import { useAuth } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
+import { useAuth } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
 import React, { useState, useEffect } from 'react';
 import {
     Eye, Edit2, Search, X, Upload, Download,
     FileText, Loader2, CreditCard, Package, Calendar, User, Mail, ChevronDown, ChevronRight, Building2, Phone, AlertTriangle, Ship, MoreHorizontal, Banknote
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
-import { api } from '../../services/api';
-import LoadingOverlay from '../../components/common/LoadingOverlay';
-import Pagination from '../../components/common/Pagination';
-import useFitPageSize from '../../hooks/ui/useFitPageSize';
-import { getFileUrl, getPlaceholderImage, getFileDownloadUrl } from '../../utils/fileUtils';
-import { philippineBanks } from '../../utils/philippineBanks';
-import ShippingModal from '../../components/modals/ProcurementModals/ShippingModal';
-import OthersModal from '../../components/modals/ProcurementModals/OthersModal';
-import { RowActionsMenu } from '../../components/common/RowPopovers';
+import { api } from '../../../services/api';
+import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import Pagination from '../../../components/common/Pagination';
+import useFitPageSize from '../../../hooks/ui/useFitPageSize';
+import { getFileUrl, getPlaceholderImage, getFileDownloadUrl } from '../../../utils/fileUtils';
+import { philippineBanks } from '../../../utils/philippineBanks';
+import ShippingModal from '../components/modals/ShippingModal';
+import OthersModal from '../components/modals/OthersModal';
+import { RowActionsMenu } from '../../../components/common/RowPopovers';
 
 
 

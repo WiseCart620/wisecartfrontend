@@ -1,15 +1,15 @@
-import { useAuth } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
+import { useAuth } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search } from 'lucide-react';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import toast, { Toaster } from 'react-hot-toast';
-import LoadingOverlay from '../../components/common/LoadingOverlay';
-import IRRTableRow from './components/IRRTableRow';
-import IRRModal from './components/IRRModal';
-import IRRViewModal from './components/IRRViewModal';
-import Pagination from '../../components/common/Pagination';
-import useFitPageSize from '../../hooks/ui/useFitPageSize';
+import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import IRRTableRow from '../components/IRRTableRow';
+import IRRModal from '../components/IRRModal';
+import IRRViewModal from '../components/IRRViewModal';
+import Pagination from '../../../components/common/Pagination';
+import useFitPageSize from '../../../hooks/ui/useFitPageSize';
 
 const InventoryRequestManagement = ({ irrRequests: initialRequests, onRefresh, onProceedToRpq }) => {
     const { user } = useAuth();

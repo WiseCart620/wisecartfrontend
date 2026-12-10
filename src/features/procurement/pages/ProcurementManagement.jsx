@@ -4,9 +4,9 @@ import InventoryRequestManagement from './InventoryRequestManagement';
 import ProductQuotationManagement from './ProductQuotationManagement';
 import PurchaseOrderManagement from './UploadPaymentManagement';
 import ProductUnitCostingTab from './ProductUnitCostingTab';
-import LoadingOverlay from '../../components/common/LoadingOverlay';
-import ProcurementTabs from './components/ProcurementTabs';
-import { api } from '../../services/api';
+import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import ProcurementTabs from '../components/ProcurementTabs';
+import { api } from '../../../services/api';
 import toast, { Toaster } from 'react-hot-toast';
 
 const ProcurementManagement = () => {

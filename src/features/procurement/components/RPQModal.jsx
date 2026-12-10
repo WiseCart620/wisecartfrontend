@@ -11,7 +11,7 @@ import {
     formatNumberWithCommas,
     parseFormattedNumber,
     handleCalculatorInput
-} from '../../../utils/procurementUtils';
+} from '../procurementUtils';
 import { getFileUrl, getFileDownloadUrl } from '../../../utils/fileUtils';
 
 const RPQModal = ({ editingRpq, onClose, onSuccess }) => {
