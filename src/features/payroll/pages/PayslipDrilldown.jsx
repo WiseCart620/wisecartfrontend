@@ -208,9 +208,9 @@ const PayslipDrilldown = ({ payslipId, slip: preloaded, onClose }) => {
     <div className="payslip-overlay fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
       <div className="payslip-print-area bg-white rounded-xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-y-auto">
         {/* toolbar (screen only) */}
-        <div className="no-print sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
+        <div className="no-print sticky top-0 z-10 bg-white border-b border-gray-200 px-6 py-3" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
           <h2 className="text-base font-semibold text-gray-900">Payslip &middot; {slip.employeeName}</h2>
-          <div className="flex gap-2">
+          <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto', flexShrink: 0 }}>
             <button
               onClick={() => window.print()}
               className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded text-sm hover:bg-gray-100"
