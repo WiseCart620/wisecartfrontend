@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Menu, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, AlertTriangle, ChevronRight, ChevronLeft, History } from 'lucide-react';
+import { Menu, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, AlertTriangle, ChevronRight, ChevronLeft, History } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { quietRequest } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
-import { PH, phDate, phMinutes, t12, uuid, fmtDur, hm, minsBetween, toMin, shiftDate, dayLabel, withTz, cutoffOf, monthLabel, cutoffLabel } from '../lib/time';
-import { dayRows, shiftMins, dayStats } from '../lib/dayRows';
+import { PH, phDate, phMinutes, t12, uuid, fmtDur, hm, toMin, shiftDate, withTz, cutoffOf, monthLabel, cutoffLabel } from '../lib/time';
+import { dayStats } from '../lib/dayRows';
 import { qAdd, qAll, qPut, qDel } from '../lib/queueDb';
 import { unlockAudio, ringAlarm } from '../lib/audio';
 import { isNative, LunchAlarm, checkAppUpdate as checkAppUpdateFor, cancelLunchAlarm, stopLunchRing, scheduleLunchAlarm } from '../lib/nativeAlarm';
@@ -13,8 +13,6 @@ import { loadShift, loadDay, saveDay, loadHistory, saveHistory } from '../lib/st
 import { UNLINKED, transient, dead, explain, getPos } from '../lib/errors';
 import { sendItem, LABEL } from '../lib/sendItem';
 import { Spinner, Btn, Overlay, ErrorBox, inputCls } from '../components/ui';
-import StatChip from '../components/StatChip';
-import Cell from '../components/Cell';
 import CameraView from '../components/CameraView';
 import SignaturePad from '../components/SignaturePad';
 import LeaveScreen from '../components/LeaveScreen';
@@ -23,6 +21,8 @@ import LunchAlarmOverlay from '../components/LunchAlarmOverlay';
 import UpdateModal from '../components/UpdateModal';
 import SideMenu from '../components/SideMenu';
 import LogoutSheet from '../components/LogoutSheet';
+import DayCard from '../components/DayCard';
+import NoticeScreen from '../components/NoticeScreen';
 
 // ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
 // Keep this line exactly as written: the release script matches "const APP_BUILD = <number>;" in this file.
@@ -346,102 +346,17 @@ const FieldApp = () => {
     });
     const visited = (days) => days.filter(g => g.visits.length > 0).length;
     const dayWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
-    const renderDay = (g) => {
-        const isOpen = g.isToday || openDates.has(g.date);
-        return (
-            <div key={g.date}>
-                <button type="button" aria-expanded={isOpen} onClick={() => !g.isToday && flip(g.date)}
-                    className="w-full px-4 py-3 flex items-center gap-3 text-left active:bg-stone-50">
-                    {!g.isToday && <ChevronRight size={16} className={`text-stone-400 shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`} />}
-                    <span className="flex-1 min-w-0">
-                        <span className="block font-medium text-stone-900">{dayLabel(g.date)}</span>
-                        <span className="block text-xs text-stone-500">{g.visits.length === 0 ? 'No visits yet' : `${g.visits.length} ${g.visits.length === 1 ? 'visit' : 'visits'}`}</span>
-                    </span>
-                    {g.stats && g.visits.length > 0 && <span className="text-sm text-stone-500">Worked {hm(g.stats.worked)}</span>}
-                </button>
-                {isOpen && (
-                    <div className="bg-stone-50 border-t border-stone-100">
-                        {g.visits.length === 0 ? <p className="p-4 text-sm text-stone-500">No visits yet. Tap Time in when you arrive.</p> : (
-                            <ul className="divide-y divide-stone-100">
-                                {(() => {
-                                    const rows = dayRows(g);
-                                    const trav = rows.filter((r) => r.kind === 'travel').reduce((s, r) => s + r.mins, 0);
-                                    return (<>
-                                        <li key="stats" className="px-4 py-3 flex flex-nowrap gap-1 overflow-x-auto">
-                                            {g.stats && (<>
-                                                <StatChip label="Worked" value={hm(g.stats.worked)} />
-                                                <StatChip label="Late" value={hm(g.stats.late)} tone={g.stats.late ? 'red' : ''} />
-                                                {(() => { const l = rows.find((r) => r.kind === 'lunch'); const late = l && l.end ? Math.max(0, minsBetween(l.start, l.end) - lunchMin) : 0; return late > 0 ? <StatChip label="Late lunch" value={hm(late)} tone="red" /> : null; })()}
-                                                <StatChip label="Undertime" value={hm(g.stats.under)} tone={g.stats.under ? 'red' : ''} />
-                                                
-                                            </>)}
-                                            <StatChip label="Travel" value={hm(trav)} />
-                                        </li>
-                                        {rows.map((r, i) => r.kind === 'travel' ? (
-                                            <li key={'t' + i} className="px-4 py-3 bg-sky-50/70">
-                                                <div className="flex items-center gap-2 font-medium text-sky-800"><Car size={15} /> Travel to {r.toPlace || 'next store'}</div>
-                                                <div className="mt-2 grid grid-cols-4 gap-2">
-                                                    <Cell label="In">{t12(r.from)}</Cell><Cell label="Out">{t12(r.to)}</Cell><Cell label="Time">{hm(r.mins)}</Cell><div />
-                                                </div>
-                                            </li>
-                                        ) : r.kind === 'lunch' ? (
-                                            <li key="lunch" className="px-4 py-3 bg-amber-50/70">
-                                                <div className="flex items-center gap-2 font-medium text-amber-800"><Coffee size={15} /> Lunch break</div>
-                                                <div className="mt-2 grid grid-cols-4 gap-2">
-                                                    <Cell label="In">{t12(r.start)}</Cell><Cell label="Out">{r.end ? t12(r.end) : 'ongoing'}</Cell><Cell label="Time">{r.end ? hm(minsBetween(r.start, r.end)) : ''}</Cell><div />
-                                                </div>
-                                            </li>
-                                        ) : (
-                                            <li key={r.v.clientId} className="px-4 py-3">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-medium text-stone-900">{r.v.place}</span>
-                                                    {!r.v.timeOut && g.isToday && <span className="text-xs font-semibold text-orange-700 bg-orange-50 rounded-full px-2 py-0.5">Ongoing</span>}
-                                                    {!r.v.timeOut && !g.isToday && <span className="text-xs font-semibold text-red-700 bg-red-50 rounded-full px-2 py-0.5">No time out</span>}
-                                                </div>
-                                                {r.v.purpose && <div className="text-sm text-stone-600">{r.v.purpose}</div>}
-                                                <div className="mt-2 grid grid-cols-4 gap-2">
-                                                    <Cell label="In">{t12(r.v.timeIn)}</Cell>
-                                                    <Cell label="Out">{r.v.timeOut ? t12(r.v.timeOut) : (g.isToday ? 'now' : 'missing')}</Cell>
-                                                    <Cell label="Time">{r.v.timeOut ? hm(minsBetween(r.v.timeIn, r.v.timeOut)) : ''}</Cell>
-                                                    <Cell label="Shift">{r.v.timeOut ? hm(shiftMins(r.v, shift)) : ''}</Cell>
-                                                </div>
-                                                {r.v.validatedBy && <div className="mt-1 text-xs text-stone-400">Validated by {r.v.validatedBy}</div>}
-                                            </li>
-                                        ))}
-                                    </>);
-                                })()}
-                            </ul>
-                        )}
-                    </div>
-                )}
-            </div>
-        );
-    };
+    const renderDay = (g) => (
+        <DayCard key={g.date} g={g} isOpen={g.isToday || openDates.has(g.date)} onFlip={flip} lunchMin={lunchMin} shift={shift} />
+    );
 
+    const discardUnsent = async () => {
+        if (!window.confirm('Discard the entries saved on this phone that have not uploaded?')) return;
+        for (const i of await mine()) await qDel(i.id);
+        refreshQueue();
+    };
     if (notice) {
-        const unlinked = notice.type === 'unlinked';
-        return (
-            <div className="min-h-screen bg-stone-50 flex flex-col items-center justify-center p-8 text-center">
-                <Toaster position="top-center" />
-                <div className="w-14 h-14 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center mb-5"><AlertTriangle size={28} /></div>
-                <h1 className="text-xl font-bold text-stone-900">{unlinked ? 'Your account is not set up for field work' : 'Your session expired'}</h1>
-                <p className="text-stone-600 mt-2">{unlinked
-                    ? 'Your login is not linked to an employee record yet. Ask your administrator to link it, then check again.'
-                    : 'Log in again to continue. Entries saved on this phone upload after you log in.'}</p>
-                <div className="w-full mt-8 space-y-3">
-                    {unlinked && <Btn className="w-full" loading={busy?.k === 'check'} onClick={recheck}>Check again</Btn>}
-                    <Btn className="w-full" variant={unlinked ? 'ghost' : 'primary'} loading={busy?.k === 'logout'} onClick={doLogout}>{unlinked ? 'Log out' : 'Log in again'}</Btn>
-                    {unlinked && active + failed.length > 0 && (
-                        <button type="button" className="text-sm text-stone-500 underline pt-2"
-                            onClick={async () => {
-                                if (!window.confirm('Discard the entries saved on this phone that have not uploaded?')) return;
-                                for (const i of await mine()) await qDel(i.id);
-                                refreshQueue();
-                            }}>Discard {active + failed.length} unsent {active + failed.length === 1 ? 'entry' : 'entries'}</button>
-                    )}
-                </div>
-            </div>
-        );
+        return <NoticeScreen notice={notice} busy={busy} active={active} failedCount={failed.length} onRecheck={recheck} onLogout={doLogout} onDiscard={discardUnsent} />;
     }
 
     if (screen === 'camera') return <CameraView onDone={onCaptured} onCancel={() => setScreen('home')} />;
