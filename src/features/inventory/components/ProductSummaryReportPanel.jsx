@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import MultiSelectDropdown from '../common/MultiSelectDropdown';
-import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
+import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
 
 const ProductSummaryReportPanel = ({
     user,

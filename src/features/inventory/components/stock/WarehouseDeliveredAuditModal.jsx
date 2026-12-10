@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Loader2, SearchCheck, Wrench } from 'lucide-react';
-import { api } from '../../../services/api';
+import { api } from '../../../../services/api';
 
 const WarehouseDeliveredAuditModal = ({ isOpen, onClose, onFixed }) => {
   const [loading, setLoading] = useState(false);

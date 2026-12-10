@@ -1,7 +1,7 @@
 // src/components/modals/InventoryFormModal.jsx
 import React from 'react';
 import { X, Check } from 'lucide-react';
-import InventoryForm from '../forms/InventoryForm';
+import InventoryForm from './InventoryForm';
 
 const InventoryFormModal = ({
   showModal,

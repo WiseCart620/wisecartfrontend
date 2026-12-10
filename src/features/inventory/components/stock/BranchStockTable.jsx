@@ -1,10 +1,10 @@
-import { useAuth } from '../../../context/AuthContext';
-import { ui } from '../../../utils/uiAccess';
+import { useAuth } from '../../../../context/AuthContext';
+import { ui } from '../../../../utils/uiAccess';
 import React, { useState } from 'react';
 import { RotateCcw, Store, CheckCircle, ShoppingCart, Truck, Clock, Eye, Loader2, Package, Barcode, Boxes, PackageCheck, CalendarClock, MousePointerClick } from 'lucide-react';
-import Pagination from '../../common/Pagination';
-import HeaderIcon from '../../common/HeaderIcon';
-import { parseServerUtc } from '../../../utils/salesUtils';
+import Pagination from '../../../../components/common/Pagination';
+import HeaderIcon from '../../../../components/common/HeaderIcon';
+import { parseServerUtc } from '../../../../utils/salesUtils';
 
 const SKELETON_ROWS = 5;
 

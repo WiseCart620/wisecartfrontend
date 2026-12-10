@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, AlertTriangle, CheckCircle, Info } from 'lucide-react';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
 
 const ManualAdjustmentModal = ({ isOpen, onClose, stock, onSuccess, currentUser }) => {

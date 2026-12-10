@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import MultiSelectDropdown from '../common/MultiSelectDropdown';
-import ProductMultiSelectDropdown from '../common/ProductMultiSelectDropdown';
-import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../context/AuthContext';
+import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
 
 const BranchFilterPanel = ({
   user,

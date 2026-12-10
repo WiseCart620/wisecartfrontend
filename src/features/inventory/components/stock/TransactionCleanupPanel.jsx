@@ -1,9 +1,9 @@
-import { useAuth } from '../../../context/AuthContext';
-import { ui } from '../../../utils/uiAccess';
+import { useAuth } from '../../../../context/AuthContext';
+import { ui } from '../../../../utils/uiAccess';
 import React, { useState, useEffect, useCallback } from 'react';
 import { AlertTriangle, Trash2, Search, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../../services/api';
+import { api } from '../../../../services/api';
 
 const TransactionCleanupPanel = ({ onCleaned, bare = false }) => {
   const { user } = useAuth();

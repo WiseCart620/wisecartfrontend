@@ -1,33 +1,33 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import ProductMultiSelectDropdown from '../../components/common/ProductMultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
 import { BarChart3, Building, Store, RefreshCw, Lock } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
 // Hooks
-import { useAuth, canSeeFilter, canSeeInventoryFilter } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
-import useInventory from '../../hooks/data/useInventory';
-import { useTransactionHandlers } from '../../hooks/useTransactionHandlers';
-import { useFilters } from '../../hooks/ui/useFilters';
-import { usePaginationControl } from '../../hooks/ui/usePaginationControl';
-import { api } from '../../services/api';
+import { useAuth, canSeeFilter, canSeeInventoryFilter } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
+import useInventory from '../hooks/useInventory';
+import { useTransactionHandlers } from '../hooks/useTransactionHandlers';
+import { useFilters } from '../../../hooks/ui/useFilters';
+import { usePaginationControl } from '../../../hooks/ui/usePaginationControl';
+import { api } from '../../../services/api';
 
 // Components
-import ProductTransactionsModal from '../../components/modals/ProductTransactionsModal';
-import InventorySummaryReportModal from '../../components/modals/InventorySummaryReportModal';
-import ProductSummaryTable from '../../components/tables/InventoryManagement/ProductSummaryTable';
-import WarehouseStockTable from '../../components/tables/InventoryManagement/WarehouseStockTable';
-import BranchStockTable from '../../components/tables/InventoryManagement/BranchStockTable';
-import { useWarehouseStockData, useBranchStockData, useProductSummaryData, fetchAllBranchStocks } from '../../components/hooks/useStockPageData';
-import StockRebuildPanel, { PasswordGate } from '../../components/tables/InventoryManagement/StockRebuildPanel';
-import TransactionCleanupPanel from '../../components/tables/InventoryManagement/TransactionCleanupPanel';
-import ProductSummaryReportPanel from '../../components/filters/ProductSummaryReportPanel';
-import BranchSummaryReportModal from '../../components/modals/BranchSummaryReportModal';
-import WarehouseFilterPanel from '../../components/filters/WarehouseFilterPanel';
-import BranchFilterPanel from '../../components/filters/BranchFilterPanel';
-import WarehouseReportInlineTable from '../../components/tables/InventoryManagement/WarehouseReportInlineTable';
-import BranchReportInlineTable from '../../components/tables/InventoryManagement/BranchReportInlineTable';
-import BranchStockExportButton from '../../components/tables/InventoryManagement/BranchStockExportButton';
+import ProductTransactionsModal from '../../../components/modals/ProductTransactionsModal';
+import InventorySummaryReportModal from '../components/InventorySummaryReportModal';
+import ProductSummaryTable from '../components/stock/ProductSummaryTable';
+import WarehouseStockTable from '../components/stock/WarehouseStockTable';
+import BranchStockTable from '../components/stock/BranchStockTable';
+import { useWarehouseStockData, useBranchStockData, useProductSummaryData, fetchAllBranchStocks } from '../hooks/useStockPageData';
+import StockRebuildPanel, { PasswordGate } from '../components/stock/StockRebuildPanel';
+import TransactionCleanupPanel from '../components/stock/TransactionCleanupPanel';
+import ProductSummaryReportPanel from '../components/ProductSummaryReportPanel';
+import BranchSummaryReportModal from '../components/BranchSummaryReportModal';
+import WarehouseFilterPanel from '../components/WarehouseFilterPanel';
+import BranchFilterPanel from '../components/BranchFilterPanel';
+import WarehouseReportInlineTable from '../components/stock/WarehouseReportInlineTable';
+import BranchReportInlineTable from '../components/stock/BranchReportInlineTable';
+import BranchStockExportButton from '../components/stock/BranchStockExportButton';
 
 
 

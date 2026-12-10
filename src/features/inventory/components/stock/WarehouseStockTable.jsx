@@ -1,5 +1,5 @@
-import { useAuth } from '../../../context/AuthContext';
-import { ui } from '../../../utils/uiAccess';
+import { useAuth } from '../../../../context/AuthContext';
+import { ui } from '../../../../utils/uiAccess';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -7,10 +7,10 @@ import {
   ArrowDownCircle, ArrowUpCircle, ArrowLeftRight,
   AlertTriangle, RotateCcw, SlidersHorizontal, X, Loader2, XCircle,
 } from 'lucide-react';
-import Pagination from '../../common/Pagination';
-import HeaderIcon from '../../common/HeaderIcon';
-import { parseDate } from '../../../utils/dateUtils';
-import ManualAdjustmentModal from '../../modals/ManualAdjustmentModal';
+import Pagination from '../../../../components/common/Pagination';
+import HeaderIcon from '../../../../components/common/HeaderIcon';
+import { parseDate } from '../../../../utils/dateUtils';
+import ManualAdjustmentModal from '../ManualAdjustmentModal';
 import WarehouseDeliveredAuditModal from './WarehouseDeliveredAuditModal';
 
 

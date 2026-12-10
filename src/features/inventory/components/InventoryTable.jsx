@@ -1,6 +1,6 @@
 // src/components/tables/InventoryTable.jsx
 import React from 'react';
-import RowActions from '../common/RowActions';
+import RowActions from '../../../components/common/RowActions';
 import { Package, Edit2, Trash2, Eye, Warehouse, Store } from 'lucide-react';
 
 const capitalize = (t) =>

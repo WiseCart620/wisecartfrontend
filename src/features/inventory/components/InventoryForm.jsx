@@ -1,10 +1,10 @@
 // src/components/forms/InventoryForm.jsx
 import React from 'react';
 import { Trash2, Package, AlertCircle } from 'lucide-react';
-import GroupedSearchableDropdown from '../common/GroupedSearchableDropdown';
-import VariationSearchableDropdown from '../common/VariationSearchableDropdown';
-import { INVENTORY_TYPES } from '../../constants/inventoryTypes';
-import { getCurrentUser } from '../../utils/authUtils';
+import GroupedSearchableDropdown from '../../../components/common/GroupedSearchableDropdown';
+import VariationSearchableDropdown from '../../../components/common/VariationSearchableDropdown';
+import { INVENTORY_TYPES } from '../inventoryTypes';
+import { getCurrentUser } from '../../../utils/authUtils';
 
 const formatQtyInput = (v) => {
     const digits = String(v ?? '').replace(/[^\d]/g, '');

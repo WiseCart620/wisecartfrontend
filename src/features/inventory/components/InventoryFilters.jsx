@@ -1,8 +1,8 @@
 // src/components/filters/InventoryFilters.jsx
 import React from 'react';
-import SearchableWarehouseDropdown from '../common/SearchableWarehouseDropdown';
-import MultiSelectDropdown from '../common/MultiSelectDropdown';
-import { canSeeWarehouseFilter } from '../../context/AuthContext';
+import SearchableWarehouseDropdown from '../../../components/common/SearchableWarehouseDropdown';
+import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import { canSeeWarehouseFilter } from '../../../context/AuthContext';
 
 // label above, control below
 const Field = ({ label, className = '', children }) => (

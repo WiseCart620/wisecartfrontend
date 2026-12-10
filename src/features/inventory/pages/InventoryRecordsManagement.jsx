@@ -1,19 +1,19 @@
 // src/pages/InventoryRecordsManagement/index.jsx
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Plus, Check, X, AlertTriangle, Package, ShoppingCart } from 'lucide-react';
-import LoadingOverlay from '../../components/common/LoadingOverlay';
-import InventoryFilters from '../../components/filters/InventoryFilters';
-import InventoryTable from '../../components/tables/InventoryTable';
-import InventoryFormModal from '../../components/modals/InventoryFormModal';
-import InventoryViewModal from '../../components/modals/InventoryViewModal';
-import Pagination from '../../components/common/Pagination';
-import useInventory from '../../hooks/data/useInventory';
-import { getCurrentUser, isAdmin } from '../../utils/authUtils';
-import { api } from '../../services/api';
-import ProductMultiSelectDropdown from '../../components/common/ProductMultiSelectDropdown';
-import { useAuth, can, canSeeWarehouseFilter } from '../../context/AuthContext';
-import { ui } from '../../utils/uiAccess';
-import { useReferenceData } from '../../context/ReferenceDataContext';
+import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import InventoryFilters from '../components/InventoryFilters';
+import InventoryTable from '../components/InventoryTable';
+import InventoryFormModal from '../components/InventoryFormModal';
+import InventoryViewModal from '../components/InventoryViewModal';
+import Pagination from '../../../components/common/Pagination';
+import useInventory from '../hooks/useInventory';
+import { getCurrentUser, isAdmin } from '../../../utils/authUtils';
+import { api } from '../../../services/api';
+import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import { useAuth, can, canSeeWarehouseFilter } from '../../../context/AuthContext';
+import { ui } from '../../../utils/uiAccess';
+import { useReferenceData } from '../../../context/ReferenceDataContext';
 
 
 const DeleteErrorModal = ({ message, onClose }) => {

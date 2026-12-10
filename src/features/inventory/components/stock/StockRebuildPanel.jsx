@@ -1,5 +1,5 @@
-import { useAuth } from '../../../context/AuthContext';
-import { ui } from '../../../utils/uiAccess';
+import { useAuth } from '../../../../context/AuthContext';
+import { ui } from '../../../../utils/uiAccess';
 import React, { useState, useMemo } from 'react';
 import {
     RefreshCw, AlertTriangle, Building, Store, Layers,
@@ -7,7 +7,7 @@ import {
     Lock, KeyRound, Eye, EyeOff
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../../services/api';
+import { api } from '../../../../services/api';
 
 // ---- helpers -------------------------------------------------------------
 const productLabel = (p) => `${p.productName || p.name || 'Unnamed'}${p.sku ? ` · ${p.sku}` : ''}`;

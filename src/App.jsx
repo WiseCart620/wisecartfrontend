@@ -2,7 +2,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import UserManagement from './pages/UserManagement';
 import Welcome from './pages/Welcome';
-import InventoryManagement from './pages/InventoryManagement';
+import InventoryManagement from './features/inventory/pages/InventoryManagement';
 import WarehouseManagement from './pages/WarehouseManagement';
 import DeliveryManagement from './features/delivery/pages/DeliveryManagement';
 import PayTypeManagement from './features/payroll/pages/PayTypeManagement';
@@ -21,7 +21,7 @@ import EmployeeManagement from './features/payroll/pages/EmployeeManagement.jsx'
 import LoansAndBenefits from './features/payroll/pages/LoansAndBenefits';
 import ProductManagement from './pages/ProductManagement';
 import BranchCompanyManagement from './features/branch-company/pages/BranchCompanyManagement.jsx';
-import WarehouseInventory from './pages/InventoryRecordsManagement/index.jsx';
+import WarehouseInventory from './features/inventory/pages/InventoryRecordsManagement.jsx';
 import NotFound from './pages/NotFound';
 import Layout from './components/layout/Layout';
 import Supplier from './pages/SupplierManagement';

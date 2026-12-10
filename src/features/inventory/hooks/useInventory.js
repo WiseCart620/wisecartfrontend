@@ -1,6 +1,6 @@
 // src/hooks/data/useInventory.js
 import { useState, useEffect, useCallback } from 'react';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 
 const useInventory = () => {
   const [inventories, setInventories] = useState([]);

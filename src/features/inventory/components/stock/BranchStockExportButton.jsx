@@ -1,5 +1,5 @@
-import { useAuth } from '../../../context/AuthContext';
-import { ui } from '../../../utils/uiAccess';
+import { useAuth } from '../../../../context/AuthContext';
+import { ui } from '../../../../utils/uiAccess';
 import React, { useState } from 'react';
 import { FileSpreadsheet, Printer, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';

@@ -1,9 +1,9 @@
 import React from 'react';
-import SearchableWarehouseDropdown from '../common/SearchableWarehouseDropdown';
-import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../context/AuthContext';
+import SearchableWarehouseDropdown from '../../../components/common/SearchableWarehouseDropdown';
+import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
 
 import { useEffect } from 'react';
-import ProductMultiSelectDropdown from '../common/ProductMultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
 
 const WarehouseFilterPanel = ({
   user,
