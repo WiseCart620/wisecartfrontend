@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { CalendarDays, Plus, ChevronLeft, ChevronUp } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { quietRequest } from '../../../services/api';
-import { PH, phDate } from '../lib/time';
+import { phDate } from '../lib/time';
 import { explain } from '../lib/errors';
+import { lvRange } from '../lib/leaveDates';
 import { Spinner, Btn, ErrorBox, inputCls } from './ui';
 
 // ---------------------------------------------------------------- leave (file and follow your own leave)
@@ -15,8 +16,6 @@ const lvDays = (from, to) => {
     for (let d = new Date(from + 'T00:00:00Z'); d <= new Date(to + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) { const w = d.getUTCDay(); if (w !== 0 && w !== 6) n++; }
     return n;
 };
-const lvDate = (s) => new Date(s + 'T00:00:00+08:00').toLocaleDateString('en-PH', { timeZone: PH, month: 'short', day: 'numeric' });
-export const lvRange = (a, b) => (a === b ? lvDate(a) : `${lvDate(a)} - ${lvDate(b)}`);
 
 const LeaveScreen = ({ onBack }) => {
     const [view, setView] = useState('list');

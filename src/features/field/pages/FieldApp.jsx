@@ -18,7 +18,8 @@ import StatChip from '../components/StatChip';
 import Cell from '../components/Cell';
 import CameraView from '../components/CameraView';
 import SignaturePad from '../components/SignaturePad';
-import LeaveScreen, { lvRange } from '../components/LeaveScreen';
+import LeaveScreen from '../components/LeaveScreen';
+import { lvRange } from '../lib/leaveDates';
 
 // ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
 // Keep this line exactly as written: the release script matches "const APP_BUILD = <number>;" in this file.
