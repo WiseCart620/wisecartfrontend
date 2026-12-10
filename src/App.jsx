@@ -26,7 +26,7 @@ import NotFound from './pages/NotFound';
 import Layout from './components/layout/Layout';
 import Supplier from './pages/SupplierManagement';
 import ProcurementManagement from './pages/ProcurementManagement/index.jsx';
-import TransmittalManagement from './pages/TransmittalManagement';
+import TransmittalManagement from './features/transmittal/pages/TransmittalManagement';
 import { AuthProvider, AuthLoading, ProtectedRoute, FinanceRoute, AdminOrUserRoute, SuperAdminRoute, PermissionRoute, ActionRoute } from './context/AuthContext';
 import { ReferenceDataProvider } from './context/ReferenceDataContext';
 import { startActivityTracking, stopActivityTracking } from './services/api';
