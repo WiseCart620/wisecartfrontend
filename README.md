@@ -1,16 +1,66 @@
-# React + Vite
+# WiseCart Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite frontend for WiseCart. Code is organised by feature: each folder in `src/features/` holds the pages, components, hooks and helpers for one area of the business.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```
+npm install
+npm run dev      # local dev server
+npm run build    # production build
+```
 
-## React Compiler
+## Project structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```
+src/
+  app/        App shell: Layout, Sidebar, SidebarRoute, Maintenance screens
+  features/   One folder per business area (see table below)
+  shared/     Code used by several features
+  context/    AuthContext, ReferenceDataContext (app-wide)
+  services/   api.js (app-wide HTTP client)
+  utils/      authUtils, uiAccess (app-wide access helpers)
+  App.jsx     Routes
+  main.jsx    Entry point
+```
 
-## Expanding the ESLint configuration
+Inside a feature, the usual layout is `pages/` (routed screens), `components/`, `hooks/`, and small helper files at the feature root.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Features
+
+| Folder | What it does |
+| --- | --- |
+| `auth` | Login, welcome and 404 pages |
+| `bir` | BIR tax reports, including withholding |
+| `branch-company` | Branch and company management |
+| `dashboard` | Dashboard cards and charts, alert management |
+| `delivery` | Delivery management |
+| `field` | Field app for employees |
+| `inventory` | Inventory records and stock views (product, warehouse and branch) |
+| `payroll` | Employees, DTR, leave, overtime, payroll runs, payslips, statutory contributions |
+| `procurement` | Inventory requests, product quotations, unit costing, upload payments |
+| `products` | Product management |
+| `sales` | Sales, invoicing, sales reports |
+| `suppliers` | Supplier management |
+| `transmittal` | Transmittal management |
+| `users` | User management and access matrices |
+| `warehouses` | Warehouse management |
+
+## Shared and app-wide code
+
+- `src/shared/components`: Pagination, LoadingOverlay and the dropdown and picker components used by several features.
+- `src/shared/hooks`: `usePendingCounts` (used by the sidebar and dashboard).
+- `src/shared/utils`: `currencyUtils`, `dateUtils`, `fileUtils`, `salesUtils`.
+- `src/shared/styles`: `table-fit.css`, imported once in `main.jsx`.
+- `AuthContext`, `ReferenceDataContext`, `api`, `uiAccess` and `authUtils` are used by nearly every feature, so they stay in `context/`, `services/` and `utils/`.
+
+## Known cross-feature dependencies
+
+- `field` imports `EmployeeAvatar` from `payroll`.
+- `users` imports `SearchableSelect` from `payroll`.
+- `sales` and `inventory` both use `salesUtils` (in `shared/utils`).
+
+## Known follow-ups
+
+- `features/procurement/pages/UploadPaymentManagement.jsx` is about 166 KB and should be split into smaller components.
+- `features/payroll/components/SearchableSelect.jsx` and `features/dashboard/components/SearchableSelect.jsx` are two different components with the same name.
