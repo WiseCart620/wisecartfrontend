@@ -8,8 +8,8 @@ if (redirect && redirect !== location.pathname) {
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
-import MaintenanceGate from './components/MaintenanceGate.jsx';
-import MaintenanceNotice from './components/MaintenanceNotice.jsx';
+import MaintenanceGate from './app/MaintenanceGate.jsx';
+import MaintenanceNotice from './app/MaintenanceNotice.jsx';
 import { Toaster } from 'react-hot-toast';
 import './index.css';
 import './styles/table-fit.css';

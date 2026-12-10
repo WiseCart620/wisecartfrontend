@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../context/AuthContext';
-import { pageAllowed } from '../../utils/sidebarAccess';
+import { pageAllowed } from '../sidebarAccess';
 import usePendingCounts from '../../hooks/usePendingCounts';
 import useWarehouseInvPending from '../../hooks/useWarehouseInvPending';
 

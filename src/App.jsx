@@ -1,7 +1,7 @@
 // src/App.jsx
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import UserManagement from './features/users/pages/UserManagement';
-import Welcome from './pages/Welcome';
+import Welcome from './features/auth/pages/Welcome';
 import InventoryManagement from './features/inventory/pages/InventoryManagement';
 import WarehouseManagement from './features/warehouses/pages/WarehouseManagement';
 import DeliveryManagement from './features/delivery/pages/DeliveryManagement';
@@ -11,10 +11,10 @@ import TaxStatutoryManagement from './features/payroll/pages/TaxStatutoryManagem
 import YearEndManagement from './features/payroll/pages/YearEndManagement.jsx';
 import PayrollRunManagement from './features/payroll/pages/PayrollRunManagement.jsx';
 import { Bir1601cPage, Bir1604cPage, BirSalaryMonitoringPage, BirWithholdingPage, Bir2550qPage } from './features/bir';
-import SidebarRoute from './components/common/SidebarRoute';
+import SidebarRoute from './app/SidebarRoute';
 
 
-import LoginPage from './pages/LoginPage';
+import LoginPage from './features/auth/pages/LoginPage';
 import Dashboard from './features/dashboard/pages/Dashboard';
 import SalesManagement from './features/sales/pages/SalesManagement.jsx';
 import EmployeeManagement from './features/payroll/pages/EmployeeManagement.jsx';
@@ -22,8 +22,8 @@ import LoansAndBenefits from './features/payroll/pages/LoansAndBenefits';
 import ProductManagement from './features/products/pages/ProductManagement';
 import BranchCompanyManagement from './features/branch-company/pages/BranchCompanyManagement.jsx';
 import WarehouseInventory from './features/inventory/pages/InventoryRecordsManagement.jsx';
-import NotFound from './pages/NotFound';
-import Layout from './components/layout/Layout';
+import NotFound from './features/auth/pages/NotFound';
+import Layout from './app/layout/Layout';
 import Supplier from './features/suppliers/pages/SupplierManagement';
 import ProcurementManagement from './features/procurement/pages/ProcurementManagement.jsx';
 import TransmittalManagement from './features/transmittal/pages/TransmittalManagement';
