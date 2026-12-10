@@ -4,7 +4,7 @@ import UserManagement from './pages/UserManagement';
 import Welcome from './pages/Welcome';
 import InventoryManagement from './pages/InventoryManagement';
 import WarehouseManagement from './pages/WarehouseManagement';
-import DeliveryManagement from './pages/DeliveryManagement';
+import DeliveryManagement from './features/delivery/pages/DeliveryManagement';
 import PayTypeManagement from './features/payroll/pages/PayTypeManagement';
 import LeaveManagement from './features/payroll/pages/LeaveManagement';
 import TaxStatutoryManagement from './features/payroll/pages/TaxStatutoryManagement.jsx';

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { X, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 
 const when = (v) => (v ? String(v).replace('T', ' ').slice(0, 16) : '');
 const addr = (o) => (o ? [o.address, o.city, o.province].filter(Boolean).join(', ') : '');

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { MoreVertical, Edit2, Trash2, Printer, Package, Truck, XCircle } from 'lucide-react';
-import Pagination from '../common/Pagination';
+import Pagination from '../../../components/common/Pagination';
 const STATUS_DOT = {
   PENDING: 'bg-gray-400',
   PREPARING: 'bg-yellow-500',
