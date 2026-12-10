@@ -1,20 +1,18 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Menu, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, AlertTriangle, ChevronRight, ChevronLeft, History } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { quietRequest } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
-import { PH, phDate, phMinutes, t12, uuid, fmtDur, hm, toMin, shiftDate, withTz, cutoffOf, monthLabel, cutoffLabel } from '../lib/time';
+import { phDate, phMinutes, uuid, toMin, shiftDate, withTz, cutoffOf } from '../lib/time';
 import { dayStats } from '../lib/dayRows';
 import { qAdd, qAll, qPut, qDel } from '../lib/queueDb';
 import { unlockAudio, ringAlarm } from '../lib/audio';
 import { isNative, LunchAlarm, checkAppUpdate as checkAppUpdateFor, cancelLunchAlarm, stopLunchRing, scheduleLunchAlarm } from '../lib/nativeAlarm';
 import { loadShift, loadDay, saveDay, loadHistory, saveHistory } from '../lib/storage';
 import { UNLINKED, transient, dead, explain, getPos } from '../lib/errors';
-import { sendItem, LABEL } from '../lib/sendItem';
-import { Spinner, Btn, Overlay, ErrorBox, inputCls } from '../components/ui';
+import { sendItem } from '../lib/sendItem';
+import { Overlay } from '../components/ui';
 import CameraView from '../components/CameraView';
-import SignaturePad from '../components/SignaturePad';
 import LeaveScreen from '../components/LeaveScreen';
 import LeaveDecisionModal from '../components/LeaveDecisionModal';
 import LunchAlarmOverlay from '../components/LunchAlarmOverlay';
@@ -23,6 +21,11 @@ import SideMenu from '../components/SideMenu';
 import LogoutSheet from '../components/LogoutSheet';
 import DayCard from '../components/DayCard';
 import NoticeScreen from '../components/NoticeScreen';
+import Header from '../components/Header';
+import HomeScreen from '../components/HomeScreen';
+import TimeInForm from '../components/TimeInForm';
+import TimeOutScreen from '../components/TimeOutScreen';
+import HistoryScreen from '../components/HistoryScreen';
 
 // ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
 // Keep this line exactly as written: the release script matches "const APP_BUILD = <number>;" in this file.
@@ -34,7 +37,6 @@ const FieldApp = () => {
     const { user, logout } = useAuth();
     const uid = String(user?.id ?? user?.username ?? user?.email ?? 'me');
     const name = user?.fullName || user?.username || 'Field worker';
-    const initials = name.split(/\s+/).slice(0, 2).map(s => s[0]).join('').toUpperCase();
 
     const [screen, setScreen] = useState('home');   // home | camera | form | out
     const [day, setDay] = useState(() => loadDay(uid));
@@ -50,7 +52,7 @@ const FieldApp = () => {
     const [formError, setFormError] = useState('');
     const [notice, setNotice] = useState(null);      // { type: 'unlinked' | 'expired' }
     const [askLogout, setAskLogout] = useState(false); const [menu, setMenu] = useState(false); const [alarm, setAlarm] = useState(null);
-    const [lunchMin, setLunchMin] = useState(60); const [shift, setShift] = useState(loadShift); const [update, setUpdate] = useState(null); const [nativeBuild, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
+    const [lunchMin, setLunchMin] = useState(60); const [shift, setShift] = useState(loadShift); const [update, setUpdate] = useState(null); const [, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
     // ---- who is logged in: full name (with middle name), photo and position from the employee entry
     const [me, setMe] = useState(() => { try { return JSON.parse(localStorage.getItem(`fieldMe:${uid}`) || 'null'); } catch { return null; } });
@@ -329,7 +331,6 @@ const FieldApp = () => {
     }, []);
     const showLunch = !open && !lunchStarted && phMinutes() >= lunchWin[0] && phMinutes() < lunchWin[1];
     const mins = (v) => Math.max(0, Math.round(((v.timeOut ? +new Date(v.timeOut) : tick) - +new Date(v.timeIn)) / 60000));
-    const totalMins = day.visits.reduce((s, v) => s + mins(v), 0);
     const todayGroup = { date: phDate(), visits: day.visits, lunchStart: day.lunchStart, stats: day.stats, isToday: true };
     const groups = history.filter(h => h.date !== phDate());
     const flip = (k) => setOpenDates(prev => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
@@ -344,8 +345,6 @@ const FieldApp = () => {
         if (!c) { c = { key: ck, days: [] }; m.cutoffs.push(c); }
         c.days.push(g);
     });
-    const visited = (days) => days.filter(g => g.visits.length > 0).length;
-    const dayWord = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
     const renderDay = (g) => (
         <DayCard key={g.date} g={g} isOpen={g.isToday || openDates.has(g.date)} onFlip={flip} lunchMin={lunchMin} shift={shift} />
     );
@@ -366,178 +365,32 @@ const FieldApp = () => {
             <Toaster position="top-center" />
             {busy && (busy.k === 'in' || busy.k === 'out') && <Overlay text={busy.t} />}
 
-            <header className="bg-white border-b border-stone-200 sticky top-0 z-20 shrink-0" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-                <div className="px-4 py-3 flex items-center gap-3">
-                    <button type="button" onClick={() => setMenu(true)} aria-label="Menu" className="p-2 -ml-2 rounded-lg text-stone-700 active:bg-stone-100"><Menu size={24} /></button>
-                    <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-stone-900 truncate">WiseCart Field</div>
-                        <div className="text-xs text-stone-500">{new Date().toLocaleDateString('en-PH', { timeZone: PH, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
-                    </div>
-                    <span className={`flex items-center gap-1 text-xs font-medium ${online ? 'text-emerald-700' : 'text-orange-700'}`}>
-                        {online ? <Wifi size={15} /> : <WifiOff size={15} />}{online ? 'Online' : 'Offline'}
-                    </span>
-                </div>
-                {(!online || active > 0) && (
-                    <div className="px-4 py-2 bg-orange-50 border-t border-orange-100 text-xs text-orange-900 flex items-center justify-between gap-2">
-                        <span>{!online
-                            ? (active > 0 ? `No internet. ${active} waiting to upload.` : 'No internet. Entries are saved on this phone.')
-                            : `${active} ${active === 1 ? 'entry is' : 'entries are'} waiting to upload.`}</span>
-                        {online && active > 0 && (
-                            <button type="button" onClick={() => flush(true)} disabled={busy?.k === 'sync'} className="font-semibold flex items-center gap-1">
-                                {busy?.k === 'sync' ? <Spinner size={12} /> : <RefreshCw size={12} />} Upload now
-                            </button>
-                        )}
-                    </div>
-                )}
-            </header>
+            <Header online={online} active={active} busy={busy} onMenu={() => setMenu(true)} onUpload={() => flush(true)} />
 
             {screen === 'home' && (
-                <div className="flex-1 min-h-0 flex flex-col">
-                    <div className="shrink-0 px-4 pt-4 pb-3 space-y-3 bg-stone-50 border-b border-stone-200">
-                        {open ? (
-                        <div className="relative bg-white rounded-2xl border border-orange-200 p-5">
-                            <div className="text-sm font-medium text-orange-700">You are at</div>
-                            <div className="text-2xl font-bold text-stone-900 mt-0.5 pr-10">{open.place}</div>
-                            <div className="text-stone-600 mt-1">{open.purpose}</div>
-                            <div className="text-sm text-stone-500 mt-3">Timed in at {t12(open.timeIn)}. On site for {fmtDur(mins(open))}.</div>
-                            <Btn className="mt-5 w-full py-4" onClick={() => { setFormError(''); setScreen('out'); }}><LogOut size={20} /> Time out</Btn>
-                        </div>
-                    ) : onLunch ? (
-                        <div className={`relative rounded-2xl px-5 py-8 border text-center ${lunchOver ? 'bg-red-50 border-red-300' : lunchWarn ? 'bg-amber-50 border-amber-300 animate-pulse' : 'bg-orange-50 border-orange-200'}`}>
-                            <div className="font-semibold text-stone-900 flex items-center justify-center gap-2"><Coffee size={20} /> Lunch break since {t12(day.lunchStart)}</div>
-                            <div className={`mt-5 text-7xl font-extrabold tabular-nums tracking-tight ${lunchOver ? 'text-red-600' : lunchWarn ? 'text-amber-600' : 'text-orange-700'}`}>{lunchOver ? '+' : ''}{lunchClock}</div>
-                            <div className={`mt-3 text-base ${lunchOver ? 'text-red-700 font-semibold' : lunchWarn ? 'text-amber-800 font-semibold' : 'text-stone-600'}`}>
-                                {lunchOver ? 'Over your lunch break. This counts as late.' : lunchWarn ? '5 minutes or less left! Time in now.' : 'left. Time in again before it ends.'}
-                            </div>
-                            <Btn className="mt-6 w-full py-4" onClick={() => setScreen('camera')}><Camera size={20} /> Time in</Btn>
-                        </div>
-                    ) : (
-                        <div className="relative bg-white rounded-2xl border border-stone-200 p-6 text-center">
-                            <div className="text-lg font-bold text-stone-900">Ready for your next visit</div>
-                            <p className="text-sm text-stone-500 mt-1">Take a photo at the store. Your location is added automatically.</p>
-                            <Btn className="mt-5 w-full py-4 text-lg" onClick={() => setScreen('camera')}><Camera size={22} /> Time in</Btn>
-                        </div>
-                    )}
-                        {showLunch && <Btn variant="soft" className="w-full" loading={busy?.k === 'lunch'} onClick={startLunch}><Coffee size={20} /> Start lunch break</Btn>}
-                        
-                    </div>
-                    <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-4 pb-10 space-y-4">
-                        {failed.length > 0 && (
-                        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 space-y-2">
-                            <div className="font-semibold flex items-center gap-2"><AlertTriangle size={16} /> The server did not accept {failed.length === 1 ? 'an entry' : 'some entries'}</div>
-                            {failed.map(f => (
-                                <div key={f.id} className="flex items-start justify-between gap-3">
-                                    <span>{LABEL[f.type]}: {f.error || 'Rejected by the server.'}</span>
-                                    <span className="shrink-0 space-x-3">
-                                        <button type="button" className="font-semibold underline" onClick={() => retry(f)}>Retry</button>
-                                        <button type="button" className="underline" onClick={() => discard(f.id)}>Discard</button>
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-<div className="bg-white rounded-2xl border border-stone-200 overflow-hidden">{renderDay(todayGroup)}</div>
-                    </div>
-                </div>
+                <HomeScreen open={open} elapsed={open ? mins(open) : 0} onLunch={onLunch} lunchOver={lunchOver} lunchWarn={lunchWarn} lunchStart={day.lunchStart} lunchClock={lunchClock}
+                    showLunch={showLunch} busy={busy} failed={failed} todayCard={renderDay(todayGroup)}
+                    onTimeIn={() => setScreen('camera')} onTimeOut={() => { setFormError(''); setScreen('out'); }}
+                    onStartLunch={startLunch} onRetry={retry} onDiscard={discard} />
             )}
 
             {screen === 'leave' && <LeaveScreen onBack={() => setScreen('home')} />}
 
             {screen === 'form' && draft && (
-                <form onSubmit={submitIn} className="p-4 space-y-4">
-                    <button type="button" disabled={!!busy}
-                        onClick={() => { setDraft(null); setForm(EMPTY); setFormError(''); setScreen('home'); }}
-                        className="flex items-center gap-1 text-sm font-medium text-orange-700 disabled:opacity-50">
-                        <ChevronLeft size={18} /> Back
-                    </button>
-                    <img src={photoUrl} alt="Your time-in photo" className="w-full rounded-2xl" />
-                    {draft.accuracy > 100 && <p className="text-sm text-orange-800 bg-orange-50 rounded-xl p-3">Your GPS is only accurate to about {Math.round(draft.accuracy)} m. Retake the photo in an open area for a better location.</p>}
-                    <datalist id="places">{JSON.parse(localStorage.getItem('fieldPlaces') || '[]').map(p => <option key={p} value={p} />)}</datalist>
-                    <label className="block">
-                        <span className="block text-sm font-medium text-stone-700 mb-1">Store or place</span>
-                        <input className={inputCls} list="places" value={form.place} onChange={(e) => setForm(f => ({ ...f, place: e.target.value }))} />
-                    </label>
-                    <label className="block">
-                        <span className="block text-sm font-medium text-stone-700 mb-1">Purpose of visit</span>
-                        <input className={inputCls} value={form.purpose} onChange={(e) => setForm(f => ({ ...f, purpose: e.target.value }))} />
-                    </label>
-                    {formError && <ErrorBox text={formError} />}
-                    <div className="grid grid-cols-2 gap-3">
-                        <Btn variant="ghost" disabled={!!busy} onClick={() => { setDraft(null); setScreen('camera'); }}>Retake</Btn>
-                        <Btn type="submit" loading={busy?.k === 'in'}>Save time in</Btn>
-                    </div>
-                </form>
+                <TimeInForm draft={draft} photoUrl={photoUrl} form={form} setForm={setForm} formError={formError} busy={busy}
+                    onSubmit={submitIn}
+                    onBack={() => { setDraft(null); setForm(EMPTY); setFormError(''); setScreen('home'); }}
+                    onRetake={() => { setDraft(null); setScreen('camera'); }} />
             )}
 
             {screen === 'out' && open && (
-                <div className="p-4 space-y-4">
-                    <div className="bg-white rounded-2xl border border-stone-200 p-4">
-                        <div className="font-semibold text-stone-900">{open.place}</div>
-                        <div className="text-sm text-stone-500">Timed in at {t12(open.timeIn)}.</div>
-                    </div>
-                    <p className="text-sm text-stone-600">Enter the name of the person in charge, ask them to sign below, then tap Time out.</p>
-                    <label className="block">
-                        <span className="block text-sm font-medium text-stone-700 mb-1">Validated by (person in charge)</span>
-                        <input className={inputCls} value={outBy} onChange={(e) => setOutBy(e.target.value)} />
-                    </label>
-                    <SignaturePad onChange={setSig} />
-                    {formError && <ErrorBox text={formError} />}
-                    <div className="grid grid-cols-2 gap-3">
-                        <Btn variant="ghost" disabled={!!busy} onClick={() => setScreen('home')}>Back</Btn>
-                        <Btn onClick={submitOut} loading={busy?.k === 'out'} disabled={!sig || !outBy.trim()}>Time out</Btn>
-                    </div>
-                </div>
+                <TimeOutScreen open={open} outBy={outBy} setOutBy={setOutBy} sig={sig} setSig={setSig} formError={formError} busy={busy}
+                    onBack={() => setScreen('home')} onSubmit={submitOut} />
             )}
 
-{screen === 'history' && (
-    <div className="p-4 space-y-3">
-        <button type="button" onClick={() => setScreen('home')} className="flex items-center gap-1 text-sm font-medium text-orange-700">
-            <ChevronLeft size={18} /> Back
-        </button>
-        <h1 className="text-xl font-bold text-stone-900">History</h1>
-        {months.length === 0 && <p className="text-sm text-stone-500">No past visits yet.</p>}
-                        <div className="space-y-3">
-                            {months.map(m => {
-                                const mOpen = openDates.has(m.key);
-                                const mDays = m.cutoffs.flatMap(c => c.days);
-                                return (
-                                    <div key={m.key} className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
-                                        <button type="button" aria-expanded={mOpen} onClick={() => flip(m.key)}
-                                            className="w-full px-4 py-3.5 flex items-center gap-3 text-left active:bg-stone-50">
-                                            <ChevronRight size={18} className={`text-stone-400 shrink-0 transition-transform ${mOpen ? 'rotate-90' : ''}`} />
-                                            <span className="flex-1 min-w-0">
-                                                <span className="block font-semibold text-stone-900">{monthLabel(m.key)}</span>
-                                                <span className="block text-xs text-stone-500">{dayWord(visited(mDays))} recorded</span>
-                                            </span>
-                                            <span className="text-sm text-stone-500">Worked {hm(mDays.reduce((s, g) => s + ((g.stats && g.stats.worked) || 0), 0))}</span>
-                                        </button>
-                                        {mOpen && (
-                                            <div className="border-t border-stone-200 bg-stone-50 p-3 space-y-3">
-                                                {m.cutoffs.map(c => {
-                                                    const cOpen = openDates.has(c.key);
-                                                    return (
-                                                        <div key={c.key} className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-                                                            <button type="button" aria-expanded={cOpen} onClick={() => flip(c.key)}
-                                                                className="w-full px-4 py-3 flex items-center gap-3 text-left active:bg-stone-50">
-                                                                <ChevronRight size={16} className={`text-stone-400 shrink-0 transition-transform ${cOpen ? 'rotate-90' : ''}`} />
-                                                                <span className="flex-1 min-w-0">
-                                                                    <span className="block font-semibold text-stone-900">{cutoffLabel(c.key)}</span>
-                                                                    <span className="block text-xs text-stone-500">{dayWord(visited(c.days))} recorded</span>
-                                                                </span>
-                                                                <span className="text-sm text-stone-500">Worked {hm(c.days.reduce((s, g) => s + ((g.stats && g.stats.worked) || 0), 0))}</span>
-                                                            </button>
-                                                            {cOpen && <div className="border-t border-stone-200 divide-y divide-stone-100">{c.days.map(renderDay)}</div>}
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                        </div>
-    </div>
-)}
+            {screen === 'history' && (
+                <HistoryScreen months={months} openDates={openDates} onFlip={flip} renderDay={renderDay} onBack={() => setScreen('home')} />
+            )}
 
             <LeaveDecisionModal notes={leaveNotes} onClose={closeLeaveNote} />
             <LunchAlarmOverlay alarm={alarm} clock={lunchClock} secLeft={lunchSecLeft} onStop={() => { setAlarm(null); cancelLunchAlarm(); }} />
