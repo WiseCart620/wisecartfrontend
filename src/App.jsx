@@ -10,7 +10,7 @@ import LeaveManagement from './pages/payroll/LeaveManagement';
 import TaxStatutoryManagement from './pages/payroll/TaxStatutoryManagement.jsx';
 import YearEndManagement from './pages/payroll/YearEndManagement.jsx';
 import PayrollRunManagement from './pages/payroll/PayrollRunManagement.jsx';
-import { Bir1601cPage, Bir1604cPage, BirSalaryMonitoringPage, BirWithholdingPage, Bir2550qPage } from './pages/payroll/bir';
+import { Bir1601cPage, Bir1604cPage, BirSalaryMonitoringPage, BirWithholdingPage, Bir2550qPage } from './features/bir';
 import SidebarRoute from './components/common/SidebarRoute';
 
 

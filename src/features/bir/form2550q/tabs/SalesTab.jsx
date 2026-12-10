@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
-import { api } from '../../../../../services/api';
+import { api } from '../../../../services/api';
 import Pagination from '../bir2550qPagination';
 import { TABLE_CSS, Sel, NF } from '../bir2550qTable';
 import { s, Field, Btn, Text, Num, Pick, Modal, useFilters, inRange, includesText, qInfo, today, n, SALE_CLASSES } from '../bir2550qShared';

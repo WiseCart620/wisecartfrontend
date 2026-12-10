@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { api } from '../../../../services/api';
+import { api } from '../../../services/api';
 
 // The api wrapper adds the /api prefix.
 const BASE = '/bir/2550q';

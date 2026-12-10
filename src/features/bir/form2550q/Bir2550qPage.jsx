@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import useBir2550q from './useBir2550q';
 import useBir2550qTabs from './useBir2550qTabs';
-import { api } from '../../../../services/api';
+import { api } from '../../../services/api';
 import { downloadFullReturn } from './exports/bir2550qFullExport';
 import { Btn, money } from './bir2550qShared';
 import SalesTab from './tabs/SalesTab';

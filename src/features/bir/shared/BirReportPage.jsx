@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, Settings2 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { Navigate } from 'react-router-dom';
-import { api } from '../../../../services/api';
-import { useAuth, can, uiAllowed } from '../../../../context/AuthContext';
-import PageShell from '../../../../components/payroll/PageShell';
-import { inputCls } from '../../../../components/payroll/Shared';
+import { api } from '../../../services/api';
+import { useAuth, can, uiAllowed } from '../../../context/AuthContext';
+import PageShell from '../../../components/payroll/PageShell';
+import { inputCls } from '../../../components/payroll/Shared';
 import { saveWorkbook } from './birWorkbookKit';
 import BirSettingsModal from './BirSettingsModal';
 
