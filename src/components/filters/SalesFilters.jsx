@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatAmount as fmt } from '../../utils/currencyUtils';
 import { Plus, FileText, ChevronDown } from 'lucide-react';
 import MultiSelectDropdown from '../../components/common/MultiSelectDropdown';
 import ProductMultiSelectDropdown from '../../components/common/ProductMultiSelectDropdown';
@@ -83,7 +84,6 @@ const SalesFilters = ({
   const confirmedQty = allFilteredSales.confirmedQty || 0;
   const invoicedQty = allFilteredSales.invoicedQty || 0;
 
-  const fmt = (n) => n.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const dropdownFix = '[&>div>button]:!h-8 [&>div>button]:!min-h-0 [&>div>button]:!py-0 [&>div>button]:!text-sm [&>div>button>span]:!truncate [&>div>button>span]:!whitespace-nowrap';
 
   return (

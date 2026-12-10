@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatAmount as peso } from '../../utils/currencyUtils';
 import { X, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../services/api';
@@ -35,8 +36,6 @@ const amt = (n) => {
 };
 
 // Peso amount that always shows a value (used for totals / net pay)
-const peso = (n) =>
-  Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const classify = (type = '') => {
   const t = type.toLowerCase();

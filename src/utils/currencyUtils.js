@@ -13,3 +13,6 @@ export const formatPercentage = (num) => {
   return `${Number(num).toFixed(1)}%`;
 };
 
+
+export const formatAmount = (amount) =>
+  Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

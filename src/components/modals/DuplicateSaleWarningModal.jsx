@@ -1,7 +1,7 @@
 import React from 'react';
+import { formatAmount as fmt } from '../../utils/currencyUtils';
 import { AlertTriangle } from 'lucide-react';
 
-const fmt = (n) => Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const statusBadge = (status) => {
   if (status === 'INVOICED') return 'bg-green-100 text-green-700';
