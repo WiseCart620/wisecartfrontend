@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { CheckCircle2, XCircle, CalendarDays, Menu, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, AlertTriangle, ChevronRight, ChevronLeft, History, Download } from 'lucide-react';
+import { Menu, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, AlertTriangle, ChevronRight, ChevronLeft, History } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { quietRequest } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
-import EmployeeAvatar from '../../payroll/components/EmployeeAvatar';
 import { PH, phDate, phMinutes, t12, uuid, fmtDur, hm, minsBetween, toMin, shiftDate, dayLabel, withTz, cutoffOf, monthLabel, cutoffLabel } from '../lib/time';
 import { dayRows, shiftMins, dayStats } from '../lib/dayRows';
 import { qAdd, qAll, qPut, qDel } from '../lib/queueDb';
@@ -19,7 +18,11 @@ import Cell from '../components/Cell';
 import CameraView from '../components/CameraView';
 import SignaturePad from '../components/SignaturePad';
 import LeaveScreen from '../components/LeaveScreen';
-import { lvRange } from '../lib/leaveDates';
+import LeaveDecisionModal from '../components/LeaveDecisionModal';
+import LunchAlarmOverlay from '../components/LunchAlarmOverlay';
+import UpdateModal from '../components/UpdateModal';
+import SideMenu from '../components/SideMenu';
+import LogoutSheet from '../components/LogoutSheet';
 
 // ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
 // Keep this line exactly as written: the release script matches "const APP_BUILD = <number>;" in this file.
@@ -621,92 +624,11 @@ const FieldApp = () => {
     </div>
 )}
 
-            {leaveNotes.length > 0 && (() => {
-                const t = leaveNotes[0];
-                const ok = t.status === 'APPROVED';
-                return (
-                    <div className="fixed inset-0 z-[90] bg-stone-900/60 flex items-center justify-center p-6">
-                        <div role="alertdialog" aria-modal="true" className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
-                            <div className="p-6 text-center">
-                                <div className={`mx-auto w-16 h-16 rounded-full flex items-center justify-center ${ok ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
-                                    {ok ? <CheckCircle2 size={34} /> : <XCircle size={34} />}
-                                </div>
-                                <h2 className="mt-4 text-xl font-bold text-stone-900">{ok ? 'Your leave was approved' : 'Your leave was rejected'}</h2>
-                                <div className="mt-4 rounded-2xl bg-stone-50 border border-stone-200 px-4 py-3 text-left">
-                                    <div className="font-semibold text-stone-900">{t.leaveTypeName}</div>
-                                    <div className="text-sm text-stone-600 mt-0.5">{lvRange(String(t.dateFrom), String(t.dateTo))} · {t.daysUsed} {Number(t.daysUsed) === 1 ? 'day' : 'days'}</div>
-                                </div>
-                                <p className="mt-3 text-sm text-stone-600">{ok ? 'It now shows in your DTR.' : 'Please talk to HR if you have questions. You can file a new leave anytime.'}</p>
-                                {leaveNotes.length > 1 && <p className="mt-2 text-xs text-stone-400">{leaveNotes.length - 1} more update{leaveNotes.length - 1 === 1 ? '' : 's'} after this</p>}
-                            </div>
-                            <div className="px-6 pb-6">
-                                <Btn className="w-full" onClick={closeLeaveNote}>OK</Btn>
-                            </div>
-                        </div>
-                    </div>
-                );
-            })()}
-            {alarm && (
-                <div className="fixed inset-0 z-[70] bg-red-600 flex flex-col items-center justify-center p-8 text-center text-white">
-                    <Coffee size={48} />
-                    <h2 className="mt-4 text-2xl font-extrabold">{alarm === 'over' ? 'Lunch break is over' : 'Lunch ends soon'}</h2>
-                    <div className="mt-4 text-7xl font-extrabold tabular-nums">{lunchSecLeft < 0 ? '+' : ''}{lunchClock}</div>
-                    <p className="mt-3 text-lg">{alarm === 'over' ? 'Time in now. This counts as late.' : 'Time in before it ends.'}</p>
-                    <button type="button" onClick={() => { setAlarm(null); cancelLunchAlarm(); }} className="mt-10 w-full max-w-xs rounded-2xl bg-white text-red-700 font-bold text-lg py-4">Turn off alarm</button>
-                </div>
-            )}
-            {update && (
-                <div className="fixed inset-0 z-[80] bg-stone-900/60 flex items-center justify-center p-6">
-                    <div role="alertdialog" aria-modal="true" className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
-                        <div className="p-6 text-center">
-                            <div className="mx-auto w-14 h-14 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center"><Download size={28} /></div>
-                            <h2 className="mt-4 text-xl font-bold text-stone-900">New version available</h2>
-                            <p className="mt-2 text-sm text-stone-600">{update.notes || 'A new version of the app is ready. Download and install it to keep everything working.'}</p>
-                            <p className="mt-3 text-xs text-stone-500">When the download finishes, tap the file to install. If Android asks, allow installs from your browser.</p>
-                        </div>
-                        <div className="px-6 pb-6 space-y-2">
-                            <Btn className="w-full" onClick={async () => { try { await LunchAlarm.openUrl({ url: update.url }); } catch { window.open(update.url, '_blank'); } }}><Download size={18} /> Download update</Btn>
-                            {!update.force && <Btn variant="ghost" className="w-full" onClick={() => setUpdate(null)}>Later</Btn>}
-                        </div>
-                    </div>
-                </div>
-            )}
-            {(
-                <div className={`fixed inset-0 z-[45] flex ${menu ? '' : 'pointer-events-none'}`} onClick={() => setMenu(false)} aria-hidden={!menu}>
-                    <div className={`absolute inset-0 bg-stone-900/50 transition-opacity duration-300 ease-out ${menu ? 'opacity-100' : 'opacity-0'}`} />
-                    <nav className={`relative w-72 max-w-[80%] h-full bg-white shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${menu ? 'translate-x-0' : '-translate-x-full'}`} onClick={(e) => e.stopPropagation()}>
-                        <div className="bg-orange-50 border-b border-orange-100 px-5 pb-5 flex items-start gap-3" style={{ paddingTop: 'calc(1.25rem + env(safe-area-inset-top))' }}>
-                            <EmployeeAvatar name={me?.fullName || name} photoUrl={me?.photoUrl} size={48} />
-                            <div className="min-w-0 flex-1">
-                                <div className="font-bold text-stone-900 whitespace-nowrap" style={{ fontSize: Math.max(10, Math.min(15, Math.floor(180 / (String(me?.fullName || name).length * 0.5)))) }}>{me?.fullName || name}</div>
-                                <div className="text-xs text-orange-700 mt-0.5">{me?.designation || 'Field worker'}</div>
-                            </div>
-                            
-                        </div>
-                        <div className="flex-1 p-3 space-y-1">
-                            <button type="button" onClick={() => { setMenu(false); setScreen('history'); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-stone-800 active:bg-stone-100"><History size={20} className="text-stone-500" /> History</button>
-                            <button type="button" onClick={() => { setMenu(false); setScreen('leave'); }} className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-stone-800 active:bg-stone-100"><CalendarDays size={20} className="text-stone-500" /> Leave</button>
-                        </div>
-                        <div className="p-3 border-t border-stone-200" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-                            <div className="flex items-center gap-2"><button type="button" onClick={() => { setMenu(false); setAskLogout(true); }} className="flex-1 min-w-0 flex items-center gap-3 px-4 py-3.5 rounded-xl text-left font-medium text-red-600 active:bg-red-50"><LogOut size={20} /> Log out</button><button type="button" onClick={() => setMenu(false)} aria-label="Close menu" className="w-10 h-10 mr-3 flex-shrink-0 rounded-full border border-stone-300 bg-white text-stone-600 flex items-center justify-center active:bg-stone-100"><ChevronLeft size={20} /></button></div>
-                        </div>
-                    </nav>
-                </div>
-            )}
-            {askLogout && (
-                <div className="fixed inset-0 z-40 bg-stone-900/50 flex items-end" onClick={() => !busy && setAskLogout(false)}>
-                    <div className="bg-white w-full rounded-t-3xl p-6" style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }} onClick={(e) => e.stopPropagation()}>
-                        <h2 className="text-lg font-bold text-stone-900">Log out?</h2>
-                        <p className="text-sm text-stone-600 mt-1">{active > 0
-                            ? `${active} ${active === 1 ? 'entry has' : 'entries have'} not uploaded yet. They stay on this phone and upload after you log in again.`
-                            : 'You will need to log in again to record your time.'}</p>
-                        <div className="grid grid-cols-2 gap-3 mt-5">
-                            <Btn variant="ghost" disabled={busy?.k === 'logout'} onClick={() => setAskLogout(false)}>Cancel</Btn>
-                            <Btn loading={busy?.k === 'logout'} onClick={doLogout}>Log out</Btn>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <LeaveDecisionModal notes={leaveNotes} onClose={closeLeaveNote} />
+            <LunchAlarmOverlay alarm={alarm} clock={lunchClock} secLeft={lunchSecLeft} onStop={() => { setAlarm(null); cancelLunchAlarm(); }} />
+            <UpdateModal update={update} onLater={() => setUpdate(null)} />
+            <SideMenu open={menu} me={me} name={name} onClose={() => setMenu(false)} onHistory={() => { setMenu(false); setScreen('history'); }} onLeave={() => { setMenu(false); setScreen('leave'); }} onLogout={() => { setMenu(false); setAskLogout(true); }} />
+            <LogoutSheet open={askLogout} busy={busy} active={active} onCancel={() => setAskLogout(false)} onConfirm={doLogout} />
         </div>
     );
 };
