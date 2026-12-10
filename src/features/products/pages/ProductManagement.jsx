@@ -2,16 +2,16 @@ import React, { useState, useEffect } from 'react';
 import {
   Plus, Calendar
 } from 'lucide-react';
-import ProductMultiSelectDropdown from '../../components/common/ProductMultiSelectDropdown';
-import Pagination from '../../components/common/Pagination';
+import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import Pagination from '../../../components/common/Pagination';
 import toast, { Toaster } from 'react-hot-toast';
-import { api, API_BASE_URL } from '../../services/api';
-import LoadingOverlay from '../../components/common/LoadingOverlay';
-import ProductRow from '../../components/tables/ProductRow';
-import ProductModal from '../../components/modals/ProductModal';
-import useProductManagement from '../../hooks/data/useProductManagement';
-import { productCategories } from '../../constants/productConstants';
-import { useAuth, can } from '../../context/AuthContext';
+import { api, API_BASE_URL } from '../../../services/api';
+import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import ProductRow from '../components/ProductRow';
+import ProductModal from '../components/ProductModal';
+import useProductManagement from '../hooks/useProductManagement';
+import { productCategories } from '../productConstants';
+import { useAuth, can } from '../../../context/AuthContext';
 
 const ProductManagement = () => {
   const { user } = useAuth();

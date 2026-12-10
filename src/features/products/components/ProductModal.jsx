@@ -3,9 +3,9 @@ import {
     X, Package, Globe, Box, Tag,
     Edit2, Plus, Trash2, Copy, Search, ChevronDown
 } from 'lucide-react';
-import CategoryInput from '../forms/CategoryInput';
-import MultiCompanyPriceSelector from '../common/MultiCompanyPriceSelector';
-import { getFileUrl } from '../../utils/fileUtils';
+import CategoryInput from './CategoryInput';
+import MultiCompanyPriceSelector from './MultiCompanyPriceSelector';
+import { getFileUrl } from '../../../utils/fileUtils';
 
 const ProductModal = ({
     editingProduct,
