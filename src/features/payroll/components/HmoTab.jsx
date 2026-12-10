@@ -4,7 +4,7 @@ import { inputCls, money, today, Field, Modal, MoneyInput } from './Shared';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Edit2, Trash2, Search } from 'lucide-react';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 
 const EMPTY = { employeeId: '', hmoProvider: '', planType: '', employeeShare: '', employerShare: '', effectiveDate: today(), endDate: '' };
 

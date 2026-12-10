@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Search } from 'lucide-react';
-import SearchableDropdown from '../../../components/common/SaleSearchableDropdown';
+import SearchableDropdown from './SaleSearchableDropdown';
 import { monthsFull } from '../salesConstants';
 import { api } from '../../../services/api';
 

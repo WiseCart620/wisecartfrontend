@@ -8,7 +8,7 @@ import { Navigate } from 'react-router-dom';
 import OvertimeRatesCard from '../components/OvertimeRatesCard';
 import { MoneyInput } from '../components/Shared';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 import PageShell from '../components/PageShell';
 import SearchableSelect from '../components/SearchableSelect';
 

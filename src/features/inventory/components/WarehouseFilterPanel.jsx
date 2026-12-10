@@ -1,5 +1,5 @@
 import React from 'react';
-import SearchableWarehouseDropdown from '../../../components/common/SearchableWarehouseDropdown';
+import SearchableWarehouseDropdown from './SearchableWarehouseDropdown';
 import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
 
 import { useEffect } from 'react';

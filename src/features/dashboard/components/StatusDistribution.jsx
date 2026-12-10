@@ -1,6 +1,6 @@
 import React from 'react';
 import { PieChart, CheckCheck, Clock, AlertCircle, ShoppingCart, Users, Database } from 'lucide-react';
-import StatusBadge from '../../../components/common/StatusBadge';
+import StatusBadge from './StatusBadge';
 import { formatCurrency, formatNumber } from '../../../utils/currencyUtils';
 
 const StatusDistribution = ({ stats, statusRows = [], navigate, isLoading = false }) => {

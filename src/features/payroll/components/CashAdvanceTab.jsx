@@ -7,7 +7,7 @@ import { inputCls, money, today, Field, Modal, STATUS_STYLE, MoneyInput } from '
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 import { ActionPopover } from './RowMenu';
 
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };

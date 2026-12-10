@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { X, Upload, UploadCloud, CheckCircle2, AlertTriangle, Search, Layers, Building2, Store, CalendarDays, XCircle, FileWarning, ClipboardPaste } from 'lucide-react';
-import SearchableDropdown from '../common/SaleSearchableDropdown';
-import { api } from '../../services/api';
+import SearchableDropdown from './SaleSearchableDropdown';
+import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
 import {
     parseMassUploadReports,
@@ -9,7 +9,7 @@ import {
     matchProductToItem,
     buildSaleItemsFromMatches,
     isReportComplete,
-} from '../../utils/massUploadParser';
+} from '../massUploadParser';
 
 
 const getBranchCompanyId = (branch) => {

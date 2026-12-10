@@ -9,7 +9,7 @@ import IRRTableRow from '../components/IRRTableRow';
 import IRRModal from '../components/IRRModal';
 import IRRViewModal from '../components/IRRViewModal';
 import Pagination from '../../../components/common/Pagination';
-import useFitPageSize from '../../../hooks/ui/useFitPageSize';
+import useFitPageSize from '../hooks/useFitPageSize';
 
 const InventoryRequestManagement = ({ irrRequests: initialRequests, onRefresh, onProceedToRpq }) => {
     const { user } = useAuth();

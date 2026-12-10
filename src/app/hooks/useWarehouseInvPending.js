@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { api } from '../services/api';
-import { can } from '../context/AuthContext';
+import { api } from '../../services/api';
+import { can } from '../../context/AuthContext';
 
 // Number of PENDING inventory records, for the Warehouse Inventory sidebar badge.
 // The server only lists inventory records for inventory:view or sales:view, so skip the call otherwise.

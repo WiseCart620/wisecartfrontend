@@ -8,12 +8,12 @@ import { useAuth, canSeeFilter, canSeeInventoryFilter } from '../../../context/A
 import { ui } from '../../../utils/uiAccess';
 import useInventory from '../hooks/useInventory';
 import { useTransactionHandlers } from '../hooks/useTransactionHandlers';
-import { useFilters } from '../../../hooks/ui/useFilters';
-import { usePaginationControl } from '../../../hooks/ui/usePaginationControl';
+import { useFilters } from '../hooks/useFilters';
+import { usePaginationControl } from '../hooks/usePaginationControl';
 import { api } from '../../../services/api';
 
 // Components
-import ProductTransactionsModal from '../../../components/modals/ProductTransactionsModal';
+import ProductTransactionsModal from '../components/ProductTransactionsModal';
 import InventorySummaryReportModal from '../components/InventorySummaryReportModal';
 import ProductSummaryTable from '../components/stock/ProductSummaryTable';
 import WarehouseStockTable from '../components/stock/WarehouseStockTable';

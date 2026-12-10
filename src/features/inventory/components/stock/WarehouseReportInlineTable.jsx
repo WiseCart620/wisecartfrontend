@@ -3,7 +3,7 @@ import {
   Package, Barcode, Layers, ArrowDownCircle, ArrowDownToLine, ArrowUpFromLine,
   Undo2, AlertTriangle, SlidersHorizontal, Truck, FileText, Clock, CheckCircle2, PackageCheck,
 } from 'lucide-react';
-import HeaderIcon from '../../../../components/common/HeaderIcon';
+import HeaderIcon from '../HeaderIcon';
 
 const WarehouseReportInlineTable = ({ rows = [], loading }) => {
   const cols = [

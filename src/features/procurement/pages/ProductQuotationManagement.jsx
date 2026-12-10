@@ -7,7 +7,7 @@ import RPQTableRow from '../components/RPQTableRow';
 import RPQModal from '../components/RPQModal';
 import RPQViewModal from '../components/RPQViewModal';
 import Pagination from '../../../components/common/Pagination';
-import useFitPageSize from '../../../hooks/ui/useFitPageSize';
+import useFitPageSize from '../hooks/useFitPageSize';
 
 const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh }) => {
     const [rpqRequests, setRpqRequests] = useState(initialRequests || []);

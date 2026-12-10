@@ -5,9 +5,9 @@ import {
     ArrowDownCircle, ArrowUpCircle
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
-import { parseDate, parseServerUtc } from '../../utils/dateUtils';
-import Pagination from '../../components/common/Pagination';
+import { api } from '../../../services/api';
+import { parseDate, parseServerUtc } from '../../../utils/dateUtils';
+import Pagination from '../../../components/common/Pagination';
 import * as XLSX from 'xlsx';
 
 const ProductTransactionsModal = ({

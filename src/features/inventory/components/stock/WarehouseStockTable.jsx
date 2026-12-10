@@ -8,7 +8,7 @@ import {
   AlertTriangle, RotateCcw, SlidersHorizontal, X, Loader2, XCircle,
 } from 'lucide-react';
 import Pagination from '../../../../components/common/Pagination';
-import HeaderIcon from '../../../../components/common/HeaderIcon';
+import HeaderIcon from '../HeaderIcon';
 import { parseDate } from '../../../../utils/dateUtils';
 import ManualAdjustmentModal from '../ManualAdjustmentModal';
 import WarehouseDeliveredAuditModal from './WarehouseDeliveredAuditModal';

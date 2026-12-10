@@ -3,7 +3,7 @@ import {
   Package, Barcode, Layers, ArrowDownToLine, Undo2, CheckCircle2,
   ShoppingCart, Truck, Clock, Boxes, PackageCheck,
 } from 'lucide-react';
-import HeaderIcon from '../../../../components/common/HeaderIcon';
+import HeaderIcon from '../HeaderIcon';
 
 const BranchReportInlineTable = ({ rows = [], loading, hasDateFilter = false }) => {
   const aggregated = useMemo(() => {

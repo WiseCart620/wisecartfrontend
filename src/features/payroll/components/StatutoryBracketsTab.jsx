@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, money, Field, MoneyInput } from './Shared';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 
 const AGENCIES = [
     { code: 'SSS', label: 'SSS' },

@@ -7,7 +7,7 @@ import { inputCls, Field, Modal, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 import { fullNameOf } from './EmployeeCell';
 
 const thisYear = new Date().getFullYear();

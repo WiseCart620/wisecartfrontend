@@ -11,8 +11,8 @@ import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Title, Tooltip, Legend, Filler);
 
 // Components
-import { ChartCardSkeleton, ProductAnalysisSkeleton } from '../../../components/common/Skeleton';
-import SearchableSelect from '../../../components/common/SearchableSelect';
+import { ChartCardSkeleton, ProductAnalysisSkeleton } from '../components/Skeleton';
+import SearchableSelect from '../components/SearchableSelect';
 import DashboardHeader from '../components/DashboardHeader';
 import DashboardCards from '../components/DashboardCards';
 import BusinessInsights from '../components/BusinessInsights';

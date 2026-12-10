@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls } from './Shared';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 
 const AgenciesTab = ({ agencies, canCreate, canEdit, canDelete, onChanged }) => {
   const [name, setName] = useState('');

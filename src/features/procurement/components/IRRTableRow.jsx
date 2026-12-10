@@ -2,7 +2,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
 import React from 'react';
 import { Eye, Edit2, Trash2 } from 'lucide-react';
-import { ProductsPopover, RowActionsMenu } from '../../../components/common/RowPopovers';
+import { ProductsPopover, RowActionsMenu } from './RowPopovers';
 
 const IRRTableRow = ({
     req,

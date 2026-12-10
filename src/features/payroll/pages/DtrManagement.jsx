@@ -12,7 +12,7 @@ import SearchableSelect from '../components/SearchableSelect';
 import EmployeeAvatar from '../components/EmployeeAvatar';
 import BiometricImport from '../components/BiometricImport';
 import RowMenu from '../components/RowMenu';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');

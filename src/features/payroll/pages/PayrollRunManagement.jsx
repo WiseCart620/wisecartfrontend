@@ -14,7 +14,7 @@ import DisbursementTab from '../components/DisbursementTab';
 import { runOptionsFor, computePeriod, computePeriodFor } from '../utils/payrollPeriods';
 import SearchableSelect from '../components/SearchableSelect';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'].map((m, i) => ({ value: String(i + 1), label: m }));

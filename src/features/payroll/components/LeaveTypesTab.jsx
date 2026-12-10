@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, Field, Modal, MoneyInput } from './Shared';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 import SearchableSelect from './SearchableSelect';
 
 const EMPTY = { leaveTypeName: '', paid: true, maxPerMonth: '', monthlyAccrual: '0.5' };

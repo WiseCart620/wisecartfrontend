@@ -6,7 +6,7 @@ import { api } from '../../../services/api';
 import { money } from './Shared';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../../../components/common/Pagination';
-import usePagination from '../../../hooks/ui/usePagination';
+import usePagination from '../hooks/usePagination';
 import SearchableSelect from './SearchableSelect';
 
 const thisYear = new Date().getFullYear();
