@@ -12,7 +12,7 @@ import SearchableSelect from '../../components/payroll/SearchableSelect';
 import EmployeeAvatar from '../../components/payroll/EmployeeAvatar';
 import BiometricImport from '../../components/payroll/BiometricImport';
 import RowMenu from '../../components/payroll/RowMenu';
-import usePagination from '../../components/payroll/usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');

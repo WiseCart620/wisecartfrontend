@@ -8,7 +8,7 @@ import { Navigate } from 'react-router-dom';
 import OvertimeRatesCard from '../../components/payroll/OvertimeRatesCard';
 import { MoneyInput } from '../../components/payroll/Shared';
 import Pagination from '../../components/common/Pagination';
-import usePagination from '../../components/payroll/usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 import PageShell from '../../components/payroll/PageShell';
 import SearchableSelect from '../../components/payroll/SearchableSelect';
 

@@ -7,7 +7,7 @@ import { inputCls, money, today, Field, Modal, STATUS_STYLE, MoneyInput } from '
 import SearchableSelect from './SearchableSelect';
 import { SecureImage } from '../../pages/payroll/EmployeeDocumentsModal';
 import Pagination from '../common/Pagination';
-import usePagination from './usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 import LoanPopover from './LoanPopover';
 
 const LOAN_TYPES = ['Salary Loan', 'Housing Loan', 'Emergency Loan'];

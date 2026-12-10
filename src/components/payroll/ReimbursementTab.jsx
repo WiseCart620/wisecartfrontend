@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../services/api';
 import { inputCls, Field, money, today, MoneyInput, Modal } from './Shared';
 import Pagination from '../common/Pagination';
-import usePagination from './usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 import EmployeeCell, { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
 
 const STATUS_STYLE = {

@@ -8,7 +8,7 @@ import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
 import Pagination from '../common/Pagination';
-import usePagination from './usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 import { useRunLocks, isLockedOn } from '../../utils/payrollLock';
 import EmployeeSearchBox from './EmployeeSearchBox';
 

@@ -5,7 +5,7 @@ import { api } from '../../services/api';
 import { inputCls, money } from './Shared';
 import EmployeeCell, { useEmployeeDirectory } from './EmployeeCell';
 import Pagination from '../common/Pagination';
-import usePagination from './usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 import EmployeeSearchBox from './EmployeeSearchBox';
 
 const agencyLabel = (n) => {

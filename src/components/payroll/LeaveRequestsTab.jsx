@@ -6,7 +6,7 @@ import { inputCls, today, Field, Modal } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../common/Pagination';
-import usePagination from './usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 import { useRunLocks, isLockedOn } from '../../utils/payrollLock';
 
 const STATUS = {

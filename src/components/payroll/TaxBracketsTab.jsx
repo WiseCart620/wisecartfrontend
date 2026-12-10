@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../services/api';
 import { inputCls, money, Field, Modal, MoneyInput } from './Shared'; 
 import Pagination from '../common/Pagination';
-import usePagination from './usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 
 
 const thisYear = new Date().getFullYear();

@@ -7,7 +7,7 @@ import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import { useAuth, can } from '../../context/AuthContext';
 import Pagination from '../common/Pagination';
-import usePagination from './usePagination';
+import usePagination from '../../hooks/ui/usePagination';
 
 const agencyLabel = (n) => {
   const k = (n || '').toLowerCase();
