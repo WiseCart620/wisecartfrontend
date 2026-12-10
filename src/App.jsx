@@ -1,9 +1,9 @@
 // src/App.jsx
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import UserManagement from './pages/UserManagement';
+import UserManagement from './features/users/pages/UserManagement';
 import Welcome from './pages/Welcome';
 import InventoryManagement from './features/inventory/pages/InventoryManagement';
-import WarehouseManagement from './pages/WarehouseManagement';
+import WarehouseManagement from './features/warehouses/pages/WarehouseManagement';
 import DeliveryManagement from './features/delivery/pages/DeliveryManagement';
 import PayTypeManagement from './features/payroll/pages/PayTypeManagement';
 import LeaveManagement from './features/payroll/pages/LeaveManagement';
@@ -15,7 +15,7 @@ import SidebarRoute from './components/common/SidebarRoute';
 
 
 import LoginPage from './pages/LoginPage';
-import Dashboard from './pages/Dashboard';
+import Dashboard from './features/dashboard/pages/Dashboard';
 import SalesManagement from './features/sales/pages/SalesManagement.jsx';
 import EmployeeManagement from './features/payroll/pages/EmployeeManagement.jsx';
 import LoansAndBenefits from './features/payroll/pages/LoansAndBenefits';
@@ -24,7 +24,7 @@ import BranchCompanyManagement from './features/branch-company/pages/BranchCompa
 import WarehouseInventory from './features/inventory/pages/InventoryRecordsManagement.jsx';
 import NotFound from './pages/NotFound';
 import Layout from './components/layout/Layout';
-import Supplier from './pages/SupplierManagement';
+import Supplier from './features/suppliers/pages/SupplierManagement';
 import ProcurementManagement from './features/procurement/pages/ProcurementManagement.jsx';
 import TransmittalManagement from './features/transmittal/pages/TransmittalManagement';
 import { AuthProvider, AuthLoading, ProtectedRoute, FinanceRoute, AdminOrUserRoute, SuperAdminRoute, PermissionRoute, ActionRoute } from './context/AuthContext';
@@ -33,7 +33,7 @@ import { startActivityTracking, stopActivityTracking } from './services/api';
 import { useEffect } from 'react';
 import { useAuth, hasPermission } from './context/AuthContext';
 import DtrManagement from './features/payroll/pages/DtrManagement';
-import FieldApp from './pages/field/FieldApp';
+import FieldApp from './features/field/pages/FieldApp';
 
 
 import MyPayslips from './pages/MyPayslips';

@@ -3,9 +3,9 @@ import { CheckCircle2, XCircle, CalendarDays, Plus, Menu, Car, Camera, Coffee, L
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { registerPlugin, CapacitorHttp } from '@capacitor/core';
-import { quietRequest } from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
-import EmployeeAvatar from '../../features/payroll/components/EmployeeAvatar';
+import { quietRequest } from '../../../services/api';
+import { useAuth } from '../../../context/AuthContext';
+import EmployeeAvatar from '../../payroll/components/EmployeeAvatar';
 
 const PH = 'Asia/Manila';
 const phDate = () => new Date().toLocaleDateString('en-CA', { timeZone: PH });

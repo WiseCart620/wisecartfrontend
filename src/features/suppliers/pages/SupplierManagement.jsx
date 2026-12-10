@@ -1,12 +1,12 @@
-import { useAuth, can } from '../context/AuthContext';
+import { useAuth, can } from '../../../context/AuthContext';
 import React, { useState, useEffect } from 'react';
 import {
     Plus, Edit2, Trash2, Search, X, Building2, MapPin, User, Phone, Mail, CreditCard, DollarSign, Package
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
-import { api } from '../services/api';
-import LoadingOverlay from '../components/common/LoadingOverlay';
-import Pagination from '../components/common/Pagination';
+import { api } from '../../../services/api';
+import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import Pagination from '../../../components/common/Pagination';
 
 const SupplierManagement = () => {
   const { user } = useAuth();

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import usePendingCounts, { setInsightCount } from '../../hooks/usePendingCounts';
+import usePendingCounts, { setInsightCount } from '../../../hooks/usePendingCounts';
 import { useNavigate } from 'react-router-dom';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 import {
   ShoppingCart, Users, TrendingUpIcon,
   TrendingUp, Calendar, Building, UserIcon, Package, Clock, X, ChevronDown, Target, AlertTriangle,
@@ -11,18 +11,18 @@ import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Title, Tooltip, Legend, Filler);
 
 // Components
-import { ChartCardSkeleton, ProductAnalysisSkeleton } from '../../components/common/Skeleton';
-import SearchableSelect from '../../components/common/SearchableSelect';
-import DashboardHeader from '../../components/dashboard/DashboardHeader';
-import DashboardCards from '../../components/dashboard/DashboardCards';
-import BusinessInsights from '../../components/dashboard/BusinessInsights';
-import SalesTrendChart from '../../components/charts/SalesTrendChart';
-import ProductSalesChart from '../../components/charts/ProductSalesChart';
-import ProductAnalysis from '../../components/dashboard/ProductAnalysis';
-import AlertManagement from '../../components/dashboard/AlertManagement';
-import RecentSales from '../../components/dashboard/RecentSales';
-import StatusDistribution from '../../components/dashboard/StatusDistribution';
-import { formatCurrency, formatNumber } from '../../utils/currencyUtils';
+import { ChartCardSkeleton, ProductAnalysisSkeleton } from '../../../components/common/Skeleton';
+import SearchableSelect from '../../../components/common/SearchableSelect';
+import DashboardHeader from '../components/DashboardHeader';
+import DashboardCards from '../components/DashboardCards';
+import BusinessInsights from '../components/BusinessInsights';
+import SalesTrendChart from '../components/charts/SalesTrendChart';
+import ProductSalesChart from '../components/charts/ProductSalesChart';
+import ProductAnalysis from '../components/ProductAnalysis';
+import AlertManagement from '../components/AlertManagement';
+import RecentSales from '../components/RecentSales';
+import StatusDistribution from '../components/StatusDistribution';
+import { formatCurrency, formatNumber } from '../../../utils/currencyUtils';
 
 
 const extractArray = (res) => {

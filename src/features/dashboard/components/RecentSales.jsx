@@ -1,7 +1,7 @@
 import React from 'react';
 import { Clock, ShoppingCart } from 'lucide-react';
-import StatusBadge from '../common/StatusBadge';
-import { formatCurrency } from '../../utils/currencyUtils';
+import StatusBadge from '../../../components/common/StatusBadge';
+import { formatCurrency } from '../../../utils/currencyUtils';
 
 const RecentSales = ({ recentSales = [], totalCount = 0, isLoading = false }) => {
   return (

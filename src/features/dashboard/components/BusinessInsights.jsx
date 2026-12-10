@@ -1,6 +1,6 @@
 import React from 'react';
 import { Info, TrendingUpIcon, AlertTriangle, Clock } from 'lucide-react';
-import { formatCurrency } from '../../utils/currencyUtils';
+import { formatCurrency } from '../../../utils/currencyUtils';
 
 const BusinessInsights = ({ insights, showInsights, setShowInsights }) => {
   if (!showInsights || insights.length === 0) return null;

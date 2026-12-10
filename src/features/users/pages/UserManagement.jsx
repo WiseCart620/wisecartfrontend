@@ -2,15 +2,15 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Search, X, User, Shield, UserCheck, UserX, Eye, EyeOff, ChevronLeft, ChevronRight } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
-import { api } from '../services/api';
-import { LoadingOverlay } from '../components/common/LoadingOverlay';
-import Pagination from '../components/common/Pagination';
-import { useIsSuperAdmin } from '../context/AuthContext';
-import PageAccessMatrix, { MATRIX_GROUPS } from '../features/payroll/components/PageAccessMatrix';
-import FeatureAccessMatrix from '../features/payroll/components/FeatureAccessMatrix';
-import PagePermissionMatrix from '../features/payroll/components/PagePermissionMatrix';
+import { api } from '../../../services/api';
+import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import Pagination from '../../../components/common/Pagination';
+import { useIsSuperAdmin } from '../../../context/AuthContext';
+import PageAccessMatrix, { MATRIX_GROUPS } from '../components/PageAccessMatrix';
+import FeatureAccessMatrix from '../components/FeatureAccessMatrix';
+import PagePermissionMatrix from '../components/PagePermissionMatrix';
 
-import SearchableSelect from '../features/payroll/components/SearchableSelect';
+import SearchableSelect from '../../payroll/components/SearchableSelect';
 
 const ACTION_LABELS = {
   view: 'View', create: 'Create', edit: 'Edit', delete: 'Delete',
