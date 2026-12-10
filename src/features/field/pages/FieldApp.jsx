@@ -2,226 +2,30 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { CheckCircle2, XCircle, CalendarDays, Plus, Menu, Car, Camera, Coffee, LogOut, Wifi, WifiOff, RefreshCw, RotateCw, X, AlertTriangle, ChevronRight, ChevronLeft, ChevronUp, History, CameraOff, Download } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { LocalNotifications } from '@capacitor/local-notifications';
-import { registerPlugin, CapacitorHttp } from '@capacitor/core';
 import { quietRequest } from '../../../services/api';
 import { useAuth } from '../../../context/AuthContext';
 import EmployeeAvatar from '../../payroll/components/EmployeeAvatar';
+import { PH, phDate, phMinutes, t12, uuid, fmtDur, hm, minsBetween, toMin, shiftDate, dayLabel, withTz, cutoffOf, monthLabel, cutoffLabel } from '../lib/time';
+import { dayRows, shiftMins, dayStats } from '../lib/dayRows';
+import { qAdd, qAll, qPut, qDel } from '../lib/queueDb';
+import { unlockAudio, ringAlarm } from '../lib/audio';
+import { isNative, LunchAlarm, checkAppUpdate as checkAppUpdateFor, cancelLunchAlarm, stopLunchRing, scheduleLunchAlarm } from '../lib/nativeAlarm';
+import { loadShift, loadDay, saveDay, loadHistory, saveHistory } from '../lib/storage';
+import { UNLINKED, transient, dead, explain, camError, getPos } from '../lib/errors';
+import { sendItem, LABEL } from '../lib/sendItem';
 
-const PH = 'Asia/Manila';
-const phDate = () => new Date().toLocaleDateString('en-CA', { timeZone: PH });
-const phHour = () => Number(new Date().toLocaleString('en-US', { timeZone: PH, hour12: false, hour: 'numeric' })) % 24;
-const phMinutes = () => { const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: PH, hour12: false, hour: '2-digit', minute: '2-digit' }).split(':').map(Number); return (h % 24) * 60 + m; };
-const t12 = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-PH', { timeZone: PH, hour: 'numeric', minute: '2-digit' }) : '');
-const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
-const fmtDur = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
-// minutes between a time out and the next time in (skipped when the lunch break falls in between)
-const travelMins = (g, list, i) => {
-    const v = list[i], n = list[i + 1];
-    if (!v || !n || !v.timeOut) return null;
-    const a = +new Date(v.timeOut), b = +new Date(n.timeIn);
-    if (g.lunchStart) { const l = +new Date(g.lunchStart); if (l >= a && l <= b) return null; }
-    const m = Math.round((b - a) / 60000);
-    return m > 0 ? m : null;
-};
-// ---- DTR-style day view (same numbers as the DTR page, without photo, signature and location)
-const hm = (m) => `${Math.floor((m || 0) / 60)}:${String((m || 0) % 60).padStart(2, '0')}`;
-const minsBetween = (a, b) => (a && b ? Math.max(0, Math.round((+new Date(b) - +new Date(a)) / 60000)) : 0);
-const DEFAULT_SHIFT = { fieldStart: '09:00', fieldEnd: '18:00', followShift: false };
-const loadShift = () => { try { return JSON.parse(localStorage.getItem('fieldShift') || 'null') || DEFAULT_SHIFT; } catch { return DEFAULT_SHIFT; } };
-const dayStats = (d) => ({ worked: d.workedMinutes || 0, late: d.lateMinutes || 0, under: d.undertimeMinutes || 0, over: d.overtimeMinutes || d.overtimeAvailable || 0 });
-// time inside the field shift window; the whole visit when "Follow start and end" is off, and on Sat/Sun
-const shiftMins = (v, shift) => {
-    if (!v.timeIn || !v.timeOut) return null;
-    const full = minsBetween(v.timeIn, v.timeOut);
-    if (!shift || !shift.followShift) return full;
-    const day = new Date(v.timeIn).toLocaleDateString('en-CA', { timeZone: PH });
-    const dow = new Date(day + 'T00:00:00Z').getUTCDay();
-    if (dow === 0 || dow === 6) return full;
-    const a = Math.max(+new Date(v.timeIn), +new Date(`${day}T${shift.fieldStart}:00+08:00`));
-    const b = Math.min(+new Date(v.timeOut), +new Date(`${day}T${shift.fieldEnd}:00+08:00`));
-    return Math.max(0, Math.round((b - a) / 60000));
-};
-// visits, lunch break and travel in time order
-const dayRows = (g) => {
-    const list = [...g.visits].sort((a, b) => +new Date(a.timeIn) - +new Date(b.timeIn));
-    const rows = list.map((v) => ({ kind: 'visit', at: +new Date(v.timeIn), v }));
-    if (g.lunchStart) {
-        const back = list.find((v) => +new Date(v.timeIn) >= +new Date(g.lunchStart));
-        rows.push({ kind: 'lunch', at: +new Date(g.lunchStart), start: g.lunchStart, end: back ? back.timeIn : null });
-    }
-    list.forEach((v, i) => {
-        const m = travelMins(g, list, i);
-        if (m) rows.push({ kind: 'travel', at: +new Date(v.timeOut), from: v.timeOut, to: list[i + 1].timeIn, mins: m, toPlace: list[i + 1].place });
-    });
-    return rows.sort((a, b) => a.at - b.at);
-};
+// ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
+// Keep this line exactly as written: the release script matches "const APP_BUILD = <number>;" in this file.
+const APP_BUILD = 10;
+const checkAppUpdate = () => checkAppUpdateFor(APP_BUILD);
+
 const StatChip = ({ label, value, tone }) => (
     <span className={`px-1.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 ${tone === 'red' ? 'bg-red-50 text-red-700' : tone === 'green' ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-stone-700 border border-stone-200'}`}>{label} {value}</span>
 );
 const Cell = ({ label, children }) => (
     <div><div className="text-[10px] uppercase tracking-wide text-stone-400">{label}</div><div className="text-sm font-medium text-stone-800">{children}</div></div>
 );
-const EMPTY = { place: '', purpose: '', validatedBy: '' }; const toMin = (s) => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
-
-// ---- lunch alarm (Web Audio, no sound file needed)
-let audioCtx = null;
-const unlockAudio = () => {
-    try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-    } catch { /* ignore */ }
-};
-const ringAlarm = (rounds = 4) => {
-    try {
-        unlockAudio();
-        if (!audioCtx) return;
-        for (let r = 0; r < rounds; r++) {
-            for (let b = 0; b < 3; b++) {
-                const t0 = audioCtx.currentTime + r * 1.6 + b * 0.3;
-                const o = audioCtx.createOscillator();
-                const g = audioCtx.createGain();
-                o.type = 'square'; o.frequency.value = 880;
-                g.gain.setValueAtTime(0.0001, t0);
-                g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
-                g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-                o.connect(g); g.connect(audioCtx.destination);
-                o.start(t0); o.stop(t0 + 0.25);
-            }
-        }
-        if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300, 150, 300]);
-    } catch { /* ignore */ }
-};
-// ---- lunch alarm when the app is closed (native Android plugin: exact alarm + full-screen intent)
-const isNative = () => !!window.Capacitor?.isNativePlatform?.();
-const LunchAlarm = registerPlugin('LunchAlarm');
-// ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
-const APP_BUILD = 10;
-const UPDATE_URL = 'https://erp.wisecart.ph/app/field-version.json';
-const checkAppUpdate = async () => {
-    if (!isNative()) return null;
-    try {
-        const r = await CapacitorHttp.get({ url: UPDATE_URL + '?t=' + Date.now(), headers: { 'Cache-Control': 'no-cache' } });
-        const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
-        let cur = APP_BUILD; try { const v = await LunchAlarm.version(); cur = Number(v.build) || APP_BUILD; } catch { /* old APK */ }
-        return d && Number(d.build) > cur ? d : null;
-    } catch { return null; }
-};
-const cancelLunchAlarm = async () => { if (!isNative()) return; try { await LunchAlarm.cancel(); } catch { /* ignore */ } };
-const stopLunchRing = async () => { if (!isNative()) return; try { await LunchAlarm.stop(); } catch { /* ignore */ } };
-const scheduleLunchAlarm = async (fireAt) => {
-    if (!isNative()) return;
-    try {
-        if (fireAt <= Date.now()) { await LunchAlarm.cancel(); return; }
-        let perm = await LocalNotifications.checkPermissions();
-        if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions();
-        await LunchAlarm.schedule({ at: fireAt });
-        const s = await LunchAlarm.status();
-        if (!s.overlay && !localStorage.getItem('lunchAskOverlay')) {
-            localStorage.setItem('lunchAskOverlay', '1');
-            if (window.confirm('To open this app by itself when your lunch break is almost over, allow "Display over other apps" for this app. Open the setting now?')) await LunchAlarm.openSettings({ type: 'overlay' });
-        } else if (!s.fullScreen && !localStorage.getItem('lunchAskFull')) {
-            localStorage.setItem('lunchAskFull', '1');
-            if (window.confirm('Allow "Full screen notifications" for this app so the lunch alarm can open it on a locked phone. Open the setting now?')) await LunchAlarm.openSettings({ type: 'fullscreen' });
-        }
-    } catch { /* ignore */ }
-};const LABEL = { in: 'Time in', out: 'Time out', lunch: 'Lunch break' };
-const shiftDate = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const dayLabel = (d) => {
-    const label = new Date(d + 'T00:00:00+08:00').toLocaleDateString('en-PH', { timeZone: PH, weekday: 'short', month: 'short', day: 'numeric' });
-    if (d === phDate()) return `Today, ${label}`;
-    if (d === shiftDate(phDate(), -1)) return `Yesterday, ${label}`;
-    return label;
-};
-const withTz = (s) => (s ? s + '+08:00' : null);
-const cutoffOf = (d) => (Number(d.slice(8, 10)) <= 15 ? 'A' : 'B');
-const monthLabel = (mk) => new Date(mk + '-01T00:00:00+08:00').toLocaleDateString('en-PH', { timeZone: PH, month: 'long', year: 'numeric' });
-const cutoffLabel = (key) => {
-    const [y, m, h] = key.split('-');
-    const mon = new Date(`${y}-${m}-01T00:00:00+08:00`).toLocaleDateString('en-PH', { timeZone: PH, month: 'short' });
-    return h === 'A' ? `${mon} 1 - 15` : `${mon} 16 - ${new Date(Number(y), Number(m), 0).getDate()}`;
-};
-
-// ---------------------------------------------------------------- error handling
-const UNLINKED = /not linked to an employee/i;
-const TRANSIENT = [408, 429, 502, 503, 504];
-const transient = (r) => !!r.network || TRANSIENT.includes(r.status);
-const dead = (i) => !!i.rejected || (i.tries || 0) >= 5;
-const explain = (r) => {
-    if (r.network) return 'No internet connection.';
-    if (r.status === 401) return 'Your session expired. Please log in again.';
-    if (r.status === 413) return 'The photo is too large. Retake it and try again.';
-    if (r.status >= 500) return 'The server had a problem. Try again in a moment.';
-    return r.error || 'Something went wrong. Try again.';
-};
-const camError = (e) => {
-    const n = e && e.name;
-    if (n === 'NotAllowedError') return 'Camera permission is off. Allow Camera for this app in your phone settings, then try again.';
-    if (n === 'NotFoundError') return 'No camera was found on this phone.';
-    if (n === 'NotReadableError') return 'The camera is being used by another app. Close it and try again.';
-    return 'The camera could not start. Try again, or close and reopen the app.';
-};
-const getPos = () => new Promise((res, rej) => {
-    if (!navigator.geolocation) return rej(new Error('Location is not supported on this phone.'));
-    navigator.geolocation.getCurrentPosition(
-        p => res({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy }),
-        (e) => rej(new Error(e.code === 1
-            ? 'Location permission is off. Allow Location for this app in your phone settings.'
-            : e.code === 3 ? 'Finding your location took too long. Move to an open area and try again.'
-                : 'Turn on your phone location (GPS) and try again.')),
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
-});
-
-// ---------------------------------------------------------------- offline queue (IndexedDB)
-const openDb = () => new Promise((res, rej) => {
-    const r = indexedDB.open('wisecart-field', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('queue', { keyPath: 'id', autoIncrement: true });
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-});
-const tx = async (mode, fn) => {
-    const db = await openDb();
-    return new Promise((res, rej) => {
-        const t = db.transaction('queue', mode);
-        const req = fn(t.objectStore('queue'));
-        t.oncomplete = () => res(req && req.result);
-        t.onerror = () => rej(t.error);
-    });
-};
-const qAdd = (i) => tx('readwrite', s => s.add(i));
-const qAll = () => tx('readonly', s => s.getAll());
-const qPut = (i) => tx('readwrite', s => s.put(i));
-const qDel = (id) => tx('readwrite', s => s.delete(id));
-
-// ---------------------------------------------------------------- local copy of today (per account)
-const loadDay = (uid) => {
-    try {
-        const d = JSON.parse(localStorage.getItem(`fieldDay:${uid}`) || 'null');
-        if (d && d.date === phDate()) return d;
-    } catch { /* ignore */ }
-    return { date: phDate(), visits: [], lunchStart: null };
-};
-const saveDay = (uid, d) => localStorage.setItem(`fieldDay:${uid}`, JSON.stringify(d));
-const loadHistory = (uid) => { try { return JSON.parse(localStorage.getItem(`fieldHistory:${uid}`) || '[]'); } catch { return []; } };
-const saveHistory = (uid, h) => localStorage.setItem(`fieldHistory:${uid}`, JSON.stringify(h));
-
-const sendItem = (item) => {
-    if (item.type === 'lunch') return quietRequest('/dtr/my/lunch', { method: 'POST', json: { capturedAt: item.capturedAt } });
-    const fd = new FormData();
-    if (item.type === 'in') {
-        ['clientId', 'capturedAt', 'latitude', 'longitude', 'accuracy', 'place', 'purpose', 'validatedBy']
-            .forEach(k => item[k] != null && fd.append(k, item[k]));
-        fd.append('photo', item.photo, 'photo.jpg');
-        return quietRequest('/dtr/my/time-in', { method: 'POST', formData: fd });
-    }
-    fd.append('capturedAt', item.capturedAt);
-    if (item.validatedBy) fd.append('validatedBy', item.validatedBy);
-    if (item.latitude != null) { fd.append('latitude', item.latitude); fd.append('longitude', item.longitude); }
-    fd.append('signature', item.signature, 'signature.png');
-    return quietRequest(`/dtr/my/visits/${item.clientId}/time-out`, { method: 'POST', formData: fd });
-};
-
+const EMPTY = { place: '', purpose: '', validatedBy: '' };
 // ---------------------------------------------------------------- small UI pieces
 const Spinner = ({ size = 20 }) => (
     <span style={{ width: size, height: size }} className="inline-block shrink-0 border-2 border-current border-t-transparent rounded-full animate-spin" />
