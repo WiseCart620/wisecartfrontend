@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { useAuth, can } from '../../../context/AuthContext';
 import { money, MoneyInput } from './Shared';
-import PayslipDrilldown from '../../../pages/payroll/PayslipDrilldown';
+import PayslipDrilldown from '../pages/PayslipDrilldown';
 import EmployeeAvatar from './EmployeeAvatar';
 
 const LABEL = { DRAFT: 'On-Going', SUBMITTED: 'On-Going (For Approval)', APPROVED: 'Approved', REJECTED: 'Rejected', PAID: 'Paid' };

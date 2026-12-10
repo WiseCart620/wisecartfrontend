@@ -1,17 +1,17 @@
-import { ui } from '../../utils/uiAccess';
+import { ui } from '../../../utils/uiAccess';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Edit2, Search, X, User, UserCheck, UserX, FileText, Eye, EyeOff } from 'lucide-react';
 import EmployeeDocumentsModal, { SecureImage } from './EmployeeDocumentsModal';
 import toast, { Toaster } from 'react-hot-toast';
-import { api } from '../../services/api';
-import { LoadingOverlay } from '../../components/common/LoadingOverlay';
-import Pagination from '../../components/common/Pagination';
-import { useAuth, can, uiAllowed } from '../../context/AuthContext';
+import { api } from '../../../services/api';
+import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import Pagination from '../../../components/common/Pagination';
+import { useAuth, can, uiAllowed } from '../../../context/AuthContext';
 import { Navigate } from 'react-router-dom';
-import { MoneyInput } from '../../features/payroll/components/Shared';
-import PageShell from '../../features/payroll/components/PageShell';
-import SearchableSelect from '../../features/payroll/components/SearchableSelect';
-import RowMenu from '../../features/payroll/components/RowMenu';
+import { MoneyInput } from '../components/Shared';
+import PageShell from '../components/PageShell';
+import SearchableSelect from '../components/SearchableSelect';
+import RowMenu from '../components/RowMenu';
 
 
 const EMPTY_FORM = {

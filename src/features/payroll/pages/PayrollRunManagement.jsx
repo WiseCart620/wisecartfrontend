@@ -1,20 +1,20 @@
-import { ui } from '../../utils/uiAccess';
+import { ui } from '../../../utils/uiAccess';
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Toaster } from 'react-hot-toast';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
-import { useAuth, can, canUi, uiAllowed } from '../../context/AuthContext';
+import { api } from '../../../services/api';
+import { useAuth, can, canUi, uiAllowed } from '../../../context/AuthContext';
 import { Navigate } from 'react-router-dom';
-import { inputCls, money, Field, Modal, MoneyInput } from '../../features/payroll/components/Shared';
-import PayrollRunDetail from '../../features/payroll/components/PayrollRunDetail';
-import OvertimeEntries from '../../features/payroll/components/OvertimeEntries';
-import ReimbursementTab from '../../features/payroll/components/ReimbursementTab';
-import DisbursementTab from '../../features/payroll/components/DisbursementTab';
-import { runOptionsFor, computePeriod, computePeriodFor } from '../../utils/payrollPeriods';
-import SearchableSelect from '../../features/payroll/components/SearchableSelect';
-import Pagination from '../../components/common/Pagination';
-import usePagination from '../../hooks/ui/usePagination';
+import { inputCls, money, Field, Modal, MoneyInput } from '../components/Shared';
+import PayrollRunDetail from '../components/PayrollRunDetail';
+import OvertimeEntries from '../components/OvertimeEntries';
+import ReimbursementTab from '../components/ReimbursementTab';
+import DisbursementTab from '../components/DisbursementTab';
+import { runOptionsFor, computePeriod, computePeriodFor } from '../../../utils/payrollPeriods';
+import SearchableSelect from '../components/SearchableSelect';
+import Pagination from '../../../components/common/Pagination';
+import usePagination from '../../../hooks/ui/usePagination';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'].map((m, i) => ({ value: String(i + 1), label: m }));

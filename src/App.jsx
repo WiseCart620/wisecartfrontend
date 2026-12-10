@@ -5,11 +5,11 @@ import Welcome from './pages/Welcome';
 import InventoryManagement from './pages/InventoryManagement';
 import WarehouseManagement from './pages/WarehouseManagement';
 import DeliveryManagement from './pages/DeliveryManagement';
-import PayTypeManagement from './pages/payroll/PayTypeManagement';
-import LeaveManagement from './pages/payroll/LeaveManagement';
-import TaxStatutoryManagement from './pages/payroll/TaxStatutoryManagement.jsx';
-import YearEndManagement from './pages/payroll/YearEndManagement.jsx';
-import PayrollRunManagement from './pages/payroll/PayrollRunManagement.jsx';
+import PayTypeManagement from './features/payroll/pages/PayTypeManagement';
+import LeaveManagement from './features/payroll/pages/LeaveManagement';
+import TaxStatutoryManagement from './features/payroll/pages/TaxStatutoryManagement.jsx';
+import YearEndManagement from './features/payroll/pages/YearEndManagement.jsx';
+import PayrollRunManagement from './features/payroll/pages/PayrollRunManagement.jsx';
 import { Bir1601cPage, Bir1604cPage, BirSalaryMonitoringPage, BirWithholdingPage, Bir2550qPage } from './features/bir';
 import SidebarRoute from './components/common/SidebarRoute';
 
@@ -17,8 +17,8 @@ import SidebarRoute from './components/common/SidebarRoute';
 import LoginPage from './pages/LoginPage';
 import Dashboard from './pages/Dashboard';
 import SalesManagement from './pages/SalesManagement/index.jsx';
-import EmployeeManagement from './pages/payroll/EmployeeManagement.jsx';
-import LoansAndBenefits from './pages/payroll/LoansAndBenefits';
+import EmployeeManagement from './features/payroll/pages/EmployeeManagement.jsx';
+import LoansAndBenefits from './features/payroll/pages/LoansAndBenefits';
 import ProductManagement from './pages/ProductManagement';
 import BranchCompanyManagement from './pages/BranchCompanyManagement/index.jsx';
 import WarehouseInventory from './pages/InventoryRecordsManagement/index.jsx';
@@ -32,7 +32,7 @@ import { ReferenceDataProvider } from './context/ReferenceDataContext';
 import { startActivityTracking, stopActivityTracking } from './services/api';
 import { useEffect } from 'react';
 import { useAuth, hasPermission } from './context/AuthContext';
-import DtrManagement from './pages/payroll/DtrManagement';
+import DtrManagement from './features/payroll/pages/DtrManagement';
 import FieldApp from './pages/field/FieldApp';
 
 

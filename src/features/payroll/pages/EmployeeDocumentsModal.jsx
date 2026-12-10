@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Upload, Download, Trash2, FileText, Camera, User, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { api } from '../../services/api';
+import { api } from '../../../services/api';
 
 const serveUrl = (path) => `/files/serve?path=${encodeURIComponent(path)}`;
 const downloadUrl = (path) => `/files/download?path=${encodeURIComponent(path)}`;
