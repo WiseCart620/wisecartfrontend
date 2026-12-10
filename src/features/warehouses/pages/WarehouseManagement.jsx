@@ -2,9 +2,9 @@ import { useAuth, can } from '../../../context/AuthContext';
 import React, { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Search, X, Warehouse, MapPin, Building, Star, User, Phone } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
-import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import { LoadingOverlay } from '../../../shared/components/LoadingOverlay';
 import { api } from '../../../services/api';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 
 
 const WarehouseManagement = () => {

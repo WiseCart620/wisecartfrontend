@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { money } from './Shared';
 import EmployeeAvatar from './EmployeeAvatar';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import SearchableSelect from './SearchableSelect';
 

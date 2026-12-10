@@ -6,7 +6,7 @@ import { inputCls, money, today, Field, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import { useAuth, can } from '../../../context/AuthContext';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 
 const agencyLabel = (n) => {

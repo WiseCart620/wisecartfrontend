@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { api } from '../../../services/api';
 import toast, { Toaster } from 'react-hot-toast';
-import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import LoadingOverlay from '../../../shared/components/LoadingOverlay';
 import RPQTableRow from '../components/RPQTableRow';
 import RPQModal from '../components/RPQModal';
 import RPQViewModal from '../components/RPQViewModal';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import useFitPageSize from '../hooks/useFitPageSize';
 
 const ProductQuotationManagement = ({ rpqRequests: initialRequests, onRefresh }) => {

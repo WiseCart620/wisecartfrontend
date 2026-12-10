@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, Trash2, Loader2, FileText, Eye, Download } from 'lucide-react';
 import { api } from '../../../../services/api';
 import toast from 'react-hot-toast';
-import { getFileUrl, getFileDownloadUrl } from '../../../../utils/fileUtils';
+import { getFileUrl, getFileDownloadUrl } from '../../../../shared/utils/fileUtils';
 
 const PARTICULARS_OPTIONS = ['Customs (VAT)', 'Customs (Others)', 'Tip', 'Labor', 'Others'];
 

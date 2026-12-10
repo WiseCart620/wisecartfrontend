@@ -7,10 +7,10 @@ import {
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { api } from '../../../services/api';
-import LoadingOverlay from '../../../components/common/LoadingOverlay';
-import Pagination from '../../../components/common/Pagination';
+import LoadingOverlay from '../../../shared/components/LoadingOverlay';
+import Pagination from '../../../shared/components/Pagination';
 import useFitPageSize from '../hooks/useFitPageSize';
-import { getFileUrl, getPlaceholderImage, getFileDownloadUrl } from '../../../utils/fileUtils';
+import { getFileUrl, getPlaceholderImage, getFileDownloadUrl } from '../../../shared/utils/fileUtils';
 import { philippineBanks } from '../philippineBanks';
 import ShippingModal from '../components/modals/ShippingModal';
 import OthersModal from '../components/modals/OthersModal';

@@ -1,7 +1,7 @@
 // src/components/filters/DeliveryFilters.jsx
 import React from 'react';
-import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
-import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
+import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import { canSeeFilter } from '../../../context/AuthContext';
 
 const DeliveryFilters = ({

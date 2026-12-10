@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { formatAmount as fmt } from '../../../utils/currencyUtils';
+import { formatAmount as fmt } from '../../../shared/utils/currencyUtils';
 import { Plus, FileText, ChevronDown } from 'lucide-react';
-import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
-import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 import { canSeeFilter } from '../../../context/AuthContext';
 
 const FilterLabel = ({ children }) => (

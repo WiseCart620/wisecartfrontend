@@ -1,7 +1,7 @@
 // src/components/modals/TransmittalFormModal.jsx
 import React, { useState, useEffect } from 'react';
 import { X, Printer, Save, Package, Plus } from 'lucide-react';
-import VariationSearchableDropdown from '../../../components/common/VariationSearchableDropdown';
+import VariationSearchableDropdown from '../../../shared/components/VariationSearchableDropdown';
 
 
 const TransmittalFormModal = ({

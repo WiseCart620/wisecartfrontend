@@ -6,7 +6,7 @@ import { ArrowLeft, X, Trash2, Eye, ChevronDown, ChevronUp, FileText, Pencil, Al
 import '../styles/invoice-print.css';
 import { useAuth, can, canSeeFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 
 
 const fmt = (n) =>

@@ -12,7 +12,7 @@ import MaintenanceGate from './app/MaintenanceGate.jsx';
 import MaintenanceNotice from './app/MaintenanceNotice.jsx';
 import { Toaster } from 'react-hot-toast';
 import './index.css';
-import './styles/table-fit.css';
+import './shared/styles/table-fit.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

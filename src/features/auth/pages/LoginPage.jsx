@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../../context/AuthContext';
-import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import { LoadingOverlay } from '../../../shared/components/LoadingOverlay';
 import { useNavigate } from 'react-router-dom';
 
 const LoginPage = () => {

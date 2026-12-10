@@ -2,7 +2,7 @@
 import React from 'react';
 import { Trash2, Package, AlertCircle } from 'lucide-react';
 import GroupedSearchableDropdown from './GroupedSearchableDropdown';
-import VariationSearchableDropdown from '../../../components/common/VariationSearchableDropdown';
+import VariationSearchableDropdown from '../../../shared/components/VariationSearchableDropdown';
 import { INVENTORY_TYPES } from '../inventoryTypes';
 import { getCurrentUser } from '../../../utils/authUtils';
 

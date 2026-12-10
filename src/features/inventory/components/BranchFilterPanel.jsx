@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
-import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
 
 const BranchFilterPanel = ({

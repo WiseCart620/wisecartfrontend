@@ -4,11 +4,11 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { api } from '../../../services/api';
 import toast, { Toaster } from 'react-hot-toast';
-import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import LoadingOverlay from '../../../shared/components/LoadingOverlay';
 import IRRTableRow from '../components/IRRTableRow';
 import IRRModal from '../components/IRRModal';
 import IRRViewModal from '../components/IRRViewModal';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import useFitPageSize from '../hooks/useFitPageSize';
 
 const InventoryRequestManagement = ({ irrRequests: initialRequests, onRefresh, onProceedToRpq }) => {

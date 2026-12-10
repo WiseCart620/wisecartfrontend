@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, money } from './Shared';
 import EmployeeCell, { useEmployeeDirectory } from './EmployeeCell';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import EmployeeSearchBox from './EmployeeSearchBox';
 

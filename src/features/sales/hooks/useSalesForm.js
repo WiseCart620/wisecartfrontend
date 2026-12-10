@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import { makeStockKey, extractArray } from '../../../utils/salesUtils';
+import { makeStockKey, extractArray } from '../../../shared/utils/salesUtils';
 import { invalidateSalesCache } from '../salesCache';
 
 const DEFAULT_FORM = {

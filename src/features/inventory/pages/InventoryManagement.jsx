@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 import { BarChart3, Building, Store, RefreshCw, Lock } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 

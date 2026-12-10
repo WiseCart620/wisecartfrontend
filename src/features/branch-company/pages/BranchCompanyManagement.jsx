@@ -6,7 +6,7 @@ import CompanyTable from '../components/CompanyTable';
 import BranchViewModal from '../components/BranchViewModal';
 import CompanyViewModal from '../components/CompanyViewModal';
 import BranchCompanyModal from '../components/BranchCompanyModal';
-import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import { LoadingOverlay } from '../../../shared/components/LoadingOverlay';
 import { api } from '../../../services/api';
 import { useBranchesCompanies } from '../hooks/useBranchCompany';
 import { useAuth, can } from '../../../context/AuthContext';

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Loader2, Upload, FileText, Eye, Download } from 'lucide-react';
 import { api } from '../../../../services/api';
 import toast from 'react-hot-toast';
-import { getFileUrl, getFileDownloadUrl } from '../../../../utils/fileUtils';
+import { getFileUrl, getFileDownloadUrl } from '../../../../shared/utils/fileUtils';
 
 const ShippingModal = ({ purchaseOrder, onClose, onSuccess }) => {
     const [forwarders, setForwarders] = useState([]);

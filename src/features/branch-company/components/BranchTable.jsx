@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Building2, Edit2, Trash2, Eye } from 'lucide-react';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 
 const BranchTable = ({ branches, searchTerm, onView, onEdit, onDelete, canEdit = true, canDelete = true }) => {
   const [currentPage, setCurrentPage] = useState(1);

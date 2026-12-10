@@ -7,9 +7,9 @@ import {
   ArrowDownCircle, ArrowUpCircle, ArrowLeftRight,
   AlertTriangle, RotateCcw, SlidersHorizontal, X, Loader2, XCircle,
 } from 'lucide-react';
-import Pagination from '../../../../components/common/Pagination';
+import Pagination from '../../../../shared/components/Pagination';
 import HeaderIcon from '../HeaderIcon';
-import { parseDate } from '../../../../utils/dateUtils';
+import { parseDate } from '../../../../shared/utils/dateUtils';
 import ManualAdjustmentModal from '../ManualAdjustmentModal';
 import WarehouseDeliveredAuditModal from './WarehouseDeliveredAuditModal';
 

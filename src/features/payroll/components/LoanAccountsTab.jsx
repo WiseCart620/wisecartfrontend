@@ -6,7 +6,7 @@ import { api } from '../../../services/api';
 import { inputCls, money, today, Field, Modal, STATUS_STYLE, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import { SecureImage } from '../pages/EmployeeDocumentsModal';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import LoanPopover from './LoanPopover';
 

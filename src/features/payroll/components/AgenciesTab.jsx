@@ -3,7 +3,7 @@ import { Edit2, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls } from './Shared';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 
 const AgenciesTab = ({ agencies, canCreate, canEdit, canDelete, onChanged }) => {

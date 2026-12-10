@@ -6,8 +6,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
-import { parseDate, parseServerUtc } from '../../../utils/dateUtils';
-import Pagination from '../../../components/common/Pagination';
+import { parseDate, parseServerUtc } from '../../../shared/utils/dateUtils';
+import Pagination from '../../../shared/components/Pagination';
 import * as XLSX from 'xlsx';
 
 const ProductTransactionsModal = ({

@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Plus, Printer } from 'lucide-react';
-import { formatCurrency, formatCurrencyTruncated } from '../../../utils/salesUtils';
+import { formatCurrency, formatCurrencyTruncated } from '../../../shared/utils/salesUtils';
 
 const InvoiceReportModal = ({
   invoiceReport,

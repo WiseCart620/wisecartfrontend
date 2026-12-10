@@ -1,16 +1,16 @@
 // src/pages/InventoryRecordsManagement/index.jsx
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Plus, Check, X, AlertTriangle, Package, ShoppingCart } from 'lucide-react';
-import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import LoadingOverlay from '../../../shared/components/LoadingOverlay';
 import InventoryFilters from '../components/InventoryFilters';
 import InventoryTable from '../components/InventoryTable';
 import InventoryFormModal from '../components/InventoryFormModal';
 import InventoryViewModal from '../components/InventoryViewModal';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import useInventory from '../hooks/useInventory';
 import { getCurrentUser, isAdmin } from '../../../utils/authUtils';
 import { api } from '../../../services/api';
-import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 import { useAuth, can, canSeeWarehouseFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
 import { useReferenceData } from '../../../context/ReferenceDataContext';

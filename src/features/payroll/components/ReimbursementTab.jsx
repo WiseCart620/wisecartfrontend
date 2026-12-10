@@ -3,7 +3,7 @@ import { Trash2, Ban, ChevronRight, ChevronDown, Search, X, Plus } from 'lucide-
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, Field, money, today, MoneyInput, Modal } from './Shared';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import EmployeeCell, { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
 

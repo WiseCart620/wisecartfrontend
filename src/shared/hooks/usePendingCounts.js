@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { api } from '../services/api';
-import { useAuth, can } from '../context/AuthContext';
+import { api } from '../../services/api';
+import { useAuth, can } from '../../context/AuthContext';
 
 export const refreshPendingCounts = () => window.dispatchEvent(new Event('pending-counts-refresh'));
 

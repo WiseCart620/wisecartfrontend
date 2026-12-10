@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatAmount as fmt } from '../../../utils/currencyUtils';
+import { formatAmount as fmt } from '../../../shared/utils/currencyUtils';
 import { AlertTriangle } from 'lucide-react';
 
 

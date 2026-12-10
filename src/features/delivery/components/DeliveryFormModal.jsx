@@ -1,10 +1,10 @@
 // src/components/modals/DeliveryFormModal.jsx
 import React, { useState, useEffect } from 'react';
 import { X, Trash2, Package, Building2, Warehouse, FileText, Truck, ClipboardList } from 'lucide-react';
-import SearchableDropdown from '../../../components/common/SearchableDropdown';
-import MultiProductPicker from '../../../components/common/MultiProductPicker';
+import SearchableDropdown from '../../../shared/components/SearchableDropdown';
+import MultiProductPicker from '../../../shared/components/MultiProductPicker';
 import { api } from '../../../services/api';
-import { formatDateForInput } from '../../../utils/dateUtils';
+import { formatDateForInput } from '../../../shared/utils/dateUtils';
 
 // Small reusable section wrapper — mirrors the "card block" pattern used in Sale forms
 const FormSection = ({ icon: Icon, title, action, children }) => (

@@ -5,7 +5,7 @@ import { api } from '../../../services/api';
 import { inputCls, today, Field, Modal } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { useRunLocks, isLockedOn } from '../utils/payrollLock';
 

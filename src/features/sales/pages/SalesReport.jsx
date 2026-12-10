@@ -2,8 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { X, FileText, Printer, ChevronDown, ChevronUp, ChevronLeft, Package } from 'lucide-react';
 import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
-import VariationSearchableDropdown from '../../../components/common/VariationSearchableDropdown';
+import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
+import VariationSearchableDropdown from '../../../shared/components/VariationSearchableDropdown';
 import { useAuth, canSeeFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
 

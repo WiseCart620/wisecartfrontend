@@ -1,6 +1,6 @@
 import React from 'react';
 import { Line } from 'react-chartjs-2';
-import { formatCurrency } from '../../../../utils/currencyUtils';
+import { formatCurrency } from '../../../../shared/utils/currencyUtils';
 
 const ProductSalesChart = ({ productChartData, onPointClick, drillable = false, showAllTicks = false }) => {
   // Mobile-optimized chart options

@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { X, Trash2, UploadCloud, Building2, Calendar, User, PackagePlus, ClipboardPaste } from 'lucide-react';
 import SearchableDropdown from './SaleSearchableDropdown';
-import MultiProductPicker from '../../../components/common/MultiProductPicker';
-import { makeStockKey, formatCurrency } from '../../../utils/salesUtils';
+import MultiProductPicker from '../../../shared/components/MultiProductPicker';
+import { makeStockKey, formatCurrency } from '../../../shared/utils/salesUtils';
 import { months } from '../salesConstants';
 import MassUploadModal from './MassUploadModal';
 

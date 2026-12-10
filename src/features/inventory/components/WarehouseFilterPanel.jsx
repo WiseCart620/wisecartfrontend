@@ -3,7 +3,7 @@ import SearchableWarehouseDropdown from './SearchableWarehouseDropdown';
 import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
 
 import { useEffect } from 'react';
-import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
+import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 
 const WarehouseFilterPanel = ({
   user,

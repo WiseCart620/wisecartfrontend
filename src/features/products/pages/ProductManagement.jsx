@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import {
   Plus, Calendar
 } from 'lucide-react';
-import ProductMultiSelectDropdown from '../../../components/common/ProductMultiSelectDropdown';
-import Pagination from '../../../components/common/Pagination';
+import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
+import Pagination from '../../../shared/components/Pagination';
 import toast, { Toaster } from 'react-hot-toast';
 import { api, API_BASE_URL } from '../../../services/api';
-import LoadingOverlay from '../../../components/common/LoadingOverlay';
+import LoadingOverlay from '../../../shared/components/LoadingOverlay';
 import ProductRow from '../components/ProductRow';
 import ProductModal from '../components/ProductModal';
 import useProductManagement from '../hooks/useProductManagement';

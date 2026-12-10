@@ -12,7 +12,7 @@ import {
     parseFormattedNumber,
     handleCalculatorInput
 } from '../procurementUtils';
-import { getFileUrl, getFileDownloadUrl } from '../../../utils/fileUtils';
+import { getFileUrl, getFileDownloadUrl } from '../../../shared/utils/fileUtils';
 
 const RPQModal = ({ editingRpq, onClose, onSuccess }) => {
   const { user } = useAuth();

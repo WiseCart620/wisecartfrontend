@@ -6,7 +6,7 @@ import { api } from '../../../services/api';
 import { inputCls, Field, Modal, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { fullNameOf } from './EmployeeCell';
 

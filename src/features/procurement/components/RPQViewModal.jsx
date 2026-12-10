@@ -7,7 +7,7 @@ import {
 import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
 import { formatCurrency, formatNumberWithCommas, formatNumber } from '../procurementUtils';
-import { getFileUrl, getFileDownloadUrl } from '../../../utils/fileUtils';
+import { getFileUrl, getFileDownloadUrl } from '../../../shared/utils/fileUtils';
 
 const RPQViewModal = ({ rpq, onClose, onRefresh, onConfirmSuccess }) => {
   const { user } = useAuth();

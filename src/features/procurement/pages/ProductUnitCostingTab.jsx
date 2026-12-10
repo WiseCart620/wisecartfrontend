@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../../../services/api';
 import { Search, TrendingUp } from 'lucide-react';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import useFitPageSize from '../hooks/useFitPageSize';
 
 

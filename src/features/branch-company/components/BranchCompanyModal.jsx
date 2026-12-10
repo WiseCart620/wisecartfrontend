@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Building2, Users, ChevronDown } from 'lucide-react';
-import SearchableDropdown from '../../../components/common/SearchableDropdown';
+import SearchableDropdown from '../../../shared/components/SearchableDropdown';
 import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
 

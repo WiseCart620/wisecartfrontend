@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
 

@@ -7,7 +7,7 @@ import { inputCls, Field, MoneyInput, Modal } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { useRunLocks, isLockedOn } from '../utils/payrollLock';
 import EmployeeSearchBox from './EmployeeSearchBox';

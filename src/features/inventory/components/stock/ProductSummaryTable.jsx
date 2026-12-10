@@ -3,7 +3,7 @@ import { ui } from '../../../../utils/uiAccess';
 import React, { useState } from 'react';
 import { BarChart3, CheckCircle, ShoppingCart, Truck, Clock, Eye, Loader2, Undo2, ArrowDownCircle, ArrowDownToLine, ArrowUpFromLine, RotateCcw, AlertTriangle, Package, Barcode, MousePointerClick } from 'lucide-react';
 import HeaderIcon from '../HeaderIcon';
-import Pagination from '../../../../components/common/Pagination';
+import Pagination from '../../../../shared/components/Pagination';
 
 const SKELETON_ROWS = 5;
 const BADGE_COL_COUNT = 10;

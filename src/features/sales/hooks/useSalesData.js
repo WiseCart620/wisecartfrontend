@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
-import { extractArray } from '../../../utils/salesUtils';
+import { extractArray } from '../../../shared/utils/salesUtils';
 import { invalidateSalesCache, clearSseRefreshTimer, setSseRefreshTimer } from '../salesCache';
 
 const buildSalesParams = (filterData, statusFilter, searchTerm, page = 0, size = 50) => {

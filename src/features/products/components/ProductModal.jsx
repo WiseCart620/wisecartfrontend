@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import CategoryInput from './CategoryInput';
 import MultiCompanyPriceSelector from './MultiCompanyPriceSelector';
-import { getFileUrl } from '../../../utils/fileUtils';
+import { getFileUrl } from '../../../shared/utils/fileUtils';
 
 const ProductModal = ({
     editingProduct,

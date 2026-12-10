@@ -1,4 +1,4 @@
-import { parseDate } from '../../utils/dateUtils';
+import { parseDate } from '../../shared/utils/dateUtils';
 
 export const filterProductSummaries = (productSummaries, productSearchTerm, showVariationFilter) => {
   return productSummaries.filter(product => {

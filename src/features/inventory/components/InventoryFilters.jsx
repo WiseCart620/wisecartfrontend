@@ -1,7 +1,7 @@
 // src/components/filters/InventoryFilters.jsx
 import React from 'react';
 import SearchableWarehouseDropdown from './SearchableWarehouseDropdown';
-import MultiSelectDropdown from '../../../components/common/MultiSelectDropdown';
+import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import { canSeeWarehouseFilter } from '../../../context/AuthContext';
 
 // label above, control below

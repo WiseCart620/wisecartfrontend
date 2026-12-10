@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import usePendingCounts, { setInsightCount } from '../../../hooks/usePendingCounts';
+import usePendingCounts, { setInsightCount } from '../../../shared/hooks/usePendingCounts';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../../services/api';
 import {
@@ -22,7 +22,7 @@ import ProductAnalysis from '../components/ProductAnalysis';
 import AlertManagement from '../components/AlertManagement';
 import RecentSales from '../components/RecentSales';
 import StatusDistribution from '../components/StatusDistribution';
-import { formatCurrency, formatNumber } from '../../../utils/currencyUtils';
+import { formatCurrency, formatNumber } from '../../../shared/utils/currencyUtils';
 
 
 const extractArray = (res) => {

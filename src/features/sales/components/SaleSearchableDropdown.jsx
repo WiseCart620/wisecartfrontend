@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, ChevronDown } from 'lucide-react';
-import { fieldBase } from '../../../components/common/filterStyles';
+import { fieldBase } from '../../../shared/components/filterStyles';
 
 const SaleSearchableDropdown = ({ options, value, onChange, placeholder, displayKey, valueKey, required = false, loading = false }) => {
   const [isOpen, setIsOpen] = useState(false);

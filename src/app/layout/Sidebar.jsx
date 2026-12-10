@@ -10,7 +10,7 @@ import {
 import { NavLink } from 'react-router-dom';
 import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../context/AuthContext';
 import { pageAllowed } from '../sidebarAccess';
-import usePendingCounts from '../../hooks/usePendingCounts';
+import usePendingCounts from '../../shared/hooks/usePendingCounts';
 import useWarehouseInvPending from '../hooks/useWarehouseInvPending';
 
 // File lives in /public, so it is served from the site root. Spaces and brackets are URL-encoded.

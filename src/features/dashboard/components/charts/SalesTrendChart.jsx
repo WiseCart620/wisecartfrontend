@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Line } from 'react-chartjs-2';
 import { TrendingUp } from 'lucide-react';
-import { formatCurrency } from '../../../../utils/currencyUtils';
+import { formatCurrency } from '../../../../shared/utils/currencyUtils';
 
 const SalesTrendChart = ({ chartData, sales, selectedYear, onPointClick, drillable = false, showAllTicks = false }) => {
     const chartRef = useRef();

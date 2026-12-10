@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { formatAmount as peso } from '../../../utils/currencyUtils';
+import { formatAmount as peso } from '../../../shared/utils/currencyUtils';
 import { X, Printer } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';

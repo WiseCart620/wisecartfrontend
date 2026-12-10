@@ -1,7 +1,7 @@
 // src/pages/DeliveryManagement/index.jsx
 import React, { useState, useEffect } from 'react';
 import { Plus, ArrowUpDown, Hash, Clock, XCircle, FileText, ClipboardList, Package, Download } from 'lucide-react';
-import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import { LoadingOverlay } from '../../../shared/components/LoadingOverlay';
 import DeliveryTable from '../components/DeliveryTable';
 import DeliveryFilters from '../components/DeliveryFilters';
 import DeliveryFormModal from '../components/DeliveryFormModal';

@@ -24,7 +24,7 @@ import DuplicateSaleWarningModal from '../components/DuplicateSaleWarningModal';
 import InsufficientStockModal from '../components/InsufficientStockModal';
 import InvoicingProfile from './InvoicingProfile';
 import SalesReport from './SalesReport';
-import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
+import { LoadingOverlay } from '../../../shared/components/LoadingOverlay';
 
 const extractDuplicateMessage = (rawMsg) => {
   if (typeof rawMsg === 'string' && rawMsg.startsWith('DUPLICATE_INVOICE_NUMBER:')) {

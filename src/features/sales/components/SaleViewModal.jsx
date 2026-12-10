@@ -1,7 +1,7 @@
 // src/components/modals/SaleViewModal.jsx
 import React from 'react';
 import { X } from 'lucide-react';
-import { formatCurrency, formatPHDateTime, formatServerUtcToPH } from '../../../utils/salesUtils';
+import { formatCurrency, formatPHDateTime, formatServerUtcToPH } from '../../../shared/utils/salesUtils';
 import { months } from '../salesConstants';
 
 const Row = ({ label, children }) => (

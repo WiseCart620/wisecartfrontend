@@ -3,7 +3,7 @@ import { Plus, Edit2, Trash2, Calculator } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, money, Field, Modal, MoneyInput } from './Shared'; 
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { formatAmount as peso } from '../../../utils/currencyUtils';
+import { formatAmount as peso } from '../../../shared/utils/currencyUtils';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import PayslipDrilldown from './PayslipDrilldown';

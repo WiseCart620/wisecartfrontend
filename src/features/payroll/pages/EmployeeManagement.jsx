@@ -4,8 +4,8 @@ import { Plus, Edit2, Search, X, User, UserCheck, UserX, FileText, Eye, EyeOff }
 import EmployeeDocumentsModal, { SecureImage } from './EmployeeDocumentsModal';
 import toast, { Toaster } from 'react-hot-toast';
 import { api } from '../../../services/api';
-import { LoadingOverlay } from '../../../components/common/LoadingOverlay';
-import Pagination from '../../../components/common/Pagination';
+import { LoadingOverlay } from '../../../shared/components/LoadingOverlay';
+import Pagination from '../../../shared/components/Pagination';
 import { useAuth, can, uiAllowed } from '../../../context/AuthContext';
 import { Navigate } from 'react-router-dom';
 import { MoneyInput } from '../components/Shared';

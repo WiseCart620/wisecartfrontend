@@ -13,7 +13,7 @@ import ReimbursementTab from '../components/ReimbursementTab';
 import DisbursementTab from '../components/DisbursementTab';
 import { runOptionsFor, computePeriod, computePeriodFor } from '../utils/payrollPeriods';
 import SearchableSelect from '../components/SearchableSelect';
-import Pagination from '../../../components/common/Pagination';
+import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
