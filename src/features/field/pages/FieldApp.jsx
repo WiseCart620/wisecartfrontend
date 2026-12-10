@@ -52,7 +52,7 @@ const FieldApp = () => {
     const [formError, setFormError] = useState('');
     const [notice, setNotice] = useState(null);      // { type: 'unlinked' | 'expired' }
     const [askLogout, setAskLogout] = useState(false); const [menu, setMenu] = useState(false); const [alarm, setAlarm] = useState(null);
-    const [lunchMin, setLunchMin] = useState(60); const [shift, setShift] = useState(loadShift); const [update, setUpdate] = useState(null); const [, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
+    const [lunchMin, setLunchMin] = useState(() => Number(localStorage.getItem('fieldLunchMin')) || 60); const [shift, setShift] = useState(loadShift); const [update, setUpdate] = useState(null); const [, setNativeBuild] = useState(null); const [lunchWin, setLunchWin] = useState(() => { try { return JSON.parse(localStorage.getItem('fieldLunchWin') || 'null') || [540, 1080]; } catch { return [540, 1080]; } });
     const [history, setHistory] = useState(() => loadHistory(uid));
     // ---- who is logged in: full name (with middle name), photo and position from the employee entry
     const [me, setMe] = useState(() => { try { return JSON.parse(localStorage.getItem(`fieldMe:${uid}`) || 'null'); } catch { return null; } });
@@ -145,7 +145,7 @@ const FieldApp = () => {
         if (r.success) {
             setNotice(n => (n && n.type === 'unlinked' ? null : n));
             const d = r.data.day;
-            if (r.data.lunchMinutes) setLunchMin(r.data.lunchMinutes); quietRequest('/dtr/shift-config').then(c => { if (c.success && c.data) { const sh = { fieldStart: c.data.fieldStart || '09:00', fieldEnd: c.data.fieldEnd || '18:00', followShift: !!c.data.followShift }; setShift(sh); localStorage.setItem('fieldShift', JSON.stringify(sh)); const w = [toMin(c.data.lunchOpen), toMin(c.data.lunchClose)]; setLunchWin(w); localStorage.setItem('fieldLunchWin', JSON.stringify(w)); } });
+            if (r.data.lunchMinutes) { setLunchMin(r.data.lunchMinutes); try { localStorage.setItem('fieldLunchMin', String(r.data.lunchMinutes)); } catch { /* ignore */ } } quietRequest('/dtr/shift-config').then(c => { if (c.success && c.data) { const sh = { fieldStart: c.data.fieldStart || '09:00', fieldEnd: c.data.fieldEnd || '18:00', followShift: !!c.data.followShift }; setShift(sh); localStorage.setItem('fieldShift', JSON.stringify(sh)); const w = [toMin(c.data.lunchOpen), toMin(c.data.lunchClose)]; setLunchWin(w); localStorage.setItem('fieldLunchWin', JSON.stringify(w)); } });
             pullHistory();
             updateDay(() => ({
                 date: phDate(),
