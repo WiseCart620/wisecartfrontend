@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Navigate } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
-import { Plus, Edit2, Trash2, CheckCircle, Search } from 'lucide-react';
+import { Plus, Edit2, Trash2, CheckCircle, Search, History, Paperclip } from 'lucide-react';
 import { api } from '../../../services/api';
 import { useAuth, can } from '../../../context/AuthContext';
 import { inputCls, Field, Modal, MoneyInput, money } from '../../payroll/components/Shared';
@@ -42,6 +42,11 @@ const PayablesInner = () => {
   const [show, setShow] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
+  const [payFor, setPayFor] = useState(null);
+  const [payForm, setPayForm] = useState({ amountPaid: '', paidDate: '', note: '', file: null });
+  const [paying, setPaying] = useState(false);
+  const [histFor, setHistFor] = useState(null);
+  const [history, setHistory] = useState(null);
 
   const load = async () => {
     try {
@@ -112,15 +117,52 @@ const PayablesInner = () => {
     }
   };
 
-  const markPaid = async (p) => {
-    if (!window.confirm(`Mark "${p.payableName}" as paid?${p.frequency === 'ONE_TIME' ? '' : ' The due date will move to the next period.'}`)) return;
+  const todayStr = () => new Date().toLocaleDateString('en-CA');
+
+  const openPay = (p) => {
+    setPayFor(p);
+    setPayForm({ amountPaid: p.amount ?? '', paidDate: todayStr(), note: '', file: null });
+  };
+
+  const submitPay = async (e) => {
+    e.preventDefault();
+    setPaying(true);
     try {
-      const r = await api.patch(`/payables/${p.id}/paid`);
-      toast.success(r?.data?.active === false ? 'Marked as paid' : `Paid. Next due ${fmtDate(r?.data?.nextDueDate)}`);
+      const fd = new FormData();
+      if (payForm.amountPaid !== '' && payForm.amountPaid != null) fd.append('amountPaid', payForm.amountPaid);
+      if (payForm.paidDate) fd.append('paidDate', payForm.paidDate);
+      if (payForm.note.trim()) fd.append('note', payForm.note.trim());
+      if (payForm.file) fd.append('file', payForm.file);
+      const r = await api.upload(`/payables/${payFor.id}/pay`, fd);
+      const d = r?.data;
+      toast.success(d?.active === false ? 'Marked as paid' : `Paid. Next due ${fmtDate(d?.nextDueDate)}`);
+      setPayFor(null);
       load();
     } catch (err) {
-      toast.error(err.message || 'Failed to update');
+      toast.error(err.message || 'Failed to save payment');
+    } finally {
+      setPaying(false);
     }
+  };
+
+  const openHistory = async (p) => {
+    setHistFor(p || 'all');
+    setHistory(null);
+    try {
+      const r = await api.get(`/payables/payments${p ? `?payableId=${p.id}` : ''}`);
+      setHistory(r.success ? (r.data || []) : []);
+    } catch (err) {
+      setHistory([]);
+      toast.error('Failed to load history');
+    }
+  };
+
+  const openProof = async (h) => {
+    const res = await api.download(`/payables/payments/${h.id}/proof`);
+    if (!res || !res.success) { toast.error('Could not open the file'); return; }
+    const url = URL.createObjectURL(res.data);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
 
   const remove = async (p) => {
@@ -150,6 +192,10 @@ const PayablesInner = () => {
       </div>
 
       <div className="bg-white border border-gray-200 shadow-sm rounded-xl p-3 mb-4 flex flex-wrap items-center gap-3">
+        <button type="button" onClick={() => openHistory(null)}
+          className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50">
+          <History size={16} /> Payment History
+        </button>
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input className={`${inputCls} pl-9`} placeholder="Search payable, pay via, notes..." value={q} onChange={(e) => setQ(e.target.value)} />
@@ -198,8 +244,9 @@ const PayablesInner = () => {
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end gap-1">
                         {canPay && p.status !== 'INACTIVE' && (
-                          <button onClick={() => markPaid(p)} title="Mark paid" className="p-2 text-green-600 hover:bg-green-50 rounded"><CheckCircle size={16} /></button>
+                          <button onClick={() => openPay(p)} title="Mark paid" className="p-2 text-green-600 hover:bg-green-50 rounded"><CheckCircle size={16} /></button>
                         )}
+                        <button onClick={() => openHistory(p)} title="Payment history" className="p-2 text-gray-600 hover:bg-gray-100 rounded"><History size={16} /></button>
                         {canEdit && <button onClick={() => startEdit(p)} title="Edit" className="p-2 text-orange-600 hover:bg-orange-50 rounded"><Edit2 size={16} /></button>}
                         {canDelete && <button onClick={() => remove(p)} title="Delete" className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={16} /></button>}
                       </div>
@@ -212,6 +259,82 @@ const PayablesInner = () => {
         </div>
         {totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
+
+      {payFor && (
+        <Modal title={`Mark "${payFor.payableName}" as paid`} onClose={() => setPayFor(null)} maxW="max-w-lg">
+          <form onSubmit={submitPay} className="grid grid-cols-1 gap-4">
+            <p className="text-xs text-gray-500">
+              Due {fmtDate(payFor.nextDueDate)}.{payFor.frequency === 'ONE_TIME' ? '' : ' After saving, the due date moves to the next period.'}
+            </p>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Amount paid">
+                <MoneyInput className={inputCls} value={payForm.amountPaid} placeholder="Amount"
+                  onChange={(e) => setPayForm(p => ({ ...p, amountPaid: e.target.value }))} />
+              </Field>
+              <Field label="Date paid" required>
+                <input type="date" className={inputCls} value={payForm.paidDate}
+                  onChange={(e) => setPayForm(p => ({ ...p, paidDate: e.target.value }))} />
+              </Field>
+            </div>
+            <Field label="Proof of payment (photo / PDF, optional)">
+              <input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" className={inputCls}
+                onChange={(e) => setPayForm(p => ({ ...p, file: e.target.files?.[0] || null }))} />
+            </Field>
+            <Field label="Notes">
+              <textarea rows={2} className={inputCls} value={payForm.note}
+                onChange={(e) => setPayForm(p => ({ ...p, note: e.target.value }))} />
+            </Field>
+            <div className="flex justify-end gap-2 pt-2 border-t">
+              <button type="button" onClick={() => setPayFor(null)} className="px-4 py-2 border border-gray-300 rounded text-sm">Cancel</button>
+              <button type="submit" disabled={paying} className="px-4 py-2 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-50">
+                {paying ? 'Saving...' : 'Save payment'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {histFor && (
+        <Modal title={histFor === 'all' ? 'Payment History' : `Payment history: ${histFor.payableName}`} onClose={() => setHistFor(null)} maxW="max-w-4xl">
+          <div className="overflow-auto">
+            <table className="w-full text-sm min-w-[640px]">
+              <thead>
+                <tr>
+                  {[...(histFor === 'all' ? ['Payable'] : []), 'Due date', 'Paid date', 'Amount', 'Paid by', 'Notes', 'Proof'].map(h => (
+                    <th key={h} className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
+                {history === null ? (
+                  <tr><td colSpan="7" className="px-3 py-8 text-center text-gray-500">Loading...</td></tr>
+                ) : history.length === 0 ? (
+                  <tr><td colSpan="7" className="px-3 py-8 text-center text-gray-500">No payments recorded yet</td></tr>
+                ) : history.map(h => (
+                  <tr key={h.id}>
+                    {histFor === 'all' && <td className="px-3 py-2 font-medium text-gray-900">{h.payableName}</td>}
+                    <td className="px-3 py-2 whitespace-nowrap">{fmtDate(h.dueDate)}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{fmtDate(h.paidDate)}</td>
+                    <td className="px-3 py-2 tabular-nums whitespace-nowrap">{h.amountPaid == null ? '-' : money(h.amountPaid)}</td>
+                    <td className="px-3 py-2 text-gray-600">{h.paidBy || '-'}</td>
+                    <td className="px-3 py-2 text-gray-600 max-w-[220px] whitespace-pre-wrap break-words">{h.note || '-'}</td>
+                    <td className="px-3 py-2">
+                      {h.hasProof ? (
+                        <button type="button" onClick={() => openProof(h)} className="inline-flex items-center gap-1 text-orange-600 hover:underline text-xs">
+                          <Paperclip size={12} /> View
+                        </button>
+                      ) : <span className="text-gray-400">-</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex justify-end pt-3 mt-3 border-t">
+            <button type="button" onClick={() => setHistFor(null)} className="px-4 py-2 border border-gray-300 rounded text-sm">Close</button>
+          </div>
+        </Modal>
+      )}
 
       {show && (
         <Modal title={editing ? `Edit "${editing.payableName}"` : 'New Payable'} onClose={() => setShow(false)} maxW="max-w-lg">
