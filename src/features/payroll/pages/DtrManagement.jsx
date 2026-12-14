@@ -647,11 +647,23 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
                     <td className="px-3 py-2"><DtrImage path={r.v.signaturePath} className="h-10 w-24 object-contain bg-white border border-gray-200 rounded cursor-zoom-in" onClick={setBig} /></td>
                     <td className="px-3 py-2"><DtrImage path={r.v.photoPath} className="h-10 w-10 object-cover rounded cursor-zoom-in" onClick={setBig} /></td>
                     <td className="px-3 py-2">
-                      {r.v.latitude != null ? (
-                        <a className="inline-flex items-center gap-1 text-orange-600 hover:underline" target="_blank" rel="noreferrer"
-                          href={`https://www.google.com/maps?q=${r.v.latitude},${r.v.longitude}`}>
-                          <MapPin size={13} /> Map
-                        </a>
+                      {(r.v.latitude != null || r.v.outLatitude != null) ? (
+                        <div className="flex flex-col gap-0.5">
+                          {r.v.latitude != null && (
+                            <a className="inline-flex items-center gap-1 text-orange-600 hover:underline"
+                              href={`https://www.google.com/maps?q=${r.v.latitude},${r.v.longitude}`}
+                              target="_blank" rel="noreferrer" title="Location at time in">
+                              <MapPin size={13} /> In
+                            </a>
+                          )}
+                          {r.v.outLatitude != null && (
+                            <a className="inline-flex items-center gap-1 text-orange-600 hover:underline"
+                              href={`https://www.google.com/maps?q=${r.v.outLatitude},${r.v.outLongitude}`}
+                              target="_blank" rel="noreferrer" title="Location at time out">
+                              <MapPin size={13} /> Out
+                            </a>
+                          )}
+                        </div>
                       ) : <span className="text-gray-300">{r.v.source === 'MANUAL' ? 'Manual' : '—'}</span>}
                     </td>
                   </>)}

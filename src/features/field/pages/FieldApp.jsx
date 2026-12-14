@@ -251,8 +251,8 @@ const FieldApp = () => {
         const visit = open;
         setFormError(''); setBusy({ k: 'out', t: 'Getting your location...' });
         const at = new Date().toISOString();
-        let pos = {};
-        try { pos = await getPos(); } catch { /* location is optional on time out */ }
+        let pos = {}; let noLoc = false;
+        try { pos = await getPos(); } catch { noLoc = true; }
         setBusy({ k: 'out', t: 'Saving your time out...' });
         const res = await submit(
             { type: 'out', clientId: visit.clientId, capturedAt: at, latitude: pos.latitude, longitude: pos.longitude, signature: sig, validatedBy: outBy.trim() },
@@ -261,6 +261,7 @@ const FieldApp = () => {
         if (!res.ok) { setFormError(res.error); return; }
         setSig(null); setOutBy(''); setScreen('home');
         toast.success(res.queued ? 'Saved on this phone. It uploads when you are online.' : 'You are timed out.');
+        if (noLoc) toast.error('Time out saved, but your location was not captured. Turn on GPS next time.');
     };
 
     // ---- queue actions, log out, re-check account
