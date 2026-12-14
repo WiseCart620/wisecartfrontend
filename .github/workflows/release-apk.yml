@@ -67,6 +67,9 @@ jobs:
       - run: npm run build
       - run: npx cap sync android
 
+      - name: Remove local Java path (Windows only)
+        run: sed -i '/^org.gradle.java.home/d' android/gradle.properties
+
       - name: Build APK
         working-directory: android
         run: |
