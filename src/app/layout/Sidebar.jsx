@@ -5,13 +5,14 @@ import {
   UserPlus, PackageSearch, PackageOpen, ChevronRight, ChevronLeft, ChevronDown,
   Factory, ClipboardList, X, BookOpen, BarChart3, FileText,
   Briefcase, Coins, Landmark, CalendarDays, Percent, Wallet, Gift,
-  LogOut, Shield, Search, Clock, FileSpreadsheet
+  LogOut, Shield, Search, Clock, FileSpreadsheet, Receipt
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useAuth, hasPermission, can, isSelfOnly, uiAllowed } from '../../context/AuthContext';
 import { pageAllowed } from '../sidebarAccess';
 import usePendingCounts from '../../shared/hooks/usePendingCounts';
 import useWarehouseInvPending from '../hooks/useWarehouseInvPending';
+import usePayablesDue from '../../shared/hooks/usePayablesDue';
 
 // File lives in /public, so it is served from the site root. Spaces and brackets are URL-encoded.
 const LOGO_SRC = '/WISECART%20Logo%20(2).png';
@@ -104,6 +105,7 @@ const Sidebar = ({ isOpen, toggle }) => {
   const selfOnly = isSelfOnly(user);
   const pending = usePendingCounts();
   const whInvPending = useWarehouseInvPending(user);
+  const payablesDue = usePayablesDue();
 
   /* ── permissions (unchanged logic) ── */
   const mainMenuItems = isSuperAdmin
@@ -123,6 +125,7 @@ const Sidebar = ({ isOpen, toggle }) => {
   const showDataEntry = isSuperAdmin ||
     ['warehouse', 'branches', 'products', 'supplier'].some(f => hasPermission(user, f));
   const showSales = isSuperAdmin || hasPermission(user, 'sales');
+  const showPayables = isSuperAdmin || hasPermission(user, 'payables');
   const visibleSalesSubItems = isSuperAdmin
     ? salesSubItems
     : salesSubItems.filter(i => can(user, 'sales', i.permAction));
@@ -204,18 +207,18 @@ const Sidebar = ({ isOpen, toggle }) => {
   /* ── sections ── */
   const badgeText = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n));
   const withBadge = (i) => {
-    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.dashboard : i.to === '/sales' ? pending.sales : i.to === '/deliveries' ? pending.deliveries : i.to === '/procurement' ? pending.procurement : i.to === '/loans-benefits' ? pending.cashAdvances : i.to === '/sales/journal' ? pending.journal : i.to === '/warehouse-inventory' ? whInvPending : 0;
+    const n = i.to === '/leave' ? pending.leave : i.to === '/payroll-runs' ? pending.runs : i.to === '/dashboard' ? pending.dashboard : i.to === '/sales' ? pending.sales : i.to === '/deliveries' ? pending.deliveries : i.to === '/procurement' ? pending.procurement : i.to === '/loans-benefits' ? pending.cashAdvances : i.to === '/sales/journal' ? pending.journal : i.to === '/warehouse-inventory' ? whInvPending : i.to === '/payables' ? payablesDue.count : 0;
     return n > 0 ? { ...i, badge: { text: badgeText(n), tone: 'orange' } } : i;
   };
 
-  const groupCount = (k) => (k === 'payroll' ? pending.payroll + pending.cashAdvances : k === 'general' ? pending.dashboard + pending.procurement + whInvPending : k === 'sales' ? pending.sales + pending.journal : k === 'deliveries' ? pending.deliveries : 0);
+  const groupCount = (k) => (k === 'payroll' ? pending.payroll + pending.cashAdvances + payablesDue.count : k === 'general' ? pending.dashboard + pending.procurement + whInvPending : k === 'sales' ? pending.sales + pending.journal : k === 'deliveries' ? pending.deliveries : 0);
 
   const q = query.trim().toLowerCase();
   const sections = [
     { key: 'general', label: 'General', short: 'Gen', items: mainMenuItems.map(withBadge) },
     { key: 'sales', label: 'Sales', short: 'Sal', items: showSales ? visibleSalesSubItems.map(withBadge) : [] },
     { key: 'deliveries', label: 'Deliveries', short: 'Del', items: showDeliveries ? visibleDeliveriesSubItems.map(withBadge) : [] },
-    { key: 'payroll', label: 'Payroll', short: 'Pay', items: showPayroll ? [...visiblePayrollSubItems.filter(i => !i.bir).map(withBadge), ...(visiblePayrollSubItems.some(i => i.bir) ? [{ label: 'BIR Reports', icon: FileSpreadsheet, groupKey: 'bir', children: visiblePayrollSubItems.filter(i => i.bir) }] : [])] : [] },
+    { key: 'payroll', label: 'Payroll', short: 'Pay', items: [...(showPayroll ? visiblePayrollSubItems.filter(i => !i.bir).map(withBadge) : []), ...(showPayables ? [{ to: '/payables', label: 'Payables & Due Dates', icon: Receipt }].map(withBadge) : []), ...(showPayroll && visiblePayrollSubItems.some(i => i.bir) ? [{ label: 'BIR Reports', icon: FileSpreadsheet, groupKey: 'bir', children: visiblePayrollSubItems.filter(i => i.bir) }] : [])] },
     { key: 'data', label: 'Data Entry', short: 'Data', items: showDataEntry ? visibleDataEntryItems : [] },
     { key: 'admin', label: 'Admin', short: 'Adm', items: isSuperAdmin ? [{ to: '/users', label: 'User Management', icon: UserPlus }] : [] },
   ]

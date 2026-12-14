@@ -9,6 +9,7 @@ import PayTypeManagement from './features/payroll/pages/PayTypeManagement';
 import LeaveManagement from './features/payroll/pages/LeaveManagement';
 import TaxStatutoryManagement from './features/payroll/pages/TaxStatutoryManagement.jsx';
 import YearEndManagement from './features/payroll/pages/YearEndManagement.jsx';
+import PayablesPage from './features/payables/pages/PayablesPage.jsx';
 import PayrollRunManagement from './features/payroll/pages/PayrollRunManagement.jsx';
 import { Bir1601cPage, Bir1604cPage, BirSalaryMonitoringPage, BirWithholdingPage, Bir2550qPage } from './features/bir';
 import SidebarRoute from './app/SidebarRoute';
@@ -60,6 +61,7 @@ const HomeRedirect = () => {
     { to: '/branches', ok: allowed('branches') },
     { to: '/products', ok: allowed('products') },
     { to: '/supplier', ok: allowed('supplier') },
+    { to: '/payables', ok: allowed('payables') },
     { to: '/users', ok: isSuperAdmin },
   ];
 
@@ -379,6 +381,15 @@ function App() {
                 </ProtectedRoute>
               } />
 
+              <Route path="/payables" element={
+                <ProtectedRoute>
+                  <PermissionRoute feature="payables">
+                    <Layout>
+                      <PayablesPage />
+                    </Layout>
+                  </PermissionRoute>
+                </ProtectedRoute>
+              } />
               {/* Redirect root to the first page in the user's sidebar */}
               <Route path="/" element={<HomeRedirect />} />
 

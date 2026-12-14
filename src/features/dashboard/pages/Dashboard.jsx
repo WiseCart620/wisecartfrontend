@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import usePendingCounts, { setInsightCount } from '../../../shared/hooks/usePendingCounts';
+import usePayablesDue from '../../../shared/hooks/usePayablesDue';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../../services/api';
 import {
@@ -38,6 +39,7 @@ const extractObject = (res) =>
 
 const Dashboard = () => {
   const pendingCounts = usePendingCounts();
+  const payablesDue = usePayablesDue();
   const goPending = useNavigate();
   const [stats, setStats] = useState({
     totalSales: 0,
@@ -345,7 +347,7 @@ const Dashboard = () => {
 
   useEffect(() => { setInsightCount((businessInsights || []).length); }, [businessInsights]);
 
-  const totalAlerts = alerts.filter(a => !a.isResolved).length + pendingCounts.payroll;
+  const totalAlerts = alerts.filter(a => !a.isResolved).length + pendingCounts.payroll + payablesDue.count;
   const periodQuery = () => {
     const p = new URLSearchParams();
     if (performanceView !== 'overall') p.set('year', performanceYear);
@@ -557,7 +559,7 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <DashboardHeader pendingCount={pendingCounts.alerts + pendingCounts.payroll}
+            <DashboardHeader pendingCount={pendingCounts.alerts + pendingCounts.payroll + payablesDue.count}
               showInsights={showInsights}
               setShowInsights={setShowInsights}
               businessInsights={businessInsights}
@@ -1266,7 +1268,7 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
-        <AlertManagement pending={pendingCounts} onGo={goPending}
+        <AlertManagement pending={{ ...pendingCounts, payables: payablesDue.count, payablesItems: payablesDue.items }} onGo={goPending}
           showNotifications={showNotifications}
           setShowNotifications={setShowNotifications}
           alerts={alerts}

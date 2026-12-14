@@ -19,28 +19,29 @@ const StatCard = ({ label, value }) => (
 );
 
 
-const MONTH_FULL = {
-  Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June',
-  Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December',
-};
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dayStr = (n) => String(Number(n ?? 0));
 
-const parseFormula = (formula = '') => {
-  const left = formula.split(' = ₱')[0];
-  if (!left || left === 'No duty days') return [];
-  return left.split(' + ').map(part => {
-    const m = part.match(/^(\w{3}) ₱([\d.]+)(?: \((\d+)\/(\d+) days\))?$/);
-    if (!m) return null;
-    return {
-      month: MONTH_FULL[m[1]] || m[1],
-      amount: Number(m[2]),
-      worked: m[3] ? Number(m[3]) : null,
-      total: m[4] ? Number(m[4]) : null,
-    };
-  }).filter(Boolean);
-};
+const WhyTip = ({ text }) => (
+  <span className="relative group inline-flex ml-1.5 align-middle">
+    <Info size={13} className="text-gray-400 group-hover:text-orange-600 cursor-help" />
+    <span className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 z-30 hidden group-hover:block w-64 rounded-md bg-gray-900 text-white text-xs font-normal normal-case leading-snug p-2.5 shadow-lg">
+      {text}
+    </span>
+  </span>
+);
 
-const BreakdownPanel = ({ item }) => {
-  const rows = parseFormula(item.formula);
+const BreakdownPanel = ({ item, fullMonth = false, onToggleFull, canToggle = false, monthName = '' }) => {
+  const [months, setMonths] = useState(null);
+  useEffect(() => {
+    let off = false;
+    api.get(`/payroll/thirteenth-month/${item.id}/breakdown`)
+      .then(r => { if (!off) setMonths(r.success ? (r.data || []) : []); })
+      .catch(() => { if (!off) setMonths([]); });
+    return () => { off = true; };
+  }, [item.id, item.totalBasicEarned]);
+
+  const rows = (months || []).filter(m => m.dutyDays > 0);
   const countsToToday = item.employeeStatus === 'ACTIVE' && item.year === new Date().getFullYear();
 
   return (
@@ -50,40 +51,54 @@ const BreakdownPanel = ({ item }) => {
         <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">
           Basic pay earned per month · {item.year}
         </div>
-        {rows.length === 0 ? (
+        {months === null ? (
+          <div className="text-sm text-gray-500">Loading...</div>
+        ) : rows.length === 0 ? (
           <div className="text-sm text-gray-500">No duty days recorded for this year.</div>
         ) : (
-          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <div className="isolate bg-white border border-gray-200 rounded-lg">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-xs uppercase text-gray-500">
+              <thead className="bg-gray-50 text-xs uppercase text-gray-500 !static !z-0 [&_th]:!static [&_th]:!z-0">
                 <tr>
-                  <th className="px-4 py-2 text-left font-medium">Month</th>
+                  <th className="px-4 py-2 text-left font-medium rounded-tl-lg">Month</th>
                   <th className="px-4 py-2 text-left font-medium">Days counted</th>
-                  <th className="px-4 py-2 text-right font-medium">Amount</th>
+                  <th className="px-4 py-2 text-right font-medium rounded-tr-lg">Amount</th>
                 </tr>
               </thead>
               <tbody className="[&>tr>td]:border-t [&>tr>td]:border-gray-100">
-                {rows.map(r => (
-                  <tr key={r.month}>
-                    <td className="px-4 py-2 text-gray-900">{r.month}</td>
-                    <td className="px-4 py-2">
-                      {r.worked == null ? (
-                        <span className="text-gray-500">Full month</span>
-                      ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-medium">
-                          {r.worked} of {r.total} working days
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-4 py-2 text-right tabular-nums text-gray-900">{money(r.amount)}</td>
-                  </tr>
-                ))}
+                {rows.map(r => {
+                  const full = Number(r.paidDays) === r.workDays;
+                  const unpaid = Number(r.unpaidLeave) || 0;
+                  const tip = `${dayStr(r.paidDays)} of ${r.workDays} working days (Mon to Fri) counted in ${MONTHS[r.month - 1]}. ` + (r.note || 'Full month.');
+                  return (
+                    <tr key={r.month}>
+                      <td className="px-4 py-2 text-gray-900">{MONTHS[r.month - 1]}</td>
+                      <td className="px-4 py-2">
+                        {full ? (
+                          <span className="text-gray-500">Full month</span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-medium">
+                            {dayStr(r.paidDays)} of {r.workDays} working days
+                          </span>
+                        )}
+                        {unpaid > 0 && (
+                          <span className="ml-2 text-xs text-red-600">-{dayStr(unpaid)} leave w/o pay</span>
+                        )}
+                        <WhyTip text={tip} />
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums text-gray-900">{money(r.base)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
+        <p className="text-xs text-gray-500 mt-2">
+          13th month = total basic salary earned in the year / 12. Days on leave with pay are counted. Days on leave without pay are not.
+        </p>
         {countsToToday && (
-          <p className="text-xs text-gray-500 mt-2">The current month is counted up to today and updates automatically.</p>
+          <p className="text-xs text-gray-500 mt-1">{fullMonth ? 'The current month is counted in full, up to its last working day.' : 'The current month is counted up to today and updates automatically.'}</p>
         )}
       </div>
 
@@ -132,7 +147,6 @@ const BreakdownPanel = ({ item }) => {
     </div>
   );
 };
-
 const ThirteenthMonthTab = ({ canManage }) => {
   const [year, setYear] = useState(thisYear);
   const [items, setItems] = useState([]);
@@ -143,6 +157,7 @@ const ThirteenthMonthTab = ({ canManage }) => {
   const [expanded, setExpanded] = useState(() => new Set());
   const [photos, setPhotos] = useState({});
   const [showInfo, setShowInfo] = useState(false);
+  const [fullMonthIds, setFullMonthIds] = useState(() => new Set());
   const [slot, setSlot] = useState(null);
   useEffect(() => { setSlot(document.getElementById('yearend-filters')); }, []);
   useEffect(() => {
@@ -161,6 +176,10 @@ const ThirteenthMonthTab = ({ canManage }) => {
     try {
       const res = await api.get(`/payroll/thirteenth-month/year/${year}`);
       setItems(res.success ? res.data || [] : []);
+      try {
+        const fm = await api.get(`/payroll/thirteenth-month/full-month/year/${year}`);
+        setFullMonthIds(new Set(fm.success ? fm.data || [] : []));
+      } catch (e2) { setFullMonthIds(new Set()); }
     } catch (e) {
       toast.error('Failed to load 13th month records');
     } finally {
@@ -192,6 +211,49 @@ const ThirteenthMonthTab = ({ canManage }) => {
 
   const eligibleItems = items.filter(i => i.eligible && i.id);
   const allIncluded = eligibleItems.length > 0 && eligibleItems.every(i => i.isEnabled);
+
+  const monthNow = new Date();
+  const monthName = monthNow.toLocaleString('en-US', { month: 'long' });
+  const isThisYear = year === monthNow.getFullYear();
+  const activeEligible = eligibleItems.filter(i => i.employeeStatus === 'ACTIVE');
+  const allFull = activeEligible.length > 0 && activeEligible.every(i => fullMonthIds.has(i.employeeId));
+
+  const refreshItems = async () => {
+    const res = await api.get(`/payroll/thirteenth-month/year/${year}`);
+    if (res.success) setItems(res.data || []);
+  };
+
+  const toggleFullMonth = async (i) => {
+    if (!canManage) return;
+    try {
+      await api.patch(`/payroll/thirteenth-month/full-month?employeeId=${i.employeeId}&year=${year}`);
+      setFullMonthIds(prev => {
+        const n = new Set(prev);
+        n.has(i.employeeId) ? n.delete(i.employeeId) : n.add(i.employeeId);
+        return n;
+      });
+      await refreshItems();
+    } catch (err) {
+      toast.error(err.message || 'Failed to update');
+    }
+  };
+
+  const setAllFull = async (target) => {
+    const pending = activeEligible.filter(i => fullMonthIds.has(i.employeeId) !== target);
+    if (pending.length === 0) return;
+    setBusy(true);
+    try {
+      for (const i of pending) {
+        await api.patch(`/payroll/thirteenth-month/full-month?employeeId=${i.employeeId}&year=${year}`);
+      }
+      toast.success(target ? `Full ${monthName} used for all active employees` : `${monthName} counted up to today again`);
+    } catch (err) {
+      toast.error(err.message || 'Failed to update');
+    } finally {
+      setBusy(false);
+      load();
+    }
+  };
 
   const setAll = async (target) => {
     const pending = eligibleItems.filter(i => !!i.isEnabled !== target);
@@ -286,6 +348,14 @@ const ThirteenthMonthTab = ({ canManage }) => {
               onChange={(e) => setAll(e.target.checked)} />
             Include in payroll
           </label>
+          {isThisYear && (
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer ml-6">
+              <input type="checkbox" checked={allFull}
+                disabled={!canManage || busy || activeEligible.length === 0}
+                onChange={(e) => setAllFull(e.target.checked)} />
+              Use the full working days of {monthName} for all active employees
+            </label>
+          )}
         </div>
         <div className="overflow-auto w-full tbl-scroll">
           <table className="w-full min-w-[900px]">
@@ -341,7 +411,8 @@ const ThirteenthMonthTab = ({ canManage }) => {
                     {expanded.has(k) && i.eligible && (
                       <tr className="bg-orange-50">
                         <td colSpan="7" className="px-4 py-4 pl-12">
-                          <BreakdownPanel item={i} />
+                          <BreakdownPanel item={i} fullMonth={fullMonthIds.has(i.employeeId)} onToggleFull={() => toggleFullMonth(i)}
+                            canToggle={canManage && isThisYear && i.employeeStatus === 'ACTIVE'} monthName={monthName} />
                         </td>
                       </tr>
                     )}

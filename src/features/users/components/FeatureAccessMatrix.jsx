@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { ChevronRight, LayoutDashboard, Bell, ShoppingCart, Truck, Boxes, ClipboardList, FileText, MapPin, Building2, Package, Store } from 'lucide-react';
+import { ChevronRight, LayoutDashboard, Bell, ShoppingCart, Truck, Boxes, ClipboardList, FileText, MapPin, Building2, Package, Store, Receipt } from 'lucide-react';
 
 const ICONS = {
   dashboard: LayoutDashboard, alerts: Bell, sales: ShoppingCart, deliveries: Truck,
   warehouse_inventory: Boxes, inventory: ClipboardList, procurement: FileText,
-  warehouse: MapPin, branches: Building2, products: Package, supplier: Store,
+  warehouse: MapPin, branches: Building2, products: Package, supplier: Store, payables: Receipt,
 };
 
 // Page buttons per module. "needs" = the module action that opens that page.

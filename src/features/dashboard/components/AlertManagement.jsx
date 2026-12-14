@@ -597,7 +597,7 @@ const AlertManagement = ({ pending = { leave: 0, runs: 0 }, onGo = () => {},
           )}
         </div>
 
-        {(pending.leave > 0 || pending.runs > 0) && (
+        {(pending.leave > 0 || pending.runs > 0 || pending.payables > 0) && (
         <div className="px-5 py-2.5 bg-orange-50 border-b border-orange-100 flex flex-wrap items-center gap-3 flex-shrink-0">
           <span className="text-[11px] font-semibold text-orange-800 uppercase tracking-wide">Needs your action</span>
           {pending.leave > 0 && (
@@ -610,6 +610,13 @@ const AlertManagement = ({ pending = { leave: 0, runs: 0 }, onGo = () => {},
             <button onClick={() => { if (typeof setShowNotifications === 'function') setShowNotifications(false); onGo('/payroll-runs'); }}
               className="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-[12px] text-orange-800 hover:bg-orange-100">
               {pending.runs} payroll run{pending.runs > 1 ? 's' : ''} awaiting action
+            </button>
+          )}
+          {pending.payables > 0 && (
+            <button onClick={() => { if (typeof setShowNotifications === 'function') setShowNotifications(false); onGo('/payables'); }}
+              title={(pending.payablesItems || []).slice(0, 10).map(p => `${p.payableName}: ${p.daysLeft < 0 ? Math.abs(p.daysLeft) + ' day(s) overdue' : p.daysLeft === 0 ? 'due today' : 'in ' + p.daysLeft + ' day(s)'}`).join('\n')}
+              className="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-[12px] text-orange-800 hover:bg-orange-100">
+              {pending.payables} payable{pending.payables > 1 ? 's' : ''} due soon or overdue
             </button>
           )}
         </div>
