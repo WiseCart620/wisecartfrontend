@@ -14,6 +14,7 @@ const FREQ = { MONTHLY: 'Every month', QUARTERLY: 'Every quarter', YEARLY: 'Ever
 const EMPTY = {
   payableName: '', frequency: 'MONTHLY', nextDueDate: '', lastDayOfMonth: false,
   amount: '', remindDaysBefore: '5', payVia: '', notes: '', active: true,
+  dueRule: 'DAY', endDate: '', dueNote: '', amountNote: '',
 };
 const STATUS = {
   OVERDUE: ['Overdue', 'bg-red-100 text-red-700'],
@@ -73,7 +74,8 @@ const PayablesInner = () => {
     setEditing(p);
     setForm({
       payableName: p.payableName, frequency: p.frequency, nextDueDate: p.nextDueDate || '',
-      lastDayOfMonth: !!p.lastDayOfMonth, amount: p.amount ?? '', remindDaysBefore: String(p.remindDaysBefore ?? 5),
+      dueRule: p.dueRule || (p.lastDayOfMonth ? 'LAST_DAY' : 'DAY'), endDate: p.endDate || '',
+      dueNote: p.dueNote || '', amountNote: p.amountNote || '', amount: p.amount ?? '', remindDaysBefore: String(p.remindDaysBefore ?? 5),
       payVia: p.payVia || '', notes: p.notes || '', active: p.active !== false,
     });
     setShow(true);
@@ -87,7 +89,11 @@ const PayablesInner = () => {
       payableName: form.payableName.trim(),
       frequency: form.frequency,
       nextDueDate: form.nextDueDate,
-      lastDayOfMonth: form.frequency !== 'ONE_TIME' && !!form.lastDayOfMonth,
+      lastDayOfMonth: form.frequency !== 'ONE_TIME' && form.dueRule === 'LAST_DAY',
+      dueRule: form.frequency === 'ONE_TIME' ? 'DAY' : form.dueRule,
+      endDate: form.endDate || null,
+      dueNote: form.dueNote,
+      amountNote: form.amountNote,
       amount: form.amount === '' ? null : Number(form.amount),
       remindDaysBefore: form.remindDaysBefore === '' ? 5 : Number(form.remindDaysBefore),
       payVia: form.payVia,
@@ -176,13 +182,15 @@ const PayablesInner = () => {
                 return (
                   <tr key={p.id} className={p.status === 'INACTIVE' ? 'text-gray-400' : ''}>
                     <td className="px-4 py-3 font-medium text-gray-900">{p.payableName}</td>
-                    <td className="px-4 py-3">{FREQ[p.frequency] || p.frequency}{p.lastDayOfMonth ? ' (last day)' : ''}</td>
+                    <td className="px-4 py-3">{FREQ[p.frequency] || p.frequency}{p.dueRule === 'LAST_FRIDAY' ? ' (last Friday)' : p.lastDayOfMonth ? ' (last day)' : ''}
+                      {p.endDate && <div className="text-xs text-gray-500">until {fmtDate(p.endDate)}</div>}</td>
                     <td className="px-4 py-3">
                       <div>{fmtDate(p.nextDueDate)}</div>
                       {p.status !== 'INACTIVE' && <div className="text-xs text-gray-500">{daysText(p)}</div>}
+                      {p.dueNote && <div className="text-xs text-gray-500">{p.dueNote}</div>}
                     </td>
                     <td className="px-4 py-3"><span className={`inline-flex px-2 py-1 rounded-full text-xs font-semibold ${cls}`}>{label}</span></td>
-                    <td className="px-4 py-3 tabular-nums">{p.amount == null ? 'Varies' : money(p.amount)}</td>
+                    <td className="px-4 py-3 tabular-nums">{p.amount == null ? 'Varies' : money(p.amount)}{p.amountNote && <div className="text-xs text-gray-500">{p.amountNote}</div>}</td>
                     <td className="px-4 py-3 max-w-[280px]">
                       <div className="truncate" title={p.payVia || ''}>{p.payVia || '-'}</div>
                       {p.notes && <div className="text-xs text-gray-500 truncate" title={p.notes}>{p.notes}</div>}
@@ -224,13 +232,24 @@ const PayablesInner = () => {
               </Field>
             </div>
             {form.frequency !== 'ONE_TIME' && (
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <input type="checkbox" checked={form.lastDayOfMonth}
-                  onChange={(e) => setForm(p => ({ ...p, lastDayOfMonth: e.target.checked }))} />
-                Always due on the last day of the month
-              </label>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Due rule">
+                  <select className={inputCls} value={form.dueRule} onChange={(e) => setForm(p => ({ ...p, dueRule: e.target.value }))}>
+                    <option value="DAY">Same day each period (from the date above)</option>
+                    <option value="LAST_DAY">Last day of the month</option>
+                    <option value="LAST_FRIDAY">Last Friday of the month</option>
+                  </select>
+                </Field>
+                <Field label="Until (optional)">
+                  <input type="date" className={inputCls} value={form.endDate}
+                    onChange={(e) => setForm(p => ({ ...p, endDate: e.target.value }))} />
+                </Field>
+              </div>
             )}
-            <div className="grid grid-cols-2 gap-4">
+            <Field label="Due description (optional)">
+              <input className={inputCls} value={form.dueNote} placeholder="e.g. On/before 5th, Within 10 days after invoice received"
+                onChange={(e) => setForm(p => ({ ...p, dueNote: e.target.value }))} />
+            </Field>            <div className="grid grid-cols-2 gap-4">
               <Field label="Amount (blank = varies)">
                 <MoneyInput className={inputCls} value={form.amount} placeholder="Varies"
                   onChange={(e) => setForm(p => ({ ...p, amount: e.target.value }))} />
@@ -240,6 +259,10 @@ const PayablesInner = () => {
                   onChange={(e) => setForm(p => ({ ...p, remindDaysBefore: e.target.value }))} />
               </Field>
             </div>
+            <Field label="Amount note (optional)">
+              <input className={inputCls} value={form.amountNote} placeholder="e.g. + varies"
+                onChange={(e) => setForm(p => ({ ...p, amountNote: e.target.value }))} />
+            </Field>
             <Field label="Pay via">
               <input className={inputCls} value={form.payVia} placeholder="e.g. UBP bills payment, BDO check (auto debit)"
                 onChange={(e) => setForm(p => ({ ...p, payVia: e.target.value }))} />

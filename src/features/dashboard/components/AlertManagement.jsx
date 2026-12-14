@@ -639,6 +639,44 @@ const AlertManagement = ({ pending = { leave: 0, runs: 0 }, onGo = () => {},
 
         {/* ── Alert list ─────────────────────────────────────────────── */}
         <div className="flex-1 overflow-y-auto bg-white/30">
+          {activeTab === 'active' && (pending.payablesItems || []).length > 0 && (
+            <div className="border-b border-orange-100 bg-orange-50/40">
+              <div className="px-4 pt-3 pb-1.5 text-[11px] font-semibold text-orange-800 uppercase tracking-wide">
+                Payables due ({(pending.payablesItems || []).length})
+              </div>
+              {(pending.payablesItems || []).map(p => {
+                const left = Number(p.daysLeft);
+                const overdue = left < 0;
+                const badge = overdue ? `${Math.abs(left)} day(s) overdue` : left === 0 ? 'Due today' : `Due in ${left} day(s)`;
+                const badgeCls = overdue ? 'bg-red-100 text-red-700' : left === 0 ? 'bg-orange-100 text-orange-800' : 'bg-amber-100 text-amber-800';
+                const dueTxt = p.nextDueDate
+                  ? new Date(p.nextDueDate + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+                  : '';
+                return (
+                  <div key={p.id}
+                    onClick={() => { if (typeof setShowNotifications === 'function') setShowNotifications(false); onGo('/payables'); }}
+                    title="Open Payables & Due Dates"
+                    className={`px-4 py-3 flex items-center gap-3 cursor-pointer border-b border-l-4 border-gray-100 bg-white hover:bg-orange-50 ${overdue ? 'border-l-red-500' : 'border-l-orange-400'}`}>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-gray-900 text-[13px]">{p.payableName}</span>
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeCls}`}>{badge}</span>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-0.5 truncate">
+                        Due {dueTxt}{p.dueNote ? ` (${p.dueNote})` : ''}{p.payVia ? ` · Pay via ${p.payVia}` : ''}
+                      </p>
+                    </div>
+                    <div className="text-right text-xs flex-shrink-0">
+                      <div className="font-semibold text-gray-900">
+                        {p.amount == null ? 'Varies' : Number(p.amount).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' })}
+                      </div>
+                      {p.amountNote && <div className="text-[10px] text-gray-400">{p.amountNote}</div>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {alertsLoading ? (
             <div className="p-6 space-y-3 animate-pulse">
               {[...Array(5)].map((_, i) => (
