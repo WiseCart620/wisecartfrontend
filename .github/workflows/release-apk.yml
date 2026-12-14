@@ -1,0 +1,86 @@
+name: Release Field APK
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    if: contains(github.event.head_commit.message, '[apk]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+
+      - name: Raise build number and write field-version.json
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          node -e "
+          const fs = require('fs');
+          const f = 'src/features/field/pages/FieldApp.jsx';
+          let s = fs.readFileSync(f, 'utf8');
+          const m = s.match(/const APP_BUILD = (\d+);/);
+          if (!m) throw new Error('APP_BUILD line not found');
+          let published = Number(m[1]);
+          try { published = Math.max(published, JSON.parse(fs.readFileSync('public/app/field-version.json', 'utf8')).build || 0); } catch (e) {}
+          const next = published + 1;
+          s = s.replace(m[0], 'const APP_BUILD = ' + next + ';');
+          fs.writeFileSync(f, s);
+
+          const g = 'android/app/build.gradle';
+          let b = fs.readFileSync(g, 'utf8');
+          b = b.replace(/versionCode \d+/, 'versionCode ' + next);
+          b = b.replace(/versionName \"[^\"]*\"/, 'versionName \"1.' + (next - 9) + '\"');
+          fs.writeFileSync(g, b);
+
+          const first = (process.env.COMMIT_MSG || '').split('\n')[0].replace('[apk]', '').trim();
+          const v = {
+            url: 'https://erp.wisecart.ph/app/wisecart-field.apk',
+            build: next,
+            force: false,
+            notes: first || ('Update build ' + next)
+          };
+          fs.writeFileSync('public/app/field-version.json', JSON.stringify(v, null, 2) + '\n');
+          console.log('New build', next);
+          "
+
+      - name: Restore signing key
+        run: |
+          mkdir -p ~/.android
+          echo "${{ secrets.DEBUG_KEYSTORE_B64 }}" | base64 -d > ~/.android/debug.keystore
+
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Copy APK into the website
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk public/app/wisecart-field.apk
+
+      - name: Commit release files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add src/features/field/pages/FieldApp.jsx android/app/build.gradle public/app/field-version.json public/app/wisecart-field.apk
+          git commit -m "chore: release field APK build"
+          git pull --rebase
+          git push
