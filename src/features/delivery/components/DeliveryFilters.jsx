@@ -13,7 +13,7 @@ const DeliveryFilters = ({
   branches = [],
   warehouses = [],
   products = [],
-  statusOptions = ['PREPARING', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED', 'PENDING', 'RETURNED']
+  statusOptions = ['PREPARING', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED']
 }) => {
   const companyOptions = companies.map(c => ({ id: c.id, name: c.companyName }));
   const branchOptions = branches.map(b => ({ id: b.id, name: `${b.branchName} (${b.branchCode})` }));
