@@ -1,6 +1,6 @@
 {
-    "url":  "https://erp.wisecart.ph/app/wisecart-field.apk",
-    "build":  10,
-    "force":  false,
-    "notes":  "Popup test: build 10"
+  "url": "https://erp.wisecart.ph/app/wisecart-field.apk",
+  "build": 11,
+  "force": false,
+  "notes": "Time out now records your location"
 }

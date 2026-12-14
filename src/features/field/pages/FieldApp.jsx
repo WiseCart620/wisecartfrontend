@@ -29,7 +29,7 @@ import HistoryScreen from '../components/HistoryScreen';
 
 // ---- app update check (native app only). release-apk.ps1 raises APP_BUILD and writes field-version.json
 // Keep this line exactly as written: the release script matches "const APP_BUILD = <number>;" in this file.
-const APP_BUILD = 10;
+const APP_BUILD = 11;
 const checkAppUpdate = () => checkAppUpdateFor(APP_BUILD);
 
 const EMPTY = { place: '', purpose: '', validatedBy: '' };
