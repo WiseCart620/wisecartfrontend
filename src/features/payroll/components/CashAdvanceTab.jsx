@@ -11,7 +11,12 @@ import usePagination from '../hooks/usePagination';
 import { ActionPopover } from './RowMenu';
 
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };
-const SCHEDULE_LABEL = { SPLIT: 'Split (15th & 30th)', FIRST_CUTOFF: '15th only', SECOND_CUTOFF: '30th only' };
+const SCHEDULE_LABEL = {
+  SPLIT: 'Split across cutoffs (15th and 30th)',
+  FIRST_CUTOFF: '15th cutoff only',
+  SECOND_CUTOFF: '30th cutoff only',
+  ONE_TIME: 'One-time (single date)',
+};
 const EMPTY = {
   employeeId: '', amount: '', purpose: '', advanceType: 'ONE_TIME',
   dateReleased: today(), startTerm: '', endTerm: '', deductionSchedule: 'SPLIT',
@@ -186,7 +191,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         : ((!special && form.startTerm) || form.dateReleased);
       const end = recurring
         ? (form.endTerm || OPEN_END)
-        : ((!special && form.endTerm) || start);
+        : ((!special && form.deductionSchedule !== 'ONE_TIME' && form.endTerm) || start);
       const months = 1;
       const body = {
         employeeId: Number(form.employeeId),
@@ -200,7 +205,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         dateReleased: recurring ? null : form.dateReleased,
         startTerm: start,
         endTerm: end,
-        deductionSchedule: recurring && !special ? form.deductionSchedule : 'SPLIT',
+        deductionSchedule: special ? 'SPLIT' : form.deductionSchedule,
         docReferrence: docPath ?? (editing ? editing.docReference || null : null),
       };
       const res = editing
@@ -285,11 +290,13 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
   const amountNote = (i) => {
     const n = (i.overrides || []).length;
     if (i.specialOnly) return `open balance · ${n} special deduction${n === 1 ? '' : 's'}`;
-    const base = i.advanceType === 'RECURRING' ? 'per month' : 'within 1 month';
-    const per = i.advanceType !== 'RECURRING' || i.deductionSchedule === 'SPLIT'
-      ? `${money(Number(i.amount || 0) / 2)} per cutoff`
-      : `${money(i.amount)} on ${SCHEDULE_LABEL[i.deductionSchedule]}`;
-    return `${base} · ${per}${n ? ` · ${n} special` : ''}`;
+    const sch = i.deductionSchedule || 'SPLIT';
+    const per = sch === 'SPLIT'
+      ? `${money(Number(i.amount || 0) / 2)} per cutoff · within 1 month`
+      : sch === 'ONE_TIME'
+        ? `${money(i.amount)} on ${fmtShort(i.startTerm)}`
+        : `${money(i.amount)} on the ${sch === 'FIRST_CUTOFF' ? '15th' : '30th'} cutoff`;
+    return `${per}${n ? ` · ${n} special` : ''}`;
   };
 
   return (
@@ -462,9 +469,13 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                   <p className="text-xs text-gray-500 mt-1">
                     {special
                       ? 'Deducted only on the special deduction dates below.'
-                      : recurring
-                        ? 'Deducted every month based on the schedule below.'
-                        : 'Deducted within 1 month, split across both cutoffs.'}
+                      : form.deductionSchedule === 'ONE_TIME'
+                        ? 'Deducted in full on the deduction date.'
+                        : form.deductionSchedule === 'FIRST_CUTOFF'
+                          ? 'Deducted in full on the 15th cutoff.'
+                          : form.deductionSchedule === 'SECOND_CUTOFF'
+                            ? 'Deducted in full on the 30th cutoff.'
+                            : 'Deducted within 1 month, split across both cutoffs.'}
                   </p>
                 </Field>
                 {!recurring && (
@@ -482,28 +493,27 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                   Deduction Terms
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {recurring && (
-                    <Field label="Deduction Schedule" required className="md:col-span-2">
-                      <SearchableSelect
-                        typeable={false}
-                        value={form.deductionSchedule}
-                        options={Object.entries(SCHEDULE_LABEL).map(([value, label]) => ({ value, label }))}
-                        onChange={(v) => update({ deductionSchedule: v || 'SPLIT' })}
-                      />
+                  <Field label="Deduction Schedule" required className="md:col-span-2">
+                    <SearchableSelect
+                      typeable={false}
+                      value={form.deductionSchedule}
+                      options={Object.entries(SCHEDULE_LABEL).map(([value, label]) => ({ value, label }))}
+                      onChange={(v) => update({
+                        deductionSchedule: v || 'SPLIT',
+                        endTerm: v === 'ONE_TIME' ? '' : form.endTerm,
+                      })}
+                    />
+                  </Field>
+                  <Field label={form.deductionSchedule === 'ONE_TIME' ? 'Deduction Date (optional)' : 'Start Date (optional)'}>
+                    <input type="date" className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
+                    <p className="text-xs text-gray-500 mt-1">Leave blank to use the date released.</p>
+                  </Field>
+                  {form.deductionSchedule !== 'ONE_TIME' && (
+                    <Field label="End Date (optional)">
+                      <input type="date" className={inputCls} value={form.endTerm} onChange={set('endTerm')} />
+                      <p className="text-xs text-gray-500 mt-1">Leave blank to end on the start date.</p>
                     </Field>
                   )}
-                  <Field label="Start Date (optional)">
-                    <input type="date" className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
-                    <p className="text-xs text-gray-500 mt-1">
-                      {recurring ? 'Leave blank to start on the next payroll run.' : 'Leave blank to use the date released.'}
-                    </p>
-                  </Field>
-                  <Field label="End Date (optional)">
-                    <input type="date" className={inputCls} value={form.endTerm} onChange={set('endTerm')} />
-                    <p className="text-xs text-gray-500 mt-1">
-                      {recurring ? 'Leave blank to keep deducting.' : 'Leave blank to end on the start date.'}
-                    </p>
-                  </Field>
                 </div>
               </div>
             )}
@@ -601,8 +611,8 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 <Detail label="Deduction">
                   {v.specialOnly ? 'Special deductions only (open balance)' : money(v.amortization)}
                 </Detail>
-                {v.advanceType === 'RECURRING' && (
-                  <Detail label="Deduction Schedule">{SCHEDULE_LABEL[v.deductionSchedule]}</Detail>
+                {!v.specialOnly && (
+                  <Detail label="Deduction Schedule">{SCHEDULE_LABEL[v.deductionSchedule || 'SPLIT']}</Detail>
                 )}
                 <Detail label="Approved By">{v.approvedBy}</Detail>
                 <Detail label="Document">
