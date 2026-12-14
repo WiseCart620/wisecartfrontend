@@ -19,7 +19,7 @@ const agencyLabel = (n) => {
 const StatutoryContributionsTab = ({ canDelete }) => {
   const { user } = useAuth();
   const canEdit = can(user, 'payroll', 'statutory');
-  const payPeriod = today();
+  const [payPeriod, setPayPeriod] = useState(today());
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState(() => new Set());
@@ -227,6 +227,10 @@ const StatutoryContributionsTab = ({ canDelete }) => {
               options={agencyOptions.map(a => ({ value: a, label: a }))}
               onChange={(v) => setAgencyFilter(v || 'ALL')}
             />
+          </Field>
+
+          <Field label="Pay period">
+            <input type="date" value={payPeriod} onChange={(e) => e.target.value && setPayPeriod(e.target.value)} className={inputCls} />
           </Field>
 
           <div className="contents">
