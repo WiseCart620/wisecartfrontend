@@ -44,10 +44,11 @@ const EditModal = ({ payslipId, onClose, onSaved }) => {
 
   const save = async () => {
     try {
-      await api.put(`/payroll/payslips/${payslipId}/adjust`, {
+      const r = await api.put(`/payroll/payslips/${payslipId}/adjust`, {
         earnings: Object.entries(earn).map(([id, amount]) => ({ id: Number(id), amount: Number(amount) })),
         deductions: Object.entries(ded).map(([id, amount]) => ({ id: Number(id), amount: Number(amount) })),
       });
+      if (r && r.success === false) { toast.error(r.message || r.error || 'Failed to save'); return; }
       toast.success('Payslip updated');
       onSaved();
     } catch (e) { toast.error(e.message || 'Failed to save'); }
