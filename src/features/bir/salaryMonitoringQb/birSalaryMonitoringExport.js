@@ -81,6 +81,8 @@ const buildRunSheet = (wb, run, used) => {
 
   // Debit / Credit summary for QuickBooks
   const T = (k) => `${letter[k]}${t}`;
+  const negRng = (k) => `SUMIF(${letter[k]}2:${letter[k]}${Math.max(last, 2)},"<0")`;
+  const hasNegLoan = rows.some((x) => r2(x.sssSal) < 0 || r2(x.sssCal) < 0);
   const hdr = t + 3;
   ws.getCell(hdr, 4).value = 'Debit'; ws.getCell(hdr, 5).value = 'Credit';
   [3, 4, 5].forEach((c) => styleCell(ws.getCell(hdr, c), { font: 'Calibri', size: 11, bold: true, align: 'center', border: THIN_BOX }));
@@ -88,12 +90,13 @@ const buildRunSheet = (wb, run, used) => {
     ['Basic', 'D', `${T('basic')}+${T('ot')}-${T('absUnder')}`],
     ['De Minimis', 'D', T('deMinimis')],
     ['Refunds', 'D', T('reimb')],
+    ...(hasNegLoan ? [['SSS Loan (negative)', 'D', `-(${negRng('sssSal')}+${negRng('sssCal')})`]] : []),
     ...(has13 ? [['13th Month', 'D', T('thirteenth')]] : []),
     ['SSS', 'C', T('sss')],
     ['PHIC', 'C', T('phic')],
     ['HDMF', 'C', T('hdmf')],
     ['HMO', 'C', T('hmo')],
-    ['SSS Loan', 'C', `${T('sssSal')}+${T('sssCal')}`],
+    ['SSS Loan', 'C', hasNegLoan ? `${T('sssSal')}+${T('sssCal')}-${negRng('sssSal')}-${negRng('sssCal')}` : `${T('sssSal')}+${T('sssCal')}`],
     ['HDMF Loan', 'C', `${T('hdmfCal')}+${T('hdmfMpl')}`],
     ...(hasOther ? [['Other Deductions', 'C', T('otherDed')]] : []),
     ['Withholding Tax', 'C', T('wht')],

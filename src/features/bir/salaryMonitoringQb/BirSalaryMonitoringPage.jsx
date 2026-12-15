@@ -50,16 +50,20 @@ const buildRunTable = (run) => {
   ded.forEach((c, j) => { T[c.k] = body.reduce((a, r) => a + r.d[j], 0); });
   T.net = body.reduce((a, r) => a + r.net, 0);
   const g = (k) => T[k] || 0;
+  const iSal = ded.findIndex((c) => c.k === 'sssSal');
+  const iCal = ded.findIndex((c) => c.k === 'sssCal');
+  const negLoan = body.reduce((a, r) => a + Math.min(0, r.d[iSal]) + Math.min(0, r.d[iCal]), 0);
   const lines = [
     ['Basic', 'D', g('basic') + g('ot') - g('absUnder')],
     ['De Minimis', 'D', g('deMinimis')],
     ['Refunds', 'D', g('reimb')],
+    ...(negLoan < 0 ? [['SSS Loan (negative)', 'D', -negLoan]] : []),
     ...(has13 ? [['13th Month', 'D', g('thirteenth')]] : []),
     ['SSS', 'C', g('sss')],
     ['PHIC', 'C', g('phic')],
     ['HDMF', 'C', g('hdmf')],
     ['HMO', 'C', g('hmo')],
-    ['SSS Loan', 'C', g('sssSal') + g('sssCal')],
+    ['SSS Loan', 'C', g('sssSal') + g('sssCal') - negLoan],
     ['HDMF Loan', 'C', g('hdmfCal') + g('hdmfMpl')],
     ...(hasOther ? [['Other Deductions', 'C', g('otherDed')]] : []),
     ['Withholding Tax', 'C', g('wht')],
