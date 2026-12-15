@@ -5,8 +5,19 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Edit2, Trash2, Search } from 'lucide-react';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
+import SearchableSelect from './SearchableSelect';
 
 const EMPTY = { employeeId: '', hmoProvider: '', planType: '', employeeShare: '', employerShare: '', effectiveDate: today(), endDate: '' };
+
+const ymd = (d) => String(d || '').slice(0, 10);
+// employee can have an HMO starting on `date`: already hired, and not separated before it
+const eligibleOn = (e, date) => {
+  const hired = ymd(e.hireDate);
+  if (hired && date && String(date) < hired) return false;
+  if (e.status === 'ACTIVE') return true;
+  const off = ymd(e.inactiveDate);
+  return !off || !date || String(date) <= off;
+};
 
 const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
   const [items, setItems] = useState([]);
@@ -15,6 +26,13 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [q, setQ] = useState('');
+  const [allEmps, setAllEmps] = useState(null);
+  useEffect(() => {
+    api.get('/employees').then(r => { if (r.success) setAllEmps(r.data || []); }).catch(() => { });
+  }, []);
+  const empOptions = (allEmps || employees || [])
+    .filter(e => eligibleOn(e, form.effectiveDate) || String(e.employeeId) === String(form.employeeId))
+    .map(e => ({ value: String(e.employeeId), label: e.fullName }));
 
   useEffect(() => { load(); }, []);
 
@@ -147,10 +165,12 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
         <Modal title={editing ? 'Edit HMO' : 'Add HMO'} onClose={() => setShow(false)}>
           <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Employee" required className="md:col-span-2">
-              <select className={inputCls} value={form.employeeId} onChange={set('employeeId')} disabled={!!editing}>
-                <option value="">Select...</option>
-                {employees.map(e => <option key={e.employeeId} value={e.employeeId}>{e.fullName}</option>)}
-              </select>
+              <SearchableSelect
+                placeholder="Select employee..." searchPlaceholder="Search employee..."
+                value={String(form.employeeId || '')}
+                options={empOptions}
+                disabled={!!editing}
+                onChange={(v) => setForm(p => ({ ...p, employeeId: v }))} />
             </Field>
             <Field label="Provider" required><input className={inputCls} value={form.hmoProvider} onChange={set('hmoProvider')} /></Field>
             <Field label="Plan Type"><input className={inputCls} value={form.planType} onChange={set('planType')} /></Field>
