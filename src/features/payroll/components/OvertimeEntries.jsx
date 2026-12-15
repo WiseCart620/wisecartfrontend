@@ -519,7 +519,7 @@ const OvertimeEntries = ({ canEdit }) => {
                 <Modal title={editing ? `Edit entry for ${editing.employeeName}` : 'Add Entry'} onClose={reset}>
                     <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Field label="Employee" required className="md:col-span-2">
-                            <SearchableSelect typeable={false} disabled={!!editing}
+                            <SearchableSelect disabled={!!editing}
                                 placeholder="Select employee..." searchPlaceholder="Search employee..."
                                 value={form.employeeId}
                                 options={employees
