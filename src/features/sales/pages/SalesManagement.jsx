@@ -297,6 +297,7 @@ const SalesManagement = () => {
       registeredName: invoiceReport.registeredName || invoiceReport.soldTo || '',
       tin: invoiceReport.tin || '',
       businessAddress: invoiceReport.businessAddress || '',
+      remarks: (invoiceReport.remarks || '').trim() || null,
       vatableSales, vat, withholdingTax: wht, totalAmountDue,
       transactionType: taxType === 'PT' ? 'Sales Invoice (PT)' : 'Sales Invoice',
       invoiceNumber: invoiceNumber || null,

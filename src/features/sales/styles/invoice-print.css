@@ -898,3 +898,17 @@
     margin-top: -1px !important;
   }
 }
+
+@media print {
+  /* Address always reserves 2 lines, so 1-row and 2-row addresses print identically */
+  #invoice-report .sold-to-addr {
+    display: block !important;
+    min-height: 2.75em !important;
+  }
+  /* Remarks at the bottom-left of the table body (not shifted like the other cells) */
+  #invoice-report table tbody td.remarks-cell {
+    top: 0 !important;
+    vertical-align: bottom !important;
+    text-align: left !important;
+  }
+}

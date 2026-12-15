@@ -19,6 +19,8 @@ const InvoiceReportModal = ({
   storedTotals = null,
 }) => {
   const [preparedBy, setPreparedBy] = React.useState(() => { try { return localStorage.getItem('invoicePreparedBy') || ''; } catch { return ''; } });
+  const remarks = invoiceReport ? (invoiceReport.remarks || '') : '';
+  const setRemarks = (v) => setInvoiceReport({ ...invoiceReport, remarks: v });
   if (!invoiceReport) return null;
 
   const handlePrint = () => {
@@ -185,7 +187,7 @@ const InvoiceReportModal = ({
                 </div>
                 <div className="flex items-start">
                   <span className="font-bold text-gray-900 w-40 shrink-0 text-sm">BUSINESS ADDRESS:</span>
-                  <span className="flex-1 text-black-900 print-visible break-words leading-snug text-[15px]">{invoiceReport.businessAddress || 'N/A'}</span>
+                  <span className="sold-to-addr flex-1 text-black-900 print-visible break-words leading-snug text-[15px]">{invoiceReport.businessAddress || 'N/A'}</span>
                 </div>
               </div>
               <div className="flex items-start sold-to-tin">
@@ -284,7 +286,22 @@ const InvoiceReportModal = ({
                     </td>
                   </tr>
                 ))}
-                <tr className="h-full"><td colSpan={4} /></tr>
+                <tr className="h-full">
+                  <td colSpan={4} className="remarks-cell align-bottom px-4 pb-1">
+                    <div className="print:hidden flex items-start gap-2">
+                      <span className="text-xs font-medium text-gray-700 pt-1">Remarks:</span>
+                      <textarea
+                        rows={2}
+                        value={remarks}
+                        onChange={(e) => setRemarks(e.target.value)}
+                        readOnly={readOnly}
+                        placeholder="Type remarks (printed at the bottom of the table)"
+                        className="flex-1 text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                      />
+                    </div>
+                    <div className="hidden print:block print-visible text-sm whitespace-pre-wrap break-words">{remarks}</div>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -501,6 +518,7 @@ export const profileToReport = (profile) => {
       registeredName: profile.registeredName,
       tin: profile.tin,
       businessAddress: profile.businessAddress,
+      remarks: profile.remarks || '',
       products,
       adjustments: [],
     },

@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Trash2, Ban, ChevronRight, ChevronDown, Search, X, Plus } from 'lucide-react';
+import { Trash2, Ban, ChevronRight, ChevronDown, Search, X, Plus, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, Field, money, today, MoneyInput, Modal } from './Shared';
+import SearchableSelect from './SearchableSelect';
+import { useAuth, can } from '../../../context/AuthContext';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import EmployeeCell, { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
@@ -12,6 +14,13 @@ const STATUS_STYLE = {
   RESERVED: 'bg-sky-100 text-sky-800',
   APPROVED: 'bg-green-100 text-green-800',
   CANCELLED: 'bg-gray-100 text-gray-600',
+};
+
+const inactiveDateOf = (e) => String(e.inactiveDate || e.inactiveSince || e.inactive_date || '').slice(0, 10);
+const eligibleOn = (e, date) => {
+  if (e.status === 'ACTIVE') return true;
+  const d = inactiveDateOf(e);
+  return !d || String(date) <= d;
 };
 
 const ReimbursementTab = ({ employees, canEdit }) => {
@@ -26,6 +35,15 @@ const ReimbursementTab = ({ employees, canEdit }) => {
   const [expandedKey, setExpandedKey] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
   const dir = useEmployeeDirectory();
+  const { user } = useAuth();
+  const canApprove = can(user, 'payroll', 'approve');
+  const [allEmps, setAllEmps] = useState(null);
+  useEffect(() => {
+    api.get('/employees').then(r => { if (r.success) setAllEmps(r.data || []); }).catch(() => { });
+  }, []);
+  const empOptions = (allEmps || employees || [])
+    .filter(e => eligibleOn(e, form.reimbursementDate) || String(e.employeeId) === String(form.employeeId))
+    .map(e => ({ value: String(e.employeeId), label: fullNameOf(e) }));
 
   useEffect(() => { load(); }, []);
 
@@ -70,6 +88,17 @@ const ReimbursementTab = ({ employees, canEdit }) => {
       load();
     } catch (err) {
       toast.error(err.message || 'Failed to delete');
+    }
+  };
+
+  const approveRb = async (ids) => {
+    if (!window.confirm('Approve this reimbursement? Approved reimbursements are included in payroll runs.')) return;
+    try {
+      for (const id of ids) await api.patch(`/payroll/reimbursements/${id}/approve`);
+      toast.success('Approved');
+      load();
+    } catch (err) {
+      toast.error(err.message || 'Failed to approve');
     }
   };
 
@@ -135,11 +164,11 @@ const ReimbursementTab = ({ employees, canEdit }) => {
         <Modal title="Add Reimbursement" maxW="max-w-md" onClose={() => setShowAdd(false)}>
           <form onSubmit={add} className="space-y-4">
             <Field label="Employee" required>
-              <select className={inputCls} value={form.employeeId}
-                onChange={(e) => setForm(p => ({ ...p, employeeId: e.target.value }))}>
-                <option value="">Select...</option>
-                {employees.map(e => <option key={e.employeeId} value={e.employeeId}>{fullNameOf(e)}</option>)}
-              </select>
+              <SearchableSelect
+                placeholder="Select employee..." searchPlaceholder="Search employee..."
+                value={form.employeeId}
+                options={empOptions}
+                onChange={(v) => setForm(p => ({ ...p, employeeId: v }))} />
             </Field>
             <Field label="Date" required>
               <input type="date" className={inputCls} value={form.reimbursementDate}
@@ -271,12 +300,18 @@ const ReimbursementTab = ({ employees, canEdit }) => {
                                   <td className="px-4 py-2 text-gray-600">{r.reason || '—'}</td>
                                   <td className="px-4 py-2">
                                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${STATUS_STYLE[r.status] || ''}`}>
-                                      {r.status}
-                                    </span>
+                                      {r.status === 'PENDING' && r.approvedAt ? 'APPROVED FOR PAYROLL' : r.status}</span>
+                                    {r.status === 'PENDING' && r.approvedBy && <div className="text-[10px] text-gray-500 mt-0.5">by {r.approvedBy}</div>}
                                   </td>
                                   <td className="px-4 py-2 text-right">
                                     {canEdit && r.status === 'PENDING' && (
                                       <div className="flex justify-end gap-1">
+                                        {canApprove && !r.approvedAt && (
+                                          <button onClick={() => approveRb([r.id])} title="Approve"
+                                            className="p-2 text-green-600 hover:bg-green-50 rounded">
+                                            <CheckCircle size={16} />
+                                          </button>
+                                        )}
                                         <button onClick={() => cancelReimbursement(r.id)} title="Cancel"
                                           className="p-2 text-orange-600 hover:bg-orange-50 rounded">
                                           <Ban size={16} />
@@ -304,7 +339,7 @@ const ReimbursementTab = ({ employees, canEdit }) => {
         {!loading && totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
       <p className="text-xs text-gray-500">
-        Reimbursements dated inside a payroll run's period are picked up automatically when the run is created or regenerated (status: RESERVED).
+        Approved reimbursements dated inside a payroll run's period are picked up automatically when the run is created or regenerated (status: RESERVED).
         They become APPROVED only when the payroll run is approved. If the run is rejected, they return to PENDING.
       </p>
     </div>

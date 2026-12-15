@@ -313,3 +313,27 @@
   }
 
 }
+
+@media print {
+  /* Address always reserves 2 lines so everything below stays in place */
+  #delivery-receipt div.text-black-900.break-words.dr-address {
+    min-height: 2.5rem !important;
+  }
+  /* DATE: a little lower and to the left */
+  #delivery-receipt .dr-date {
+    position: relative !important;
+    top: 6px !important;
+    left: -24px !important;
+  }
+  /* TIN: a little lower and to the right */
+  #delivery-receipt .dr-tin {
+    position: relative !important;
+    top: 6px !important;
+    left: 20px !important;
+  }
+  /* Prepared by: to the left */
+  #delivery-receipt .prepared-by-container {
+    position: relative !important;
+    left: -40px !important;
+  }
+}

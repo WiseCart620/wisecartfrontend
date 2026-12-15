@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useLayoutEffect } from 're
 import { Plus, Check, X as XIcon, Ban, Trash2, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
-import { inputCls, today, Field, Modal } from './Shared';
+import { inputCls, today, Field, Modal, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../../../shared/components/Pagination';
@@ -56,7 +56,7 @@ const weekdayList = (from, to) => {
 
 const countsDays = (t) => t.status !== 'REJECTED' && t.status !== 'CANCELLED';
 
-const EMPTY = { employeeId: '', dateFrom: today(), dateTo: today(), reason: '', dateFiled: today(), halfDay: false };
+const EMPTY = { employeeId: '', dateFrom: today(), dateTo: today(), reason: '', dateFiled: today(), halfDay: false, fixedDeduction: '' };
 
 const StatusPill = ({ status }) => {
   const s = STATUS[status];
@@ -254,6 +254,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
   };
 
   const assigned = orderedSel.reduce((s, id) => s + (alloc[id] || 0), 0);
+  const hasUnpaid = leaveOptions.some(o => !o.paid && selIds.includes(o.id) && (alloc[o.id] || 0) > 0);
   const anyError = leaveOptions.filter(o => selIds.includes(o.id)).some(o => errOf(o));
   const canSubmit = orderedSel.length > 0 && !anyError && assigned === formTotalDays && formTotalDays > 0;
 
@@ -271,6 +272,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
         dateFrom: form.dateFrom,
         dateTo: form.dateTo,
         reason: form.reason,
+        fixedDeduction: hasUnpaid && form.fixedDeduction !== '' ? Number(form.fixedDeduction) : null,
         dateFiled: form.dateFiled,
         halfDay,
       });
@@ -461,7 +463,10 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
                                     <tr key={t.id} className="hover:bg-gray-50">
                                       {!sel && <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{t.leaveTypeName}</td>}
                                       <td className="px-4 py-2.5 text-gray-700 whitespace-nowrap">{fmtRange(t.dateFrom, t.dateTo)}</td>
-                                      <td className="px-4 py-2.5 text-right font-medium text-gray-900 tabular-nums">{t.daysUsed}</td>
+                                      <td className="px-4 py-2.5 text-right font-medium text-gray-900 tabular-nums">
+                                        {t.daysUsed}
+                                        {t.fixedDeduction != null && <div className="text-xs font-normal text-gray-500">₱{Number(t.fixedDeduction).toLocaleString('en-PH', { minimumFractionDigits: 2 })} fixed</div>}
+                                      </td>
                                       <td className="px-4 py-2.5 text-gray-600 max-w-[220px] truncate" title={t.reason || ''}>{t.reason || '—'}</td>
                                       <td className="px-4 py-2.5 text-gray-500 whitespace-nowrap">{fmtDate(t.dateFiled)}</td>
                                       <td className="px-4 py-2.5"><StatusPill status={t.status} /></td>
@@ -569,6 +574,13 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
             <Field label="Reason" className="col-span-2">
               <textarea className={inputCls} rows={2} value={form.reason} onChange={set('reason')} />
             </Field>
+            {hasUnpaid && (
+              <Field label="Fixed deduction amount (₱), optional" className="col-span-2">
+                <MoneyInput className={inputCls} value={form.fixedDeduction}
+                  onChange={(e) => setForm(p => ({ ...p, fixedDeduction: e.target.value }))}
+                  placeholder="Leave blank to compute from the daily rate" />
+              </Field>
+            )}
             <Field label="Date Filed" required className="col-span-2">
               <input type="date" className={inputCls} value={form.dateFiled} onChange={set('dateFiled')} />
             </Field>

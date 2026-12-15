@@ -123,7 +123,7 @@ const DeliveryReceiptModal = ({
             </div>
           </div>
 
-            <div className="flex items-start" style={{ paddingLeft: '36px' }}>
+            <div className="flex items-start dr-date" style={{ paddingLeft: '36px' }}>
               <span className="font-bold text-gray-900 text-sm flex-shrink-0" style={{ width: '60px' }}>DATE:</span>
               <div className="text-black-900 text-sm flex-1 border-b border-gray-300 px-2 print:border-0 print:p-0 bg-transparent break-words min-h-[1.5rem]">
                 {receipt.date}
@@ -135,13 +135,13 @@ const DeliveryReceiptModal = ({
                 <span className="font-bold text-gray-900 text-sm flex-shrink-0" style={{ width: '120px' }}>
                   ADDRESS:
                 </span>
-                <div className="text-black-900 text-sm flex-1 border-b border-gray-300 px-2 print:border-0 print:p-0 bg-transparent break-words min-h-[1.5rem]">
+                <div className="text-black-900 text-sm flex-1 border-b border-gray-300 px-2 print:border-0 print:p-0 bg-transparent break-words min-h-[1.5rem] dr-address">
                   {receipt.branchAddress}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-start" style={{ paddingLeft: '36px', marginTop: '4px' }}>
+            <div className="flex items-start dr-tin" style={{ paddingLeft: '36px', marginTop: '4px' }}>
               <span className="font-bold text-gray-900 text-sm flex-shrink-0" style={{ width: '60px' }}>TIN:</span>
               <div className="text-black-900 text-sm flex-1 border-b border-gray-300 px-2 print:border-0 print:p-0 bg-transparent break-words min-h-[1.5rem]">
                 {receipt.companyTin}
