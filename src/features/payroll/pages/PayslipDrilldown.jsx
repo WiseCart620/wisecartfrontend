@@ -74,7 +74,166 @@ const DEDUCTION_LINES = [
 
 const MIN_ROWS = 8;
 
-const PayslipDrilldown = ({ payslipId, slip: preloaded, onClose }) => {
+// ---------- edit panel (above the payslip header, screen only) ----------
+const unwrap = (r) => {
+  if (!r || r.success === false) return null;
+  let x = r.data !== undefined ? r.data : r;
+  if (x && x.success === true && x.data !== undefined) x = x.data;
+  return x;
+};
+const numOf = (v) => (v === '' || v == null ? NaN : Number(v));
+const STAT = [['SSS', 'SSS'], ['PhilHealth', 'PHIC'], ['Pag-IBIG', 'HDMF']];
+const isStatLine = (t) => STAT.some(([a]) => a.toLowerCase() === String(t || '').toLowerCase());
+const amtCls = 'w-32 px-2 py-1 border border-gray-300 rounded text-right text-sm';
+const txtCls = 'flex-1 px-2 py-1 border border-gray-300 rounded text-sm';
+
+const SlipEditor = ({ slip, onSaved }) => {
+  const [open, setOpen] = useState(false);
+  const [earn, setEarn] = useState({});
+  const [ded, setDed] = useState({});
+  const [stat, setStat] = useState({});
+  const [init, setInit] = useState({});
+  const [added, setAdded] = useState([]);
+  const [removed, setRemoved] = useState([]);
+  const [busy, setBusy] = useState(false);
+
+  const fill = (s) => {
+    setEarn(Object.fromEntries((s.earnings || []).map(e => [e.id, String(e.amount ?? 0)])));
+    setDed(Object.fromEntries((s.deductions || []).map(d => [d.id, String(d.amount ?? 0)])));
+    setAdded([]);
+    setRemoved([]);
+  };
+  const loadStat = async () => {
+    try {
+      const rows = unwrap(await api.get(`/payroll/payslips/${slip.paySlipId}/statutory`)) || [];
+      const m = Object.fromEntries(rows.map(r => [r.agency, { ee: String(r.employeeShare ?? 0), er: String(r.employerShare ?? 0), saved: !!r.saved }]));
+      setStat(m);
+      setInit(JSON.parse(JSON.stringify(m)));
+    } catch (e) { toast.error(e.message || 'Failed to load statutory shares'); }
+  };
+  useEffect(() => { if (open) { fill(slip); loadStat(); } }, [open, slip.paySlipId]);
+
+  const refresh = async (msg) => {
+    const fresh = unwrap(await api.get(`/payroll/payslips/${slip.paySlipId}`));
+    if (fresh) { onSaved(fresh); fill(fresh); }
+    await loadStat();
+    toast.success(msg);
+  };
+
+  const save = async () => {
+    const earnings = (slip.earnings || []).map(e => ({ id: e.id, amount: numOf(earn[e.id]) }));
+    const deductions = (slip.deductions || [])
+      .filter(d => !isStatLine(d.deductionType) && !removed.includes(d.id))
+      .map(d => ({ id: d.id, amount: numOf(ded[d.id]) }));
+    const newDeductions = added.filter(a => a.name.trim() || a.amount !== '')
+      .map(a => ({ name: a.name.trim(), amount: numOf(a.amount) }));
+    if ([...earnings, ...deductions, ...newDeductions].some(x => !Number.isFinite(x.amount))) {
+      toast.error('Enter a number in every amount'); return;
+    }
+    const statutory = STAT
+      .filter(([a]) => stat[a] && init[a] && (stat[a].ee !== init[a].ee || stat[a].er !== init[a].er))
+      .map(([a]) => ({ agency: a, employeeShare: numOf(stat[a].ee), employerShare: numOf(stat[a].er) }));
+    if (statutory.some(s => !Number.isFinite(s.employeeShare) || !Number.isFinite(s.employerShare))) {
+      toast.error('Enter both shares for the statutory lines'); return;
+    }
+    setBusy(true);
+    try {
+      const r = await api.put(`/payroll/payslips/${slip.paySlipId}/adjust`,
+        { earnings, deductions, newDeductions, removeDeductionIds: removed, statutory });
+      if (r && r.success === false) { toast.error(r.message || r.error || 'Failed to save'); return; }
+      await refresh('Payslip saved');
+    } catch (e) { toast.error(e.message || 'Failed to save'); } finally { setBusy(false); }
+  };
+
+  const recalc = async () => {
+    if (!window.confirm('Put SSS, PHIC and HDMF back to the amounts computed from the salary brackets? The fixed shares saved for this employee are removed.')) return;
+    setBusy(true);
+    try {
+      await api.post(`/payroll/payslips/${slip.paySlipId}/recalculate-statutory`, {});
+      await refresh('Recalculated from salary');
+    } catch (e) { toast.error(e.message || 'Failed to recalculate'); } finally { setBusy(false); }
+  };
+
+  const otherDeds = (slip.deductions || []).filter(d => !isStatLine(d.deductionType) && !removed.includes(d.id));
+  const lineRow = (key, label, value, onChange, onRemove) => (
+    <div key={key} className="flex items-center justify-between gap-3 py-0.5">
+      <span className="text-sm text-gray-700 truncate">{label}</span>
+      <div className="flex items-center gap-2">
+        <input type="number" step="0.01" className={amtCls} value={value} onChange={onChange} />
+        {onRemove
+          ? <button type="button" onClick={onRemove} className="w-[52px] text-xs text-red-600 hover:underline">Remove</button>
+          : <span className="w-[52px]" />}
+      </div>
+    </div>
+  );
+  const setSt = (agency, k, v) => setStat(p => ({ ...p, [agency]: { ...p[agency], [k]: v } }));
+
+  return (
+    <div className="no-print border-b border-gray-200 bg-gray-50 px-6 py-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-gray-800">Edit payslip</span>
+        <button type="button" onClick={() => setOpen(o => !o)} className="text-xs font-medium text-orange-600">{open ? 'Hide' : 'Show'}</button>
+      </div>
+      {open && (
+        <div className="mt-3">
+          <div className="max-h-[42vh] overflow-y-auto pr-1 space-y-4">
+            <div>
+              <div className="text-xs font-semibold text-gray-500 uppercase mb-1">Earnings</div>
+              {(slip.earnings || []).length === 0 && <p className="text-sm text-gray-400">None</p>}
+              {(slip.earnings || []).map(e => lineRow('e' + e.id, e.payTypeName, earn[e.id] ?? '',
+                (ev) => setEarn(p => ({ ...p, [e.id]: ev.target.value }))))}
+            </div>
+
+            <div>
+              <div className="text-xs font-semibold text-gray-500 uppercase mb-1">Statutory (fixed shares, per cutoff)</div>
+              <div className="grid grid-cols-[1fr_auto_auto] gap-3 text-[11px] text-gray-500">
+                <span /><span className="w-32 text-right">Employee share</span><span className="w-32 text-right">Employer share</span>
+              </div>
+              {STAT.map(([agency, label]) => stat[agency] && (
+                <div key={agency} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 py-0.5">
+                  <span className="text-sm text-gray-700">{label}
+                    {stat[agency].saved && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Fixed</span>}
+                  </span>
+                  <input type="number" step="0.01" className={amtCls} value={stat[agency].ee} onChange={(e) => setSt(agency, 'ee', e.target.value)} />
+                  <input type="number" step="0.01" className={amtCls} value={stat[agency].er} onChange={(e) => setSt(agency, 'er', e.target.value)} />
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <div className="text-xs font-semibold text-gray-500 uppercase mb-1">Other deductions</div>
+              {otherDeds.map(d => lineRow('d' + d.id, d.deductionType, ded[d.id] ?? '',
+                (ev) => setDed(p => ({ ...p, [d.id]: ev.target.value })),
+                d.referenceId == null && d.deductionType !== 'Withholding Tax' ? () => setRemoved(r => [...r, d.id]) : null))}
+              {added.map((a, i) => (
+                <div key={'n' + i} className="flex items-center gap-2 py-0.5">
+                  <input className={txtCls} placeholder="Custom contribution name" value={a.name}
+                    onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+                  <input type="number" step="0.01" className={amtCls} placeholder="Amount" value={a.amount}
+                    onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} />
+                  <button type="button" onClick={() => setAdded(p => p.filter((_, j) => j !== i))} className="w-[52px] text-xs text-red-600 hover:underline">Remove</button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-gray-200">
+            <div className="flex gap-2">
+              <button type="button" disabled={busy} onClick={() => setAdded(p => [...p, { name: '', amount: '' }])}
+                className="px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-100">+ Add custom contribution</button>
+              <button type="button" disabled={busy} onClick={recalc}
+                className="px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-100">Recalculate from salary</button>
+            </div>
+            <button type="button" disabled={busy} onClick={save}
+              className="px-4 py-1.5 bg-orange-600 text-white rounded text-sm hover:bg-orange-700 disabled:opacity-50">{busy ? 'Saving...' : 'Save changes'}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const PayslipDrilldown = ({ payslipId, slip: preloaded, onClose, editable = false, onChanged }) => {
   const [slip, setSlip] = useState(preloaded || null);
   const [loading, setLoading] = useState(!preloaded);
 
@@ -222,6 +381,8 @@ const PayslipDrilldown = ({ payslipId, slip: preloaded, onClose }) => {
             </button>
           </div>
         </div>
+
+        {editable && slip.paySlipId && <SlipEditor slip={slip} onSaved={(s) => { setSlip(s); if (onChanged) onChanged(); }} />}
 
         <div className="ps-scroll">
           <div className="ps-sheet">

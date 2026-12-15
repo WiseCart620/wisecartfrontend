@@ -18,7 +18,7 @@ const agencyLabel = (n) => {
 
 const StatutoryContributionsTab = ({ canDelete }) => {
   const { user } = useAuth();
-  const canEdit = can(user, 'payroll', 'statutory');
+  const canEdit = false && can(user, 'payroll', 'statutory'); // view only: shares are edited from the payslip
   const [payPeriod, setPayPeriod] = useState(today());
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -254,7 +254,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
             <div className="ml-auto flex items-center gap-2">
               <button onClick={expandAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100 whitespace-nowrap">Expand all</button>
               <button onClick={collapseAll} className="px-3 py-2 text-xs border border-gray-300 rounded hover:bg-gray-100 whitespace-nowrap">Collapse all</button>
-              <button onClick={() => setShowAdd(s => !s)}
+              <button style={{ display: 'none' }} onClick={() => setShowAdd(s => !s)}
                 className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700 text-sm whitespace-nowrap">
                 {showAdd ? 'Close' : '+ Add custom contribution'}
               </button>
@@ -399,7 +399,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
                                     <button onClick={(e) => { e.stopPropagation(); startEdit(c, key); }}
                                       title="Edit shares" className="p-2 text-orange-600 hover:bg-orange-50 rounded"><Edit2 size={17} /></button>
                                   )}
-                                  {canDelete && c.id && (
+                                  {false && canDelete && c.id && (
                                     <button onClick={(e) => { e.stopPropagation(); remove(c); }}
                                       title="Delete (standard agencies go back to the bracket amount)"
                                       className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={17} /></button>
@@ -420,7 +420,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
         {!loading && totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
       <p className="text-xs text-gray-500 mt-3">
-        Click a row to expand or collapse. Preview figures computed from each employee's monthly basic salary and pay schedule — nothing is saved until a payroll run is approved.
+        View only. To change a share, edit it from the payslip in Payroll Runs. Click a row to expand or collapse. Preview figures computed from each employee's monthly basic salary and pay schedule — nothing is saved until a payroll run is approved.
       </p>
     </div>
   );

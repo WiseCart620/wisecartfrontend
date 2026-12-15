@@ -402,7 +402,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
                   <td className="px-5 py-3.5 text-right text-gray-700 tabular-nums">{money(Number(s.totalDeductions) - stat - tax)}</td>
                   <td className={`px-5 py-3.5 text-right font-semibold tabular-nums ${net < 0 ? 'text-red-600' : 'text-gray-900'}`}>{money(s.netPay)}</td>
                   <td className="px-5 py-3.5 text-right">
-                    {st === 'SUBMITTED' && perm('edit') &&
+                    {false &&
                       <button onClick={() => setEditId(s.paySlipId)} className="p-2 text-orange-600 hover:bg-orange-50 rounded transition-colors" title="Edit payslip"><Edit2 size={16} /></button>}
                   </td>
                 </tr>
@@ -420,7 +420,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
         </table>
       </div>
 
-      {viewId && <PayslipDrilldown payslipId={viewId} onClose={() => setViewId(null)} />}
+      {viewId && <PayslipDrilldown payslipId={viewId} onClose={() => setViewId(null)} editable={perm('edit') && (st === 'DRAFT' || st === 'REJECTED' || st === 'SUBMITTED')} onChanged={load} />}
       {editId && <EditModal payslipId={editId} onClose={() => setEditId(null)} onSaved={() => { setEditId(null); load(); }} />}
     </div>
   );
