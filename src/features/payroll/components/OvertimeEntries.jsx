@@ -180,6 +180,14 @@ const TypeFilterSelect = ({ value, options, onChange, allLabel = 'All types', sh
     );
 };
 
+const inactiveDateOf = (e) => String(e.inactiveDate || e.inactiveSince || e.inactive_date || '').slice(0, 10);
+// active employees always; inactive ones only for dates on or before their inactive date
+const eligibleOn = (e, date) => {
+    if (e.status === 'ACTIVE') return true;
+    const d = inactiveDateOf(e);
+    return !d || String(date) <= d;
+};
+
 const now = new Date();
 const EMPTY_FORM = (date) => ({
     employeeId: '', workDate: date, entryType: 'REGULAR_OT', value: '', unit: 'HOURS', remarks: '', col1601: '', colQb: '',
@@ -247,7 +255,7 @@ const OvertimeEntries = ({ canEdit }) => {
 
     useEffect(() => {
         api.get('/employees')
-            .then(r => r.success && setEmployees((r.data || []).filter(e => e.status === 'ACTIVE')))
+            .then(r => r.success && setEmployees(r.data || []))
             .catch(() => { });
     }, []);
 
@@ -368,8 +376,8 @@ const OvertimeEntries = ({ canEdit }) => {
     };
 
     const empNames = useMemo(
-        () => employees.map(e => fullNameOf(e)).sort((a, b) => a.localeCompare(b)),
-        [employees]);
+        () => employees.filter(e => eligibleOn(e, from)).map(e => fullNameOf(e)).sort((a, b) => a.localeCompare(b)),
+        [employees, from]);
     const selectedId = empSelected
         ? String(employees.find(e => fullNameOf(e) === empSelected)?.employeeId ?? '')
         : '';
@@ -514,7 +522,9 @@ const OvertimeEntries = ({ canEdit }) => {
                             <SearchableSelect typeable={false} disabled={!!editing}
                                 placeholder="Select employee..." searchPlaceholder="Search employee..."
                                 value={form.employeeId}
-                                options={employees.map(e => ({ value: String(e.employeeId), label: fullNameOf(e) }))}
+                                options={employees
+                                    .filter(e => eligibleOn(e, form.workDate) || String(e.employeeId) === String(form.employeeId))
+                                    .map(e => ({ value: String(e.employeeId), label: fullNameOf(e) }))}
                                 onChange={(v) => setForm(p => ({ ...p, employeeId: v }))} />
                         </Field>
                         <Field label="Date" required>

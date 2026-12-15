@@ -272,7 +272,7 @@ const PayTypeManagementInner = () => {
               {form.category !== 'ALLOWANCE' && (editing?.systemDefined || form.includeInEntries) && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Entry value</label>
-                  <select className={inputCls} value={form.unit} disabled={editing?.systemDefined}
+                  <select className={inputCls} value={form.unit}
                     onChange={(e) => setForm(p => ({ ...p, unit: e.target.value }))}>
                     <option value="HOURS">Hours</option>
                     <option value="MINUTES">Minutes</option>
