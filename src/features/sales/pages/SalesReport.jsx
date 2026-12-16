@@ -6,6 +6,7 @@ import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown'
 import VariationSearchableDropdown from '../../../shared/components/VariationSearchableDropdown';
 import { useAuth, canSeeFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
+import { snapToMonthEnd } from '../../../shared/utils/dateRangeUtils';
 
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -948,7 +949,7 @@ const SalesReport = ({ onBack, filterData, companies, branches, allProductOption
                                 <div className="min-w-0">
                                     <label className="block text-[10px] font-medium text-gray-600 mb-0.5">End Date</label>
                                     <input type="date" value={salesReportFilter.endDate}
-                                        onChange={e => setSalesReportFilter(p => ({ ...p, endDate: e.target.value }))}
+                                        onChange={e => setSalesReportFilter(p => ({ ...p, endDate: snapToMonthEnd(e.target.value) }))}
                                         className="h-8 w-full min-w-0 px-2 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-orange-500" />
                                 </div>
                             </>

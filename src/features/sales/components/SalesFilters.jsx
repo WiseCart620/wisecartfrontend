@@ -4,6 +4,7 @@ import { Plus, FileText, ChevronDown } from 'lucide-react';
 import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 import { canSeeFilter } from '../../../context/AuthContext';
+import { snapToMonthEnd } from '../../../shared/utils/dateRangeUtils';
 
 const FilterLabel = ({ children }) => (
   <span className="text-[11px] font-medium text-gray-500 leading-none pl-0.5 whitespace-nowrap">{children}</span>
@@ -177,7 +178,7 @@ const SalesFilters = ({
                 <input
                   type="date"
                   value={filterData.endDate}
-                  onChange={(e) => { setFilterData(prev => ({ ...prev, endDate: e.target.value })); setCurrentPage(1); }}
+                  onChange={(e) => { setFilterData(prev => ({ ...prev, endDate: snapToMonthEnd(e.target.value) })); setCurrentPage(1); }}
                   className="w-[112px] h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
                 />
               </div>
