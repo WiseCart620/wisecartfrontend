@@ -558,7 +558,7 @@ const PayslipDrilldown = ({ payslipId, slip: preloaded, onClose, editable = fals
                     const NOTHING = '*** NOTHING FOLLOWS ***';
                     const cls = (item, list) =>
                       item
-                        ? ((item.label || '').length > 18 ? 'long-label' : '')
+                        ? ''
                         : (i === list.length ? 'ps-nothing' : '');
                     const txt = (item, list) =>
                       item ? item.label : (i === list.length ? NOTHING : '');
