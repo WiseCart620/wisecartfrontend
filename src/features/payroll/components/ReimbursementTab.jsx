@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Trash2, Ban, ChevronRight, ChevronDown, Search, X, Plus, CheckCircle } from 'lucide-react';
+import { Trash2, Edit2, Ban, ChevronRight, ChevronDown, Search, X, Plus, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, Field, money, today, MoneyInput, Modal } from './Shared';
@@ -35,6 +35,7 @@ const ReimbursementTab = ({ employees, canEdit }) => {
   const [open, setOpen] = useState(false);
   const [expandedKey, setExpandedKey] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const dir = useEmployeeDirectory();
   const { user } = useAuth();
   const canApprove = can(user, 'payroll', 'approve');
@@ -66,14 +67,14 @@ const ReimbursementTab = ({ employees, canEdit }) => {
       toast.error('Employee, amount and date are required'); return;
     }
     try {
-      await api.post('/payroll/reimbursements', {
+      await (editingId ? (b) => api.put(`/payroll/reimbursements/${editingId}`, b) : (b) => api.post('/payroll/reimbursements', b))({
         employeeId: Number(form.employeeId),
         amount: Number(form.amount),
         reimbursementDate: form.reimbursementDate,
         reason: form.reason || null,
       });
-      toast.success('Reimbursement added');
-      setForm(p => ({ ...p, amount: '', reason: '' }));
+      toast.success(editingId ? 'Reimbursement updated' : 'Reimbursement added');
+      setForm(p => ({ ...p, amount: '', reason: '' })); setEditingId(null);
       setShowAdd(false);
       load();
     } catch (err) {
@@ -81,8 +82,15 @@ const ReimbursementTab = ({ employees, canEdit }) => {
     }
   };
 
-  const del = async (id) => {
-    if (!window.confirm('Delete this reimbursement?')) return;
+  const startEdit = (r) => {
+    if (r.status === 'RESERVED' && !window.confirm('This reimbursement is already on a payslip. Editing it sets it back to Pending. Approve it again, then regenerate the run. Continue?')) return;
+    setEditingId(r.id);
+    setForm({ employeeId: String(r.employeeId), amount: String(r.amount), reimbursementDate: r.reimbursementDate, reason: r.reason || '' });
+    setShowAdd(true);
+  };
+
+  const del = async (id, status) => {
+    if (!window.confirm(status === 'RESERVED' ? 'This reimbursement is already on a payslip. After deleting it, regenerate the run. Delete anyway?' : 'Delete this reimbursement?')) return;
     try {
       await api.delete(`/payroll/reimbursements/${id}`);
       toast.success('Deleted');
@@ -162,7 +170,7 @@ const ReimbursementTab = ({ employees, canEdit }) => {
   return (
     <div className="space-y-6">
       {canEdit && showAdd && (
-        <Modal title="Add Reimbursement" maxW="max-w-md" onClose={() => setShowAdd(false)}>
+        <Modal title={editingId ? 'Edit Reimbursement' : 'Add Reimbursement'} maxW="max-w-md" onClose={() => { setShowAdd(false); setEditingId(null); }}>
           <form onSubmit={add} className="space-y-4">
             <Field label="Employee" required>
               <SearchableSelect
@@ -189,7 +197,7 @@ const ReimbursementTab = ({ employees, canEdit }) => {
                 Cancel
               </button>
               <button className="px-4 py-2.5 bg-orange-600 text-white rounded text-sm hover:bg-orange-700">
-                Add Reimbursement
+                {editingId ? 'Save Changes' : 'Add Reimbursement'}
               </button>
             </div>
           </form>
@@ -232,7 +240,7 @@ const ReimbursementTab = ({ employees, canEdit }) => {
           )}
         </div>
         {canEdit && (
-          <button type="button" onClick={() => setShowAdd(true)}
+          <button type="button" onClick={() => { setEditingId(null); setForm({ employeeId: '', amount: '', reimbursementDate: today(), reason: '' }); setShowAdd(true); }}
             className="inline-flex items-center gap-1 px-4 py-2.5 bg-orange-600 text-white rounded text-sm hover:bg-orange-700 whitespace-nowrap">
             <Plus size={16} /> Add Reimbursement
           </button>
@@ -305,19 +313,20 @@ const ReimbursementTab = ({ employees, canEdit }) => {
                                     {r.status === 'PENDING' && r.approvedBy && <div className="text-[10px] text-gray-500 mt-0.5">by {r.approvedBy}</div>}
                                   </td>
                                   <td className="px-4 py-2 text-right">
-                                    {canEdit && r.status === 'PENDING' && (
+                                    {canEdit && r.status !== 'APPROVED' && (
                                       <div className="flex justify-end gap-1">
-                                        {canApprove && !r.approvedAt && (
+                                        {r.status === 'PENDING' && canApprove && !r.approvedAt && (
                                           <button onClick={() => approveRb([r.id])} title="Approve"
                                             className="p-2 text-green-600 hover:bg-green-50 rounded">
                                             <CheckCircle size={16} />
                                           </button>
                                         )}
-                                        <button onClick={() => cancelReimbursement(r.id)} title="Cancel"
+                                        <button onClick={() => cancelReimbursement(r.id)} title="Cancel" hidden={r.status !== 'PENDING'}
                                           className="p-2 text-orange-600 hover:bg-orange-50 rounded">
                                           <Ban size={16} />
                                         </button>
-                                        <button onClick={() => del(r.id)} title="Delete"
+                                        <button onClick={() => startEdit(r)} title="Edit" className="p-2 text-blue-600 hover:bg-blue-50 rounded"><Edit2 size={16} /></button>
+                                        <button onClick={() => del(r.id, r.status)} title="Delete"
                                           className="p-2 text-red-600 hover:bg-red-50 rounded">
                                           <Trash2 size={16} />
                                         </button>

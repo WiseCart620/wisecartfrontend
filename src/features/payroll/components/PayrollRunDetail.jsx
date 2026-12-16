@@ -143,9 +143,62 @@ const PayrollRunDetail = ({ runId, onBack }) => {
         : `${employeeIds.length} payslip(s) regenerated`
     );
   };
-  const submit = () => window.confirm('Submit for approval?') && act(() => api.patch(`/payroll/runs/${runId}/submit`), 'Submitted to General Manager');
-  const approve = () => window.confirm('Approve this payroll run? Contributions and loan payments will be posted.') &&
+  const showStaleModal = (list) => {
+    const d = document.createElement('dialog');
+    d.style.cssText = 'margin:auto;border:0;border-radius:12px;padding:24px;max-width:560px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.3)';
+    const h = document.createElement('h3');
+    h.textContent = 'Payslips are out of date';
+    h.style.cssText = 'font-size:18px;font-weight:600;color:#dc2626;margin-bottom:8px';
+    const p = document.createElement('p');
+    p.textContent = 'These reimbursements were edited, deleted or approved after the payslips were generated. Select these employees and click Regenerate, then try again.';
+    p.style.cssText = 'font-size:14px;color:#374151;margin-bottom:12px';
+    const t = document.createElement('table');
+    t.style.cssText = 'width:100%;font-size:13px;border-collapse:collapse;margin-bottom:16px';
+    const head = t.insertRow();
+    ['Employee', 'Reimbursements now', 'On payslip'].forEach((x, i) => {
+      const c = document.createElement('th');
+      c.textContent = x;
+      c.style.cssText = 'text-align:' + (i ? 'right' : 'left') + ';padding:6px 8px;border-bottom:1px solid #e5e7eb;color:#6b7280;font-weight:500';
+      head.appendChild(c);
+    });
+    list.forEach((m) => {
+      const tr = t.insertRow();
+      [m.employeeName, money(m.reimbursementsNow), money(m.onPayslip)].forEach((x, i) => {
+        const c = tr.insertCell();
+        c.textContent = x;
+        c.style.cssText = 'padding:6px 8px;border-bottom:1px solid #f3f4f6;text-align:' + (i ? 'right' : 'left');
+      });
+    });
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'OK';
+    b.style.cssText = 'display:block;margin-left:auto;background:#f97316;color:#fff;border-radius:8px;padding:8px 24px';
+    b.onclick = () => d.close();
+    d.onclose = () => d.remove();
+    d.append(h, p, t, b);
+    document.body.appendChild(d);
+    d.showModal();
+  };
+  const reimbOk = async () => {
+    try {
+      const r = await api.get(`/payroll/runs/${runId}/reimbursement-check`);
+      const list = Array.isArray(r) ? r : (r?.data || []);
+      if (!list.length) return true;
+      showStaleModal(list);
+      return false;
+    } catch (e) { return true; }
+  };
+  const submit = async () => {
+    if (!(await reimbOk())) return;
+    if (!window.confirm('Submit for approval?')) return;
+    act(() => api.patch(`/payroll/runs/${runId}/submit`), 'Submitted to General Manager');
+  };
+  const approve = async () => {
+    if (!(await reimbOk())) return;
+    if (!window.confirm('Approve this payroll run? Contributions and loan payments will be posted.')) return;
     act(() => api.patch(`/payroll/runs/${runId}/approve`), 'Approved');
+  };
+  
   const reject = () => {
     const remarks = window.prompt('Reason for rejection?');
     if (remarks === null) return;
