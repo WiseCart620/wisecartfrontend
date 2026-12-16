@@ -71,6 +71,7 @@ const BreakdownPanel = ({ item, fullMonth = false, onToggleFull, canToggle = fal
                   const unpaid = Number(r.unpaidLeave) || 0;
                   const absent = Number(r.absentDays) || 0;
             const fixed = Number(r.fixedDeduction) || 0;
+                  const fixedDays = Number(r.fixedDays) || 0;
                   const tip = `${dayStr(r.paidDays)} of ${r.workDays} working days (Mon to Fri) counted in ${MONTHS[r.month - 1]}. ` + (r.note || 'Full month.');
                   return (
                     <tr key={r.month}>
@@ -89,7 +90,7 @@ const BreakdownPanel = ({ item, fullMonth = false, onToggleFull, canToggle = fal
                         {absent > 0 && (
                           <span className="ml-2 text-xs text-red-600">-{dayStr(absent)} absent</span>
                         )}
-                        {fixed > 0 && (<span className="ml-2 text-xs text-red-600">-{money(fixed)} fixed deduction</span>)}
+                        {fixed > 0 && (<span className="ml-2 text-xs text-red-600">{fixedDays > 0 ? `-${dayStr(fixedDays)} day(s), ` : ''}-{money(fixed)} fixed deduction</span>)}
                         <WhyTip text={tip} />
                       </td>
                       <td className="px-4 py-2 text-right tabular-nums text-gray-900">{money(r.base)}</td>
