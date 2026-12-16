@@ -157,6 +157,28 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       toast.error('Each special deduction needs a date and an amount');
       return;
     }
+    let splitAmort = null;
+    const first = form.startTerm || form.dateReleased;
+    if (!special && !recurring && form.deductionSchedule !== 'ONE_TIME' && form.endTerm && form.endTerm > first) {
+      const idx = (d) => { const [y, m, day] = d.split('-').map(Number); return y * 24 + (m - 1) * 2 + (day > 15 ? 1 : 0); };
+      const sch = form.deductionSchedule;
+      const cutoffs = [];
+      for (let k = idx(first); k <= idx(form.endTerm); k++) {
+        if (sch === 'SPLIT' || k % 2 === (sch === 'FIRST_CUTOFF' ? 0 : 1)) cutoffs.push(k);
+      }
+      if (!cutoffs.length) { toast.error('No cutoff of this schedule falls between the start and end date'); return; }
+      const inRange = lines.filter(o => idx(o.date) >= idx(first) && idx(o.date) <= idx(form.endTerm));
+      const taken = new Set(inRange.map(o => idx(o.date)));
+      const others = cutoffs.filter(k => !taken.has(k)).length;
+      const rest = Math.round(Number(form.amount) * 100) - inRange.reduce((t, o) => t + Math.round(Number(o.amount) * 100), 0);
+      if (rest < 0 || (others && rest === 0) || (!others && rest > 0)) {
+        toast.error('Special deductions do not fit the advance amount'); return;
+      }
+      if (others) {
+        const per = Math.ceil(rest / others);
+        splitAmort = (sch === 'SPLIT' ? per * 2 : per) / 100;
+      }
+    }
     if (!special && !recurring) {
       const from = form.startTerm || form.dateReleased;
       if (lines.some(o => o.date < from)) {
@@ -201,7 +223,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         overrides: lines.map(o => ({ date: o.date, amount: Number(o.amount), remarks: (o.remarks || '').trim() || null })),
         purpose: form.purpose.trim(),
         advanceAmount: amount,
-        amortization: amount,
+        amortization: splitAmort ?? amount,
         durationMonths: months,
         dateReleased: recurring ? null : form.dateReleased,
         startTerm: start,
@@ -292,6 +314,9 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     const n = (i.overrides || []).length;
     if (i.specialOnly) return `open balance · ${n} special deduction${n === 1 ? '' : 's'}`;
     const sch = i.deductionSchedule || 'SPLIT';
+    if (sch !== 'ONE_TIME' && i.advanceType !== 'RECURRING' && i.endTerm > i.startTerm) {
+      return `${money(sch === 'SPLIT' ? Number(i.amortization) / 2 : i.amortization)} per cutoff until ${fmtShort(i.endTerm)}${n ? ` · ${n} special` : ''}`;
+    }
     const per = sch === 'SPLIT'
       ? `${money(Number(i.amount || 0) / 2)} per cutoff · within 1 month`
       : sch === 'ONE_TIME'
@@ -476,7 +501,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                           ? 'Deducted in full on the 15th cutoff.'
                           : form.deductionSchedule === 'SECOND_CUTOFF'
                             ? 'Deducted in full on the 30th cutoff.'
-                            : 'Deducted within 1 month, split across both cutoffs.'}
+                            : 'Split across both cutoffs. With an end date, the amount is divided up to that date.'}
                   </p>
                 </Field>
                 {!recurring && (
