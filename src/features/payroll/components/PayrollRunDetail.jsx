@@ -119,7 +119,11 @@ const PayrollRunDetail = ({ runId, onBack }) => {
     catch (e) { toast.error(e.message || 'Action failed'); }
     finally { setBusy(false); }
   };
-  const regenerate = () => {
+  const regenerate = async () => {
+    const r = regenerate0();
+    if (r) { await r; setChecked(new Set()); }
+  };
+  const regenerate0 = () => {
 
     const selectedIds = Array.from(checked);
     const employeeIds = slips
