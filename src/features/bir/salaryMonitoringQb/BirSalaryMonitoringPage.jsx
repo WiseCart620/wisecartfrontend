@@ -239,6 +239,41 @@ const SssGrid = ({ months, mName }) => {
     </div>
   );
 };
+const ExpandGrid = ({ heads, rows }) => {
+  const [open, setOpen] = useState({});
+  const [sel, setSel] = useState(null);
+  const totals = heads.slice(1).map((_, c) => rows.reduce((s, r) => s + r.v[c], 0));
+  return (
+    <div className="overflow-auto p-4">
+      <table className="text-sm border-collapse min-w-[600px]">
+        <thead><tr>{heads.map((h, i) => <th key={h} className={i === 0 ? `${thL} sticky left-0 z-20 min-w-[220px]` : `${th} min-w-[130px]`}>{h}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <React.Fragment key={r.key}>
+              <tr onClick={() => { setSel(r.key); setOpen((p) => ({ ...p, [r.key]: !p[r.key] })); }}
+                className={`${trHover} cursor-pointer ${sel === r.key ? trSel : ''}`}>
+                <td className={`${td} sticky left-0 z-10 bg-white min-w-[220px] font-medium`}>
+                  <span className="inline-block w-4 text-gray-500">{r.emps.length ? (open[r.key] ? '▾' : '▸') : ''}</span>{r.name}
+                </td>
+                {r.v.map((v, c) => <td key={c} className={tdN}>{acc(v)}</td>)}
+              </tr>
+              {open[r.key] && r.emps.map((e, i) => (
+                <tr key={`${r.key}-${i}`} className="bg-orange-50">
+                  <td className={`${td} sticky left-0 z-10 bg-orange-50 pl-8 min-w-[220px]`}>{e.name}</td>
+                  {e.v.map((v, c) => <td key={c} className={tdN}>{acc(v)}</td>)}
+                </tr>
+              ))}
+            </React.Fragment>
+          ))}
+          <tr>
+            <td className={`${td} font-bold bg-green-100 sticky left-0 z-10`}>TOTAL</td>
+            {totals.map((v, c) => <td key={c} className={tdT}>{acc(v)}</td>)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+};
 const BirSalaryMonitoringPreview = ({ data }) => {
   const [tab, setTab] = useState('runs');
   const months = data.monthly || [];
@@ -250,16 +285,25 @@ const BirSalaryMonitoringPreview = ({ data }) => {
   if (tab === 'sss') {
     body = <SssGrid months={months} mName={mName} />;
   } else if (tab === 'phic') {
-    body = <ContributionGrid heads={['Month', 'Employee Share', 'Employer Share', 'Contribution', 'Monthly Total']}
+    body = <ExpandGrid heads={['Month', 'Employee Share', 'Employer Share', 'Contribution', 'Monthly Total']}
       rows={months.map((m) => {
         const ee = n(m.phicEe), er = n(m.phicEr);
-        return [mName(m), ee, er, ee + er, ee + er];
+        return {
+          key: m.month, name: mName(m), v: [ee, er, ee + er, ee + er],
+          emps: (m.phicEmployees || []).map((e) => { const a = n(e.ee), b = n(e.er); return { name: e.name, v: [a, b, a + b, a + b] }; }),
+        };
       })} />;
   } else if (tab === 'hdmf') {
-    body = <ContributionGrid heads={['Month', 'Regular Savings (P1)', 'MP2 Savings', 'Multi-Purpose Loan (MPL)', 'Calamity Loan', 'Monthly Total']}
+    body = <ExpandGrid heads={['Month', 'Regular Savings (P1)', 'MP2 Savings', 'Multi-Purpose Loan (MPL)', 'Calamity Loan', 'Monthly Total']}
       rows={months.map((m) => {
         const p1 = n(m.hdmfEe) + n(m.hdmfEr), mp2 = n(m.mp2), mpl = n(m.hdmfMpl), cal = n(m.hdmfCal);
-        return [mName(m), p1, mp2, mpl, cal, p1 + mp2 + mpl + cal];
+        return {
+          key: m.month, name: mName(m), v: [p1, mp2, mpl, cal, p1 + mp2 + mpl + cal],
+          emps: (m.hdmfEmployees || []).map((e) => {
+            const a = n(e.ee) + n(e.er), b = n(e.mp2), c = n(e.mpl), d = n(e.cal);
+            return { name: e.name, v: [a, b, c, d, a + b + c + d] };
+          }),
+        };
       })} />;
   } else if (tab === 'non') {
     body = <ContributionGrid heads={['Name', 'SSS', 'PhilHealth', 'Pag-IBIG', 'HMO', 'Total']}

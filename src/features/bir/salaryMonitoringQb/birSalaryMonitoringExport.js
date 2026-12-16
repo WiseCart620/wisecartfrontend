@@ -244,6 +244,61 @@ export const buildSalaryMonitoring = (ExcelJS, data) => {
       cell.font = { name: 'Arial', size: 10, bold: true };
     });
   }
+  // 4b. PHIC by employee
+  const pe = dataSheet(wb, 'PHIC by Employee', ['Month', 'Employee', 'Employee Share', 'Employer Share', 'Contribution', 'Monthly Total'], [14, 30, 16, 16, 16, 16.4]);
+  let pr = 2;
+  MONTHS.forEach((m, i) => {
+    ((mon[i] || {}).phicEmployees || []).forEach((e) => {
+      pe.getCell(pr, 1).value = m;
+      pe.getCell(pr, 2).value = e.name;
+      if (z(e.ee) !== null) pe.getCell(pr, 3).value = z(e.ee);
+      if (z(e.er) !== null) pe.getCell(pr, 4).value = z(e.er);
+      pe.getCell(pr, 5).value = { formula: `SUM(C${pr}:D${pr})` };
+      pe.getCell(pr, 6).value = { formula: `SUM(E${pr})` };
+      fmtRow(pe, pr, [3, 4, 5, 6]);
+      pe.getCell(pr, 2).font = { name: 'Arial', size: 10 };
+      pr += 1;
+    });
+  });
+  if (pr > 2) {
+    pe.getCell(pr, 1).value = 'TOTAL:';
+    pe.getCell(pr, 1).font = { name: 'Arial', size: 10, bold: true };
+    [3, 4, 5, 6].forEach((c) => {
+      const cell = pe.getCell(pr, c);
+      cell.value = { formula: `SUM(${col(c)}2:${col(c)}${pr - 1})` };
+      cell.numFmt = NUM2;
+      cell.font = { name: 'Arial', size: 10, bold: true };
+    });
+  }
+
+  // 3b. HDMF by employee
+  const he = dataSheet(wb, 'HDMF by Employee', ['Month', 'Employee', 'Regular Savings (P1)', 'MP2 Savings', 'Multi-Purpose Loan (MPL)', 'Calamity Loan', 'Monthly Total'], [14, 30, 22.6, 16, 26, 16, 16.4]);
+  let hr = 2;
+  MONTHS.forEach((m, i) => {
+    ((mon[i] || {}).hdmfEmployees || []).forEach((e) => {
+      he.getCell(hr, 1).value = m;
+      he.getCell(hr, 2).value = e.name;
+      if (z(n(e.ee) + n(e.er)) !== null) he.getCell(hr, 3).value = z(n(e.ee) + n(e.er));
+      if (z(e.mp2) !== null) he.getCell(hr, 4).value = z(e.mp2);
+      if (z(e.mpl) !== null) he.getCell(hr, 5).value = z(e.mpl);
+      if (z(e.cal) !== null) he.getCell(hr, 6).value = z(e.cal);
+      he.getCell(hr, 7).value = { formula: `SUM(C${hr}:F${hr})` };
+      fmtRow(he, hr, [3, 4, 5, 6, 7]);
+      he.getCell(hr, 2).font = { name: 'Arial', size: 10 };
+      hr += 1;
+    });
+  });
+  if (hr > 2) {
+    he.getCell(hr, 1).value = 'TOTAL:';
+    he.getCell(hr, 1).font = { name: 'Arial', size: 10, bold: true };
+    [3, 4, 5, 6, 7].forEach((c) => {
+      const cell = he.getCell(hr, c);
+      cell.value = { formula: `SUM(${col(c)}2:${col(c)}${hr - 1})` };
+      cell.numFmt = NUM2;
+      cell.font = { name: 'Arial', size: 10, bold: true };
+    });
+  }
+
   // 6. One sheet per payroll run (cutoff)
   const used = new Set(wb.worksheets.map((w) => w.name.toLowerCase()));
   (data.runs || []).forEach((run) => buildRunSheet(wb, run, used));
