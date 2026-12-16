@@ -757,7 +757,7 @@ const OvertimeEntries = ({ canEdit }) => {
                                                                                                         <button onClick={() => approveMany([r])} title="Approve"
                                                                                                             className="p-2 text-green-600 hover:bg-green-50 rounded"><CheckCircle size={16} /></button>
                                                                                                     )}
-                                                                                                    {canEdit && r.status === 'PENDING' && (
+                                                                                                    {canEdit && (
                                                                                                         <button onClick={() => startEdit(r)} title="Edit"
                                                                                                             className="p-2 text-orange-600 hover:bg-orange-50 rounded"><Edit2 size={16} /></button>
                                                                                                     )}
