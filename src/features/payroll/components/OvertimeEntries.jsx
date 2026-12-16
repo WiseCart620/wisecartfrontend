@@ -277,7 +277,7 @@ const OvertimeEntries = ({ canEdit }) => {
     const metaOf = (code) => TYPES.find(t => t[0] === code);
     const label = (code) => (metaOf(code) || [])[1] || code;
     const modeOf = (code) => (metaOf(code) || [])[2] || 'HOURS';
-    const unitMode = modeOf(form.entryType);
+    const unitMode = form.savedUnit && form.entryType === form.savedType ? form.savedUnit : modeOf(form.entryType);
     const formKind = (metaOf(form.entryType) || [])[3] === 'DEDUCTION' ? 'DEDUCTION' : 'EARNING';
     const showAbsenceDays = unitMode === 'AMOUNT' && (form.entryType === 'ABSENCE_DAY' || /absen/i.test(label(form.entryType)));
 
@@ -339,7 +339,7 @@ const OvertimeEntries = ({ canEdit }) => {
             workDate: r.workDate,
             entryType: r.entryType,
             value: String(Number(r.hours)),
-            unit: mode === 'DAYS' ? 'DAYS' : mode === 'AMOUNT' ? 'AMOUNT' : 'HOURS',
+            savedUnit: r.entryUnit, savedType: r.entryType, unit: (r.entryUnit || mode) === 'DAYS' ? 'DAYS' : (r.entryUnit || mode) === 'AMOUNT' ? 'AMOUNT' : 'HOURS',
             remarks: r.remarks || '', col1601: r.col1601 || '', colQb: r.colQb || '', absenceDays: r.absenceDays != null ? String(Number(r.absenceDays)) : '',
         });
         setShowForm(true);
@@ -732,7 +732,7 @@ const OvertimeEntries = ({ canEdit }) => {
                                                                                     {s.rows.map(r => (
                                                                                         <tr key={r.id}>
                                                                                             <td className="px-4 py-2 whitespace-nowrap">{fmtShort(r.workDate)}</td>
-                                                                                            <td className="px-4 py-2 whitespace-nowrap font-medium">{formatStored(r.entryType, r.hours)}{r.absenceDays != null && <span className="ml-1 text-xs font-normal text-gray-500">· {Number(r.absenceDays)} day(s)</span>}</td>
+                                                                                            <td className="px-4 py-2 whitespace-nowrap font-medium">{r.entryUnit === 'AMOUNT' ? '₱' + Number(r.hours).toLocaleString('en-PH', { minimumFractionDigits: 2 }) : r.entryUnit === 'DAYS' ? Number(r.hours) + ' day(s)' : r.entryUnit && r.entryUnit !== modeOf(r.entryType) ? Number(r.hours) + ' hr(s)' : formatStored(r.entryType, r.hours)}{r.absenceDays != null && <span className="ml-1 text-xs font-normal text-gray-500">· {Number(r.absenceDays)} day(s)</span>}</td>
                                                                                             <td className="px-4 py-2 text-gray-600 max-w-[280px] whitespace-pre-wrap break-words">
                                                                                                 {r.remarks || '—'}
                                                                                                 {r.attachmentPath && (
