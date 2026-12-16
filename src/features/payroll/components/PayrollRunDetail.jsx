@@ -148,12 +148,37 @@ const PayrollRunDetail = ({ runId, onBack }) => {
     );
   };
   const removeOne = (s) => {
-    if (!window.confirm(`Remove ${s.employeeName} from this run? Manual edits on this payslip are lost.`)) return;
-    act(async () => {
-      const r = await api.post(`/payroll/runs/${runId}/remove-employees`, { employeeIds: [s.employeeId] });
-      setChecked(new Set());
-      return r;
-    }, 'Removed from this run');
+    const el = (tag, css, text) => {
+      const n = document.createElement(tag);
+      n.style.cssText = css;
+      if (text) n.textContent = text;
+      return n;
+    };
+    const confirmBox = el('dialog', 'margin:auto;border:0;border-radius:16px;padding:24px;max-width:400px;width:92%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)');
+    const icon = el('div', 'width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:#fee2e2;color:#dc2626;font-size:24px;line-height:52px', '\u2715');
+    const title = el('h3', 'font-size:18px;font-weight:600;margin-bottom:6px', 'Remove employee?');
+    const msg = el('p', 'font-size:14px;color:#6b7280;margin-bottom:20px',
+      `Are you sure you want to remove ${s.employeeName} from this run? Manual edits on this payslip will be lost.`);
+    const row = el('div', 'display:flex;gap:10px');
+    const no = el('button', 'flex:1;border:1px solid #d1d5db;border-radius:10px;padding:10px;font-size:14px', 'Cancel');
+    const yes = el('button', 'flex:1;border-radius:10px;padding:10px;font-size:14px;background:#dc2626;color:#fff', 'Remove');
+    no.type = 'button';
+    yes.type = 'button';
+    no.onclick = () => confirmBox.close();
+    yes.onclick = () => {
+      confirmBox.close();
+      act(async () => {
+        const r = await api.post(`/payroll/runs/${runId}/remove-employees`, { employeeIds: [s.employeeId] });
+        setChecked(new Set());
+        return r;
+      }, 'Removed from this run');
+    };
+    row.append(no, yes);
+    confirmBox.append(icon, title, msg, row);
+    confirmBox.onclose = () => confirmBox.remove();
+    document.body.appendChild(confirmBox);
+    confirmBox.showModal();
+    no.focus();
   };
   const openInactive = async () => {
     let list;
