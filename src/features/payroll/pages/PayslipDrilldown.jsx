@@ -133,6 +133,12 @@ const SlipEditor = ({ slip, onSaved }) => {
   const [net, setNet] = useState('');
   const [netEdited, setNetEdited] = useState(false);
   const [revertNet, setRevertNet] = useState(false);
+  const [agencyNames, setAgencyNames] = useState([]);
+  useEffect(() => {
+    api.get('/agencies').then(r => setAgencyNames((unwrap(r) || [])
+      .map(a => a.agencyName || a.name)
+      .filter(n => n && !isStatLine(n) && n !== 'HDMF'))).catch(() => toast.error('Failed to load agencies'));
+  }, []);
 
   const fill = (s) => {
     setNet(String(s.netPay ?? 0));
@@ -251,15 +257,6 @@ const SlipEditor = ({ slip, onSaved }) => {
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto bg-gray-50 px-6 py-5">
-          <EditSection title="Earnings">
-            {(slip.earnings || []).length === 0 && <p className="py-3 text-sm text-gray-400">No earnings on this payslip.</p>}
-            {(slip.earnings || []).map(e => (
-              <EditRow key={'e' + e.id} label={e.payTypeName}>
-                <PesoInput value={earn[e.id] ?? ''} onChange={(ev) => setEarn(p => ({ ...p, [e.id]: ev.target.value }))} />
-              </EditRow>
-            ))}
-          </EditSection>
-
           <EditSection title="Statutory contributions" hint="Fixed shares per cutoff">
             <div className="grid grid-cols-[1fr_9rem_9rem] items-center gap-3 py-2 text-[11px] font-medium uppercase tracking-wide text-gray-400">
               <span /><span className="text-right">Employee</span><span className="text-right">Employer</span>
@@ -276,23 +273,39 @@ const SlipEditor = ({ slip, onSaved }) => {
             ))}
           </EditSection>
 
-          <EditSection title="Other deductions">
-            {otherDeds.length === 0 && added.length === 0 && <p className="py-3 text-sm text-gray-400">No other deductions.</p>}
-            {otherDeds.map(d => (
-              <EditRow key={'d' + d.id} label={d.deductionType}
-                trailing={d.referenceId == null && d.deductionType !== 'Withholding Tax' ? removeBtn(() => setRemoved(r => [...r, d.id])) : null}>
+          <EditSection title="Tax">
+            {!otherDeds.some(d => d.deductionType === 'Withholding Tax') && <p className="py-3 text-sm text-gray-400">No withholding tax line on this payslip.</p>}
+            {otherDeds.filter(d => d.deductionType === 'Withholding Tax').map(d => (
+              <EditRow key={'d' + d.id} label={d.deductionType}>
+                <PesoInput value={ded[d.id] ?? ''} onChange={(ev) => setDed(p => ({ ...p, [d.id]: ev.target.value }))} />
+              </EditRow>
+            ))}
+          </EditSection>
+
+          <EditSection title="Contributions">
+            {otherDeds.filter(d => d.referenceId == null && agencyNames.includes(d.deductionType)).map(d => (
+              <EditRow key={'c' + d.id} label={d.deductionType} trailing={removeBtn(() => setRemoved(r => [...r, d.id]))}>
                 <PesoInput value={ded[d.id] ?? ''} onChange={(ev) => setDed(p => ({ ...p, [d.id]: ev.target.value }))} />
               </EditRow>
             ))}
             {added.map((a, i) => (
               <div key={'n' + i} className="flex items-center gap-2 py-2">
-                <input className={nameCls} placeholder="Custom contribution name" value={a.name}
-                  onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+                <select className={nameCls} value={a.name}
+                  onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, name: e.target.value } : x))}>
+                  <option value="">Select agency</option>
+                  {agencyNames.map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
                 <PesoInput value={a.amount} placeholder="0.00"
                   onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} />
                 <span className="w-14 text-right">{removeBtn(() => setAdded(p => p.filter((_, j) => j !== i)))}</span>
               </div>
             ))}
+            <div className="py-2">
+              <button type="button" disabled={busy} onClick={() => setAdded(p => [...p, { name: '', amount: '' }])}
+                className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+                <Plus size={14} /> Add contribution
+              </button>
+            </div>
           </EditSection>
 
           <EditSection title="Net pay" hint="Computed from the lines above. Type an amount to pay a different net pay. A custom net pay stays until you go back to computed.">
@@ -319,10 +332,6 @@ const SlipEditor = ({ slip, onSaved }) => {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 bg-white px-6 py-3">
           <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={() => setAdded(p => [...p, { name: '', amount: '' }])}
-              className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
-              <Plus size={14} /> Add contribution
-            </button>
             <button type="button" disabled={busy} onClick={recalc}
               className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
               <RefreshCw size={14} /> Recalculate from salary
@@ -344,7 +353,7 @@ const SlipEditor = ({ slip, onSaved }) => {
 
   return (
     <div className="no-print flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-6 py-2.5">
-      <p className="text-xs text-gray-500">Adjust earnings, statutory shares and deductions for this payslip.</p>
+      <p className="text-xs text-gray-500">Adjust statutory shares, withholding tax and net pay for this payslip.</p>
       <button type="button" onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 rounded bg-orange-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-orange-700">
         <Pencil size={14} /> Edit payslip
