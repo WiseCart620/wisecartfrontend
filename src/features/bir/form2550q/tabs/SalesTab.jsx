@@ -4,6 +4,7 @@ import { api } from '../../../../services/api';
 import Pagination from '../bir2550qPagination';
 import { TABLE_CSS, Sel, NF } from '../bir2550qTable';
 import { s, Field, Btn, Text, Num, Pick, Modal, useFilters, inRange, includesText, qInfo, today, n, SALE_CLASSES } from '../bir2550qShared';
+import DateInput from '../../../../shared/components/DateInput';
 
 const emptySale = () => ({ saleDate: today(), invoiceNumber: '', customerName: '', customerTin: '', customerAddress: '', classification: 'ZERO_RATED', salesAmount: '', outputVat: null, remarks: '' });
 const saleFilters = { q: '', cls: 'ALL', source: 'ALL', from: '', to: '', sort: 'customer', showExcluded: true };
@@ -123,8 +124,8 @@ const SalesTab = ({ data, bir }) => {
         <input className="bir-in tb-search" placeholder="Search invoice #, customer, TIN, address" value={f.q} onChange={(e) => setFilter('q')(e.target.value)} />
         <label>Class <Sel options={{ ALL: 'All', ...SALE_CLASSES }} value={f.cls} onChange={setFilter('cls')} /></label>
         <label>Source <Sel options={{ ALL: 'All', INVOICE: 'Journal', MANUAL: 'Manual' }} value={f.source} onChange={setFilter('source')} /></label>
-        <label>From <input type="date" className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
-        <label>To <input type="date" className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
+        <label>From <DateInput className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
+        <label>To <DateInput className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
         <label>Year
           <select className="bir-in" value={yr} onChange={(e) => setYr(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}>
             <option value="ALL">All years</option>

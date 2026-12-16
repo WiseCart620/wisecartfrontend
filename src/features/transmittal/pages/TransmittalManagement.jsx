@@ -8,6 +8,7 @@ import { transmittalApi, toTransmittalRequest } from '../api';
 import { api } from '../../../services/api';
 import { useAuth, canSeeFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
+import DateInput from '../../../shared/components/DateInput';
 
 const SORT_OPTIONS = [
     { value: 'control_desc', label: 'Control # — Highest first', icon: Hash },
@@ -875,8 +876,7 @@ const TransmittalManagement = () => {
                                         Date Range
                                     </label>
                                     <div className="grid grid-cols-2 gap-2">
-                                        <input
-                                            type="date"
+                                        <DateInput
                                             placeholder="From"
                                             value={advancedFilters.dateFrom}
                                             onChange={(e) => {
@@ -885,8 +885,7 @@ const TransmittalManagement = () => {
                                             }}
                                             className="px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
                                         />
-                                        <input
-                                            type="date"
+                                        <DateInput
                                             placeholder="To"
                                             value={advancedFilters.dateTo}
                                             onChange={(e) => {

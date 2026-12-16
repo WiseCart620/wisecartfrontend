@@ -3,6 +3,7 @@ import React from 'react';
 import SearchableWarehouseDropdown from './SearchableWarehouseDropdown';
 import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import { canSeeWarehouseFilter } from '../../../context/AuthContext';
+import DateInput from '../../../shared/components/DateInput';
 
 // label above, control below
 const Field = ({ label, className = '', children }) => (
@@ -142,16 +143,14 @@ const InventoryFilters = ({
         {canSeeWarehouseFilter(user, 'date') && (
           <Field label="Date range" className="shrink-0">
             <div className="h-8 flex items-center gap-0.5 border border-gray-300 rounded px-1.5 bg-white">
-              <input
-                type="date"
+              <DateInput
                 value={startDateFilter}
                 onChange={(e) => setStartDateFilter(e.target.value)}
                 title="From date"
                 className="w-[104px] h-full px-0.5 text-xs border-0 bg-white focus:outline-none focus:ring-0"
               />
               <span className="text-gray-300">–</span>
-              <input
-                type="date"
+              <DateInput
                 value={endDateFilter}
                 onChange={(e) => setEndDateFilter(e.target.value)}
                 title="To date"

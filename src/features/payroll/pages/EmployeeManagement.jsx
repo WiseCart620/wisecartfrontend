@@ -12,6 +12,7 @@ import { MoneyInput } from '../components/Shared';
 import PageShell from '../components/PageShell';
 import SearchableSelect from '../components/SearchableSelect';
 import RowMenu from '../components/RowMenu';
+import DateInput from '../../../shared/components/DateInput';
 
 
 const EMPTY_FORM = {
@@ -585,14 +586,14 @@ const EmployeeManagementInner = () => {
                                             <option value="OTHER">Other</option>
                                         </select>
                                     </Field>
-                                    <Field label="Date of Birth"><input type="date" className={inputCls} name="dateOfBirth" value={form.dateOfBirth} onChange={onChange} /></Field>
+                                    <Field label="Date of Birth"><DateInput className={inputCls} name="dateOfBirth" value={form.dateOfBirth} onChange={onChange} /></Field>
                                     <Field label="Email" required><input type="email" className={inputCls} name="email" value={form.email} onChange={onChange} required /></Field>
                                     <Field label="Phone"><input className={inputCls} name="phone" value={form.phone} onChange={onChange} /></Field>
                                     <Field label="Address"><input className={inputCls} name="address" value={form.address} onChange={onChange} /></Field>
                                 </Section>
 
                                 <Section title="Job Details">
-                                    <Field label="Hire Date" required><input type="date" className={inputCls} name="hireDate" value={form.hireDate} onChange={onChange} required /></Field>
+                                    <Field label="Hire Date" required><DateInput className={inputCls} name="hireDate" value={form.hireDate} onChange={onChange} required /></Field>
                                     <Field label="Tenure">
                                         <input className={`${inputCls} bg-gray-100 font-mono`} readOnly
                                             value={tenure(form.hireDate, form.status === 'INACTIVE' ? form.inactiveDate : null)} />
@@ -604,7 +605,7 @@ const EmployeeManagementInner = () => {
                                         </select>
                                     </Field>
                                     {form.status === 'INACTIVE' && (
-                                        <Field label="Inactive Since" required><input type="date" className={inputCls} name="inactiveDate" value={form.inactiveDate} onChange={onChange} required /></Field>
+                                        <Field label="Inactive Since" required><DateInput className={inputCls} name="inactiveDate" value={form.inactiveDate} onChange={onChange} required /></Field>
                                     )}
                                     {form.status === 'INACTIVE' && (
                                         <Field label="Final Pay">
@@ -752,7 +753,7 @@ const EmployeeManagementInner = () => {
                                 {deactivateEmp.fullName} will be removed from future payroll runs.
                             </p>
                             <Field label="Inactive Since" required>
-                                <input type="date" className={inputCls} value={deactivateDate}
+                                <DateInput className={inputCls} value={deactivateDate}
                                     onChange={(e) => setDeactivateDate(e.target.value)} />
                             </Field>
                             <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">

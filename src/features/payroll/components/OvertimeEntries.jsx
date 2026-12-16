@@ -11,6 +11,7 @@ import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { useRunLocks, isLockedOn } from '../utils/payrollLock';
 import EmployeeSearchBox from './EmployeeSearchBox';
+import DateInput from '../../../shared/components/DateInput';
 
 const ENTRY_CODES = new Set(['REGULAR_OT', 'REST_DAY', 'SPECIAL_HOLIDAY', 'REGULAR_HOLIDAY',
     'REST_DAY_REGULAR_HOLIDAY', 'NIGHT_DIFF', 'UNDERTIME_HOUR', 'LATE_HOUR', 'ABSENCE_DAY']);
@@ -530,7 +531,7 @@ const OvertimeEntries = ({ canEdit }) => {
                                 onChange={(v) => setForm(p => ({ ...p, employeeId: v }))} />
                         </Field>
                         <Field label="Date" required>
-                            <input type="date" className={inputCls} value={form.workDate}
+                            <DateInput className={inputCls} value={form.workDate}
                                 onChange={(e) => setForm(p => ({ ...p, workDate: e.target.value }))} />
                         </Field>
                         <Field label="Type" required>

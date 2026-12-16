@@ -3,6 +3,7 @@ import { X, Loader2, Upload, FileText, Eye, Download } from 'lucide-react';
 import { api } from '../../../../services/api';
 import toast from 'react-hot-toast';
 import { getFileUrl, getFileDownloadUrl } from '../../../../shared/utils/fileUtils';
+import DateInput from '../../../../shared/components/DateInput';
 
 const ShippingModal = ({ purchaseOrder, onClose, onSuccess }) => {
     const [forwarders, setForwarders] = useState([]);
@@ -287,8 +288,7 @@ const ShippingModal = ({ purchaseOrder, onClose, onSuccess }) => {
                             </div>
                             <div>
                                 <label className="text-xs text-gray-500 mb-1 block">Date</label>
-                                <input
-                                    type="date"
+                                <DateInput
                                     value={shippingDate}
                                     onChange={e => setShippingDate(e.target.value)}
                                     className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500"

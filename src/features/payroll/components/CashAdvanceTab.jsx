@@ -9,6 +9,7 @@ import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { ActionPopover } from './RowMenu';
+import DateInput from '../../../shared/components/DateInput';
 
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };
 const SCHEDULE_LABEL = {
@@ -480,7 +481,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 </Field>
                 {!recurring && (
                   <Field label="Date Released" required>
-                    <input type="date" className={inputCls} value={form.dateReleased} onChange={set('dateReleased')} />
+                    <DateInput className={inputCls} value={form.dateReleased} onChange={set('dateReleased')} />
                   </Field>
                 )}
               </div>
@@ -505,12 +506,12 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                     />
                   </Field>
                   <Field label={form.deductionSchedule === 'ONE_TIME' ? 'Deduction Date (optional)' : 'Start Date (optional)'}>
-                    <input type="date" className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
+                    <DateInput className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
                     <p className="text-xs text-gray-500 mt-1">Leave blank to use the date released.</p>
                   </Field>
                   {form.deductionSchedule !== 'ONE_TIME' && (
                     <Field label="End Date (optional)">
-                      <input type="date" className={inputCls} value={form.endTerm} onChange={set('endTerm')} />
+                      <DateInput className={inputCls} value={form.endTerm} onChange={set('endTerm')} />
                       <p className="text-xs text-gray-500 mt-1">Leave blank to end on the start date.</p>
                     </Field>
                   )}
@@ -532,7 +533,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 <div className="space-y-2">
                   {form.overrides.map((o, idx) => (
                     <div key={idx} className="flex flex-wrap items-center gap-2">
-                      <input type="date" className={`${inputCls} !w-auto flex-1 min-w-[150px]`} value={o.date}
+                      <DateInput className={`${inputCls} !w-auto flex-1 min-w-[150px]`} value={o.date}
                         onChange={(e) => setLine(idx, { date: e.target.value })} />
                       <div className="flex-1 min-w-[130px]">
                         <MoneyInput className={inputCls} value={o.amount} placeholder="Amount"

@@ -7,6 +7,7 @@ import '../styles/invoice-print.css';
 import { useAuth, can, canSeeFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
 import Pagination from '../../../shared/components/Pagination';
+import DateInput from '../../../shared/components/DateInput';
 
 
 const fmt = (n) =>
@@ -1096,8 +1097,7 @@ const PaymentModal = ({ profile, profiles = [], editingPayment, onClose, onSaved
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className="block text-xs text-gray-500 mb-1 font-medium">Date</label>
-                                <input
-                                    type="date"
+                                <DateInput
                                     value={date}
                                     onChange={(e) => setDate(e.target.value)}
                                     className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
@@ -1363,7 +1363,7 @@ const DvPaymentModal = ({ profiles, onClose, onSaved, presetProfile }) => {
                         </div>
                         <div>
                             <label className={labelCls}>Payment date *</label>
-                            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={fieldCls} />
+                            <DateInput value={date} onChange={(e) => setDate(e.target.value)} className={fieldCls} />
                         </div>
                         <div>
                             <label className={labelCls}>DV Total Amount (net) *</label>
@@ -1388,7 +1388,7 @@ const DvPaymentModal = ({ profiles, onClose, onSaved, presetProfile }) => {
                                         <div className={`${gridCls} items-center`}>
                                             <input value={r.docNo} onChange={(e) => setRow(i, { docNo: e.target.value.replace(/\s+/g, '') })} placeholder="3300020691" className={`${cell} font-mono`} />
                                             <input value={r.ref} onChange={(e) => setRow(i, { ref: e.target.value })} placeholder="0027-003" className={`${cell} font-semibold`} />
-                                            {showDate && <input type="date" value={r.itemDate || ""} onChange={(e) => setRow(i, { itemDate: e.target.value })} disabled={c.isDed} title="Invoice date on the voucher" className={`${cell} tabular-nums disabled:bg-gray-100`} />}
+                                            {showDate && <DateInput value={r.itemDate || ""} onChange={(e) => setRow(i, { itemDate: e.target.value })} disabled={c.isDed} title="Invoice date on the voucher" className={`${cell} tabular-nums disabled:bg-gray-100`} />}
 <input value={r.gross} onChange={(e) => setRow(i, { gross: commaInput(e.target.value) })} inputMode="decimal" placeholder="0.00" className={`${cell} text-right tabular-nums`} />
                                             <div className="flex items-center gap-1.5">
                                                 <input
@@ -1896,7 +1896,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <label className="block text-xs text-gray-500 mb-1 font-medium">Date</label>
-                                <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
+                                <DateInput value={date} onChange={(e) => setDate(e.target.value)}
                                     className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
                             </div>
                             <div>
@@ -1935,7 +1935,7 @@ const SinglePaymentModal = ({ profile, profiles, editingPayment, groupPayments, 
                                                         />
                                                     </div>
                                                 )}
-                                                {showDate && <input type="date" value={r.itemDate || ""} onChange={(e) => setRow(i, { itemDate: e.target.value })} disabled={c.isDed} title="Invoice date on the voucher" className={`${cell} tabular-nums disabled:bg-gray-100`} />}
+                                                {showDate && <DateInput value={r.itemDate || ""} onChange={(e) => setRow(i, { itemDate: e.target.value })} disabled={c.isDed} title="Invoice date on the voucher" className={`${cell} tabular-nums disabled:bg-gray-100`} />}
 <input value={r.gross} onChange={(e) => setRow(i, { gross: commaInput(e.target.value) })} inputMode="decimal" placeholder="0.00" className={`${cell} text-right tabular-nums`} />
                                                 <div className="flex items-center gap-1">
                                                     <input type="checkbox" checked={!!r.ewtOn} onChange={(e) => setRow(i, { ewtOn: e.target.checked, ewt: '' })}
@@ -2142,8 +2142,7 @@ const EditReducedModal = ({ profile, payment, onClose, onSaved }) => {
                         </div>
                         <div>
                             <label className="block text-xs text-gray-500 mb-1 font-medium">Date</label>
-                            <input
-                                type="date"
+                            <DateInput
                                 value={date}
                                 onChange={(e) => setDate(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
@@ -2755,15 +2754,13 @@ const InvoicingProfile = ({ onBack }) => {
                 )}
                 <FilterField label="Date range" className="shrink-0">
                     <div className="flex items-center gap-1">
-                        <input
-                            type="date"
+                        <DateInput
                             value={dateFrom}
                             onChange={(e) => setDateFrom(e.target.value)}
                             className="h-[30px] px-1.5 w-[118px] border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
                         />
                         <span className="text-xs text-gray-400">to</span>
-                        <input
-                            type="date"
+                        <DateInput
                             value={dateTo}
                             onChange={(e) => setDateTo(e.target.value)}
                             className="h-[30px] px-1.5 w-[118px] border border-gray-300 rounded text-xs focus:ring-1 focus:ring-gray-400 focus:border-gray-400"
@@ -3122,8 +3119,7 @@ const InvoicingProfile = ({ onBack }) => {
                             <div className="p-5 space-y-4">
                                 <div>
                                     <label className="block text-xs text-gray-500 mb-1 font-medium">New invoice date</label>
-                                    <input
-                                        type="date"
+                                    <DateInput
                                         autoFocus
                                         value={editingDateValue}
                                         onChange={(e) => setEditingDateValue(e.target.value)}

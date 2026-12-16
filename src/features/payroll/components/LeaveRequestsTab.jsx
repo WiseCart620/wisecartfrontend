@@ -8,6 +8,7 @@ import EmployeeAvatar from './EmployeeAvatar';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { useRunLocks, isLockedOn } from '../utils/payrollLock';
+import DateInput from '../../../shared/components/DateInput';
 
 const STATUS = {
   PENDING: { label: 'Pending', pill: 'bg-amber-50 text-amber-700 ring-amber-200', dot: 'bg-amber-500' },
@@ -323,11 +324,11 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
             />
           </Field>
           <Field label="From" className="!w-40 !flex-none">
-            <input type="date" className={inputCls} value={fFrom} max={fTo || undefined}
+            <DateInput className={inputCls} value={fFrom} max={fTo || undefined}
               onChange={(e) => setFFrom(e.target.value)} />
           </Field>
           <Field label="To" className="!w-40 !flex-none">
-            <input type="date" className={inputCls} value={fTo} min={fFrom || undefined}
+            <DateInput className={inputCls} value={fTo} min={fFrom || undefined}
               onChange={(e) => setFTo(e.target.value)} />
           </Field>
           {(fFrom || fTo) && (
@@ -559,8 +560,8 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
               </div>
             )}
 
-            <Field label="From" required><input type="date" className={inputCls} value={form.dateFrom} onChange={set('dateFrom')} /></Field>
-            <Field label="To" required><input type="date" className={inputCls} value={form.dateTo} onChange={set('dateTo')} /></Field>
+            <Field label="From" required><DateInput className={inputCls} value={form.dateFrom} onChange={set('dateFrom')} /></Field>
+            <Field label="To" required><DateInput className={inputCls} value={form.dateTo} onChange={set('dateTo')} /></Field>
             <p className={`col-span-2 -mt-2 text-xs ${selIds.length > 0 && assigned !== formTotalDays ? 'text-red-600' : 'text-gray-500'}`}>
               Date range: {formTotalDays} day(s) (Mon to Fri){selIds.length > 0 ? ` · assigned ${assigned} of ${formTotalDays}` : ''}
             </p>
@@ -582,7 +583,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
               </Field>
             )}
             <Field label="Date Filed" required className="col-span-2">
-              <input type="date" className={inputCls} value={form.dateFiled} onChange={set('dateFiled')} />
+              <DateInput className={inputCls} value={form.dateFiled} onChange={set('dateFiled')} />
             </Field>
 
             <div className="col-span-2 flex justify-end gap-2 pt-2 border-t">

@@ -20,7 +20,7 @@ const DateInput = ({ value, onChange, className, disabled, placeholder = 'MM/DD/
   const picker = useRef(null);
   useEffect(() => { setText(toText(value)); }, [value]);
 
-  const emit = (v) => onChange && onChange({ target: { value: v, validity: { badInput: false } } });
+  const emit = (v) => onChange && onChange({ target: { value: v, name: rest.name, id: rest.id, validity: { badInput: false } } });
 
   const handle = (e) => {
     const digits = e.target.value.replace(/\D/g, '');

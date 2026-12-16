@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Plus, Printer } from 'lucide-react';
 import { formatCurrency, formatCurrencyTruncated } from '../../../shared/utils/salesUtils';
+import DateInput from '../../../shared/components/DateInput';
 
 const InvoiceReportModal = ({
   invoiceReport,
@@ -165,8 +166,7 @@ const InvoiceReportModal = ({
             </div>
             <div className="flex items-center gap-2 text-black-900">
               <span className="font-medium">DATE:</span>
-              <input
-                type="date"
+              <DateInput
                 value={invoiceDate}
                 onChange={(e) => setInvoiceDate(e.target.value)}
                 className="border-b border-gray-500 text-sm focus:outline-none bg-transparent"

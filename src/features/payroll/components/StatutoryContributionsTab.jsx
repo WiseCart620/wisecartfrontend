@@ -8,6 +8,7 @@ import EmployeeAvatar from './EmployeeAvatar';
 import { useAuth, can } from '../../../context/AuthContext';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
+import DateInput from '../../../shared/components/DateInput';
 
 const agencyLabel = (n) => {
   const k = (n || '').toLowerCase();
@@ -230,7 +231,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
           </Field>
 
           <Field label="Pay period">
-            <input type="date" value={payPeriod} onChange={(e) => e.target.value && setPayPeriod(e.target.value)} className={inputCls} />
+            <DateInput value={payPeriod} onChange={(e) => e.target.value && setPayPeriod(e.target.value)} className={inputCls} />
           </Field>
 
           <div className="contents">

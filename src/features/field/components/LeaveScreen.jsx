@@ -6,6 +6,7 @@ import { phDate } from '../lib/time';
 import { explain } from '../lib/errors';
 import { lvRange } from '../lib/leaveDates';
 import { Spinner, Btn, ErrorBox, inputCls } from './ui';
+import DateInput from '../../../shared/components/DateInput';
 
 // ---------------------------------------------------------------- leave (file and follow your own leave)
 const LV_PILL = { PENDING: 'bg-amber-50 text-amber-700', APPROVED: 'bg-emerald-50 text-emerald-700', REJECTED: 'bg-red-50 text-red-700', CANCELLED: 'bg-stone-100 text-stone-600' };
@@ -167,11 +168,11 @@ const LeaveScreen = ({ onBack }) => {
                     <div className="grid grid-cols-2 gap-3">
                         <label className="block">
                             <span className="block text-sm font-medium text-stone-700 mb-1">From</span>
-                            <input type="date" className={inputCls} value={from} onChange={(e) => onFrom(e.target.value)} />
+                            <DateInput className={inputCls} value={from} onChange={(e) => onFrom(e.target.value)} />
                         </label>
                         <label className="block">
                             <span className="block text-sm font-medium text-stone-700 mb-1">To</span>
-                            <input type="date" className={inputCls} value={to} min={from} onChange={(e) => { setTo(e.target.value); setFormErr(''); }} />
+                            <DateInput className={inputCls} value={to} min={from} onChange={(e) => { setTo(e.target.value); setFormErr(''); }} />
                         </label>
                     </div>
 

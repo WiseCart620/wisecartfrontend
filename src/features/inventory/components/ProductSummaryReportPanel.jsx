@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
 import { ui } from '../../../utils/uiAccess';
+import DateInput from '../../../shared/components/DateInput';
 
 const ProductSummaryReportPanel = ({
     user,
@@ -40,8 +41,7 @@ const ProductSummaryReportPanel = ({
                     <>
                         <div className="flex-1 min-w-[108px] max-w-[124px]">
                             <label className="block text-[10px] text-gray-500 leading-tight">Date From</label>
-                            <input
-                                type="date"
+                            <DateInput
                                 value={filters.dateFrom}
                                 onChange={(e) => updateFilter('dateFrom', e.target.value)}
                                 className="w-full h-7 px-1.5 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-orange-500"
@@ -49,8 +49,7 @@ const ProductSummaryReportPanel = ({
                         </div>
                         <div className="flex-1 min-w-[108px] max-w-[124px]">
                             <label className="block text-[10px] text-gray-500 leading-tight">Date To</label>
-                            <input
-                                type="date"
+                            <DateInput
                                 value={filters.dateTo}
                                 onChange={(e) => updateFilter('dateTo', e.target.value)}
                                 className="w-full h-7 px-1.5 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-orange-500"

@@ -6,6 +6,7 @@ import { Plus, Edit2, Trash2, Search } from 'lucide-react';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import SearchableSelect from './SearchableSelect';
+import DateInput from '../../../shared/components/DateInput';
 
 const EMPTY = { employeeId: '', hmoProvider: '', planType: '', employeeShare: '', employerShare: '', effectiveDate: today(), endDate: '' };
 
@@ -177,8 +178,8 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
             <Field label="Employee Share"><MoneyInput className={inputCls} value={form.employeeShare} onChange={set('employeeShare')} /></Field>
             <Field label="Employer Share"><MoneyInput className={inputCls} value={form.employerShare} onChange={set('employerShare')} /></Field>
             <div className="md:col-span-2 text-sm text-gray-600">Monthly premium: <span className="font-semibold">{money(premium)}</span></div>
-            <Field label="Effective Date"><input type="date" className={inputCls} value={form.effectiveDate} onChange={set('effectiveDate')} /></Field>
-            <Field label="End Date"><input type="date" className={inputCls} value={form.endDate} onChange={set('endDate')} /></Field>
+            <Field label="Effective Date"><DateInput className={inputCls} value={form.effectiveDate} onChange={set('effectiveDate')} /></Field>
+            <Field label="End Date"><DateInput className={inputCls} value={form.endDate} onChange={set('endDate')} /></Field>
             <div className="md:col-span-2 flex justify-end gap-2 pt-2 border-t">
               <button type="button" onClick={() => setShow(false)} className="px-4 py-2 border border-gray-300 rounded text-sm">Cancel</button>
               <button type="submit" className="px-4 py-2 bg-orange-600 text-white rounded text-sm hover:bg-orange-700">{editing ? 'Save' : 'Create'}</button>

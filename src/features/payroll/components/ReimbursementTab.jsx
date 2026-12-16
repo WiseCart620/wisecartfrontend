@@ -8,6 +8,7 @@ import { useAuth, can } from '../../../context/AuthContext';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import EmployeeCell, { useEmployeeDirectory, fullNameOf } from './EmployeeCell';
+import DateInput from '../../../shared/components/DateInput';
 
 const STATUS_STYLE = {
   PENDING: 'bg-yellow-100 text-yellow-800',
@@ -171,7 +172,7 @@ const ReimbursementTab = ({ employees, canEdit }) => {
                 onChange={(v) => setForm(p => ({ ...p, employeeId: v }))} />
             </Field>
             <Field label="Date" required>
-              <input type="date" className={inputCls} value={form.reimbursementDate}
+              <DateInput className={inputCls} value={form.reimbursementDate}
                 onChange={(e) => setForm(p => ({ ...p, reimbursementDate: e.target.value }))} />
             </Field>
             <Field label="Amount" required>

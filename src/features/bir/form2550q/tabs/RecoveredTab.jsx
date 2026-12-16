@@ -4,6 +4,7 @@ import { api } from '../../../../services/api';
 import { downloadRecoveredSchedule } from '../exports/bir2550qRecoveredSchedule';
 import Pagination from '../bir2550qPagination';
 import { s, Field, Btn, Text, Num, Modal, useFilters, inRange, includesText, qInfo, money, today, n } from '../bir2550qShared';
+import DateInput from '../../../../shared/components/DateInput';
 
 const emptyRecovered = () => ({ dateCollected: today(), clientName: '', invoiceNumber: '', invoiceDate: '', amountCollected: null, recoveredAmount: null, totalSales: null, withholdingTax: null, rebates: null, remarks: '' });
 const recoveredFilters = { q: '', from: '', to: '' };
@@ -300,8 +301,8 @@ const RecoveredTab = ({ data, bir }) => {
             {[1, 2, 3, 4].map((q) => <option key={q} value={q}>Q{q}</option>)}
           </select>
         </label>
-        <label>From <input type="date" className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
-        <label>To <input type="date" className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
+        <label>From <DateInput className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
+        <label>To <DateInput className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
         {active && <Btn style={{ padding: '4px 8px', fontSize: 12 }} onClick={reset}><X size={13} /> Clear</Btn>}
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, flexShrink: 0 }}>
           <Btn style={{ padding: '4px 10px', fontSize: 12, whiteSpace: 'nowrap' }} disabled={!(data.recoveredReceivables || []).length}

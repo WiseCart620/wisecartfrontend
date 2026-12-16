@@ -5,6 +5,7 @@ import SearchableDropdown from '../../../shared/components/SearchableDropdown';
 import MultiProductPicker from '../../../shared/components/MultiProductPicker';
 import { api } from '../../../services/api';
 import { formatDateForInput } from '../../../shared/utils/dateUtils';
+import DateInput from '../../../shared/components/DateInput';
 
 // Small reusable section wrapper — mirrors the "card block" pattern used in Sale forms
 const FormSection = ({ icon: Icon, title, action, children }) => (
@@ -662,8 +663,7 @@ const DeliveryFormModal = ({
                                         const locked = mode === 'edit' && formData.status !== 'PREPARING' && !stockLocked;
                                         return (
                                             <div className="flex gap-2">
-                                                <input
-                                                    type="date"
+                                                <DateInput
                                                     value={getDatePart(formData.datePrepared)}
                                                     onChange={(e) => { if (!locked) setFormData({ ...formData, datePrepared: combineDatetime(clampYear(e.target.value), getTimePart(formData.datePrepared)) }); }}
                                                     className={locked ? lockedDateInputClass : dateInputClass}
@@ -690,8 +690,7 @@ const DeliveryFormModal = ({
                                         Date Delivered *
                                     </label>
                                     <div className="flex gap-2">
-                                        <input
-                                            type="date"
+                                        <DateInput
                                             value={getDatePart(formData.dateDelivered)}
                                             onChange={(e) => setFormData({ ...formData, dateDelivered: combineDatetime(clampYear(e.target.value), getTimePart(formData.dateDelivered)) })}
                                             className={dateInputClass}

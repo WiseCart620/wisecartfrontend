@@ -15,6 +15,7 @@ import { runOptionsFor, computePeriod, computePeriodFor } from '../utils/payroll
 import SearchableSelect from '../components/SearchableSelect';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
+import DateInput from '../../../shared/components/DateInput';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'].map((m, i) => ({ value: String(i + 1), label: m }));
@@ -369,14 +370,14 @@ const PayrollRunManagementInner = () => {
               <>
                 <div className="grid grid-cols-2 gap-4">
                   <Field label="Period Start" required>
-                    <input type="date" className={inputCls} value={form.periodStart} onChange={set('periodStart')} />
+                    <DateInput className={inputCls} value={form.periodStart} onChange={set('periodStart')} />
                   </Field>
                   <Field label="Period End" required>
-                    <input type="date" className={inputCls} value={form.periodEnd} onChange={set('periodEnd')} />
+                    <DateInput className={inputCls} value={form.periodEnd} onChange={set('periodEnd')} />
                   </Field>
                 </div>
                 <Field label="Pay Date" required>
-                  <input type="date" className={inputCls} value={form.payDate} onChange={set('payDate')} />
+                  <DateInput className={inputCls} value={form.payDate} onChange={set('payDate')} />
                 </Field>
               </>
             ) : null}

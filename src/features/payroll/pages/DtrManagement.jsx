@@ -13,6 +13,7 @@ import EmployeeAvatar from '../components/EmployeeAvatar';
 import BiometricImport from '../components/BiometricImport';
 import RowMenu from '../components/RowMenu';
 import usePagination from '../hooks/usePagination';
+import DateInput from '../../../shared/components/DateInput';
 
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');
@@ -836,7 +837,7 @@ const DayEditor = ({ emp, date: initialDate, onClose, onSaved }) => {
     <Modal title={`${office ? 'Edit DTR' : 'Upload / Edit DTR'} · ${emp.employeeName}`} subtitle={office ? 'Office worker: edit the time in, time out and lunch, and attach the biometrics as proof' : 'Use this for the handwritten DTR of stores with no signal'} onClose={onClose} maxW="max-w-4xl">
       <div className={`grid grid-cols-1 gap-4 mb-4 md:grid-cols-4`}>
         <Field label="Date" required>
-          <input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} />
+          <DateInput className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
         {(<><Field label="Lunch break started (optional)">
           <input type="time" className={inputCls} value={lunch} onChange={(e) => setLunch(e.target.value)} />
@@ -961,7 +962,7 @@ const ShiftModal = ({ onClose, onSaved }) => {
             </div>
           </div>
           <Field label="Apply starting from (earlier dates keep their old shift)">
-            <input type="date" className={inputCls} value={f.effectiveFrom || ''} onChange={(e) => set('effectiveFrom', e.target.value)} />
+            <DateInput className={inputCls} value={f.effectiveFrom || ''} onChange={(e) => set('effectiveFrom', e.target.value)} />
           </Field>
           <div className="flex justify-end gap-2 pt-4 border-t">
             <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded text-sm">Cancel</button>

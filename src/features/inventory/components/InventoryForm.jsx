@@ -5,6 +5,7 @@ import GroupedSearchableDropdown from './GroupedSearchableDropdown';
 import VariationSearchableDropdown from '../../../shared/components/VariationSearchableDropdown';
 import { INVENTORY_TYPES } from '../inventoryTypes';
 import { getCurrentUser } from '../../../utils/authUtils';
+import DateInput from '../../../shared/components/DateInput';
 
 const formatQtyInput = (v) => {
     const digits = String(v ?? '').replace(/[^\d]/g, '');
@@ -179,8 +180,7 @@ const InventoryForm = ({
                     </div>
                     <div>
                         <label className={labelCls}>Date Processed *</label>
-                        <input
-                            type="date"
+                        <DateInput
                             value={formData.dateProcessed ? formData.dateProcessed.slice(0, 10) : ''}
                             onChange={e => {
                                 const existingTime = formData.dateProcessed?.includes('T')

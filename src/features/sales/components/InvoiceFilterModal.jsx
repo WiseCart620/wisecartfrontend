@@ -3,6 +3,7 @@ import { X, Search } from 'lucide-react';
 import SearchableDropdown from './SaleSearchableDropdown';
 import { monthsFull } from '../salesConstants';
 import { api } from '../../../services/api';
+import DateInput from '../../../shared/components/DateInput';
 
 // Static class map: Tailwind can't see classes built like `border-${color}-600`
 const TAX_ACTIVE = {
@@ -386,8 +387,7 @@ const InvoiceFilterModal = ({
                 </div>
                 <div>
                   <label className={labelCls}>Invoice date</label>
-                  <input
-                    type="date" value={invoiceDate}
+                  <DateInput value={invoiceDate}
                     onChange={(e) => {
                       const val = e.target.value;
                       if (!val) { setInvoiceDate(''); return; }

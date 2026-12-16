@@ -3,6 +3,7 @@ import React from 'react';
 import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import { canSeeFilter } from '../../../context/AuthContext';
+import DateInput from '../../../shared/components/DateInput';
 
 const DeliveryFilters = ({
   user,
@@ -175,15 +176,13 @@ const DeliveryFilters = ({
 
         {canSeeFilter(user, 'deliveries', 'date') && (
           <div className="relative flex-none h-8 flex items-center gap-1 border border-gray-300 rounded px-2"><span className="absolute -top-4 left-0.5 text-[11px] font-medium text-gray-500 leading-none whitespace-nowrap">Date</span>
-            <input
-              type="date"
+            <DateInput
               value={filterData.startDate}
               onChange={(e) => onFilterChange({ startDate: e.target.value })}
               className="w-[112px] h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
-            <input
-              type="date"
+            <DateInput
               value={filterData.endDate}
               onChange={(e) => onFilterChange({ endDate: e.target.value })}
               className="w-[112px] h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"

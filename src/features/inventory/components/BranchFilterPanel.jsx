@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
 import ProductMultiSelectDropdown from '../../../shared/components/ProductMultiSelectDropdown';
 import { canSeeFilter, canSeeFilterAny, canSeeInventoryFilter } from '../../../context/AuthContext';
+import DateInput from '../../../shared/components/DateInput';
 
 const BranchFilterPanel = ({
   user,
@@ -149,15 +150,13 @@ const BranchFilterPanel = ({
         {canSeeInventoryFilter(user, 'date') && (
           <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2 flex-shrink-0">
             <span className="text-[11px] text-gray-400 whitespace-nowrap pl-0.5">Date</span>
-            <input
-              type="date"
+            <DateInput
               value={filters.startDate}
               onChange={(e) => updateFilter('startDate', e.target.value)}
               className="w-[108px] h-full px-0.5 text-xs border-0 focus:outline-none focus:ring-0"
             />
             <span className="text-gray-300">–</span>
-            <input
-              type="date"
+            <DateInput
               value={filters.endDate}
               onChange={(e) => updateFilter('endDate', e.target.value)}
               className="w-[108px] h-full px-0.5 text-xs border-0 focus:outline-none focus:ring-0"

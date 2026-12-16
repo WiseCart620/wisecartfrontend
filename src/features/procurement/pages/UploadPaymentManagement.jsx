@@ -15,6 +15,7 @@ import { philippineBanks } from '../philippineBanks';
 import ShippingModal from '../components/modals/ShippingModal';
 import OthersModal from '../components/modals/OthersModal';
 import { RowActionsMenu } from '../components/RowPopovers';
+import DateInput from '../../../shared/components/DateInput';
 
 
 
@@ -1029,8 +1030,7 @@ const EditingModal = ({ po, poFormData, setPoFormData, selectedFile, selectedFil
                             <Calendar size={16} />
                             Purchase Order Date
                         </label>
-                        <input
-                            type="date"
+                        <DateInput
                             value={poFormData.date}
                             onChange={(e) => setPoFormData({ ...poFormData, date: e.target.value })}
                             className="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
@@ -1529,8 +1529,7 @@ const PaymentModal = ({ po, formData, setFormData, onClose, onSubmit, actionLoad
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Payment Date <span className="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="date"
+                                <DateInput
                                     value={formData.paymentDate}
                                     onChange={(e) => setFormData({ ...formData, paymentDate: e.target.value })}
                                     required
@@ -2349,8 +2348,7 @@ const ViewPaymentsModal = ({ data, onClose, getPaymentStatusBadge, getFileUrl, g
                                                     </div>
                                                     <div>
                                                         <label className="block text-xs font-medium text-gray-600 mb-1">Payment Date</label>
-                                                        <input
-                                                            type="date"
+                                                        <DateInput
                                                             value={editForm.paymentDate}
                                                             onChange={e => setEditForm(p => ({ ...p, paymentDate: e.target.value }))}
                                                             className="w-full px-3 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500"

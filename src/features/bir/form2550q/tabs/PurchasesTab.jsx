@@ -3,6 +3,7 @@ import { Pencil, Plus, Save, Trash2, X } from 'lucide-react';
 import Pagination from '../bir2550qPagination';
 import { TABLE_CSS, Sel } from '../bir2550qTable';
 import { s, Field, Btn, Text, Num, Pick, Modal, useFilters, inRange, includesText, qInfo, today, n, PURCHASE_CATEGORIES } from '../bir2550qShared';
+import DateInput from '../../../../shared/components/DateInput';
 
 const emptyPurchase = () => ({ transactionDate: today(), invoiceNumber: '', supplierName: '', supplierTin: '', branchCode: '', supplierAddress: '', category: 'DOMESTIC_GOODS', otherSpecify: '', netAmount: '', inputVat: null, exemptAmount: null, claimable: true, remarks: '' });
 const purchaseFilters = { q: '', cat: 'ALL', claimed: 'ALL', from: '', to: '' };
@@ -100,8 +101,8 @@ const PurchasesTab = ({ data, bir }) => {
         <input className="bir-in tb-search" placeholder="Search invoice #, supplier, TIN, branch, address" value={f.q} onChange={(e) => setFilter('q')(e.target.value)} />
         <label>Class <Sel options={{ ALL: 'All', ...PURCHASE_CATEGORIES }} value={f.cat} onChange={setFilter('cat')} /></label>
         <label>Claimed <Sel options={{ ALL: 'All', YES: 'Claimed', NO: 'Not claimed' }} value={f.claimed} onChange={setFilter('claimed')} /></label>
-        <label>From <input type="date" className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
-        <label>To <input type="date" className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
+        <label>From <DateInput className="bir-in" value={f.from} onChange={(e) => setFilter('from')(e.target.value)} /></label>
+        <label>To <DateInput className="bir-in" value={f.to} onChange={(e) => setFilter('to')(e.target.value)} /></label>
         {active && <Btn style={{ padding: '4px 8px', fontSize: 12 }} onClick={reset}><X size={13} /> Clear</Btn>}
         <div style={{ marginLeft: 'auto', flexShrink: 0 }}>
           <Btn primary style={{ padding: '4px 10px', fontSize: 12, whiteSpace: 'nowrap' }} disabled={locked} onClick={openNew}><Plus size={13} /> Add purchase</Btn>

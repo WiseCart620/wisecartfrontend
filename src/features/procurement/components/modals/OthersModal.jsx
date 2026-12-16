@@ -3,6 +3,7 @@ import { X, Plus, Trash2, Loader2, FileText, Eye, Download } from 'lucide-react'
 import { api } from '../../../../services/api';
 import toast from 'react-hot-toast';
 import { getFileUrl, getFileDownloadUrl } from '../../../../shared/utils/fileUtils';
+import DateInput from '../../../../shared/components/DateInput';
 
 const PARTICULARS_OPTIONS = ['Customs (VAT)', 'Customs (Others)', 'Tip', 'Labor', 'Others'];
 
@@ -173,8 +174,7 @@ const OthersModal = ({ purchaseOrder, onClose, onSuccess }) => {
 
                             <div>
                                 <label className="text-xs text-gray-500 mb-1 block">Date</label>
-                                <input
-                                    type="date"
+                                <DateInput
                                     value={item.date || ''}
                                     onChange={e => updateItem(item._key, 'date', e.target.value)}
                                     className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-orange-500"

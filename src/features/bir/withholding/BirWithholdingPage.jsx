@@ -6,6 +6,7 @@ import { useAuth, can, uiAllowed } from '../../../context/AuthContext';
 import PageShell from '../../payroll/components/PageShell';
 import { inputCls } from '../../payroll/components/Shared';
 import { exportEwt } from './birWithholdingExport';
+import DateInput from '../../../shared/components/DateInput';
 
 const BASE = '/payroll/bir/ewt';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -83,7 +84,7 @@ const RemitBox = ({ year, form, period, remit, canEdit, onSaved, label, coverMon
     <div className="p-4 border-t border-gray-200 flex flex-wrap items-end gap-3">
       <span className="text-sm font-medium text-gray-700 w-full">{label}</span>
       {coverMonth && <div className="w-full text-xs text-gray-600">Payment for: <b>{MONTHS[coverMonth - 1]} {year}</b>{coverMonth % 3 === 0 ? ' (filed with the 1601-EQ)' : ''}</div>}
-      <div><label className="block text-xs text-gray-600 mb-1">Date of remittance</label><input type="date" className={`${inputCls} !w-40`} value={f.dateRemitted} disabled={!canEdit} onChange={set('dateRemitted')} /></div>
+      <div><label className="block text-xs text-gray-600 mb-1">Date of remittance</label><DateInput className={`${inputCls} !w-40`} value={f.dateRemitted} disabled={!canEdit} onChange={set('dateRemitted')} /></div>
       <div><label className="block text-xs text-gray-600 mb-1">Bank</label><input className={`${inputCls} !w-40`} value={f.bank} disabled={!canEdit} onChange={set('bank')} /></div>
       <div><label className="block text-xs text-gray-600 mb-1">Payment Ref. #</label><input className={`${inputCls} !w-40`} value={f.paymentRef} disabled={!canEdit} onChange={set('paymentRef')} /></div>
       <div><label className="block text-xs text-gray-600 mb-1">Amount paid</label><input type="number" step="0.01" className={`${inputCls} !w-36`} value={f.amount} disabled={!canEdit} onChange={set('amount')} /></div>
@@ -122,7 +123,7 @@ const PayModal = ({ p, year, month, onClose, onDone }) => {
   };
   return (
     <EwtModal title={`${p ? 'Edit' : 'Add'} payment - 0619-E ${MONTHS[month - 1]} ${year}`} onClose={onClose} onSave={save} saveLabel={busy ? 'Saving...' : (p ? 'Save' : 'Add payment')}>
-      <div><label className={lbl}>Date of remittance</label><input type="date" className={`${inputCls} !w-full`} value={f.dateRemitted} onChange={set('dateRemitted')} /></div>
+      <div><label className={lbl}>Date of remittance</label><DateInput className={`${inputCls} !w-full`} value={f.dateRemitted} onChange={set('dateRemitted')} /></div>
       <div><label className={lbl}>Bank</label><input className={`${inputCls} !w-full`} value={f.bank} onChange={set('bank')} /></div>
       <div><label className={lbl}>Payment Ref. #</label><input className={`${inputCls} !w-full`} value={f.paymentRef} onChange={set('paymentRef')} /></div>
       <div><label className={lbl}>Amount paid</label><input type="number" step="0.01" className={`${inputCls} !w-full`} value={f.amount} onChange={set('amount')} /></div>
@@ -452,7 +453,7 @@ const DataEntry = ({ year, canEdit }) => {
                 <select className={`${inputCls} !w-full`} value={ne.payeeId} onChange={(e) => setNe((p) => ({ ...p, payeeId: e.target.value }))}>
                   <option value="">Select...</option>{active.map((p) => <option key={p.id} value={p.id}>{p.registeredName} - {p.description}</option>)}</select></div>
               <div><label className={lbl}>Invoice date</label>
-                <input type="date" className={`${inputCls} !w-full`} min={`${year}-01-01`} max={`${year}-12-31`} value={ne.invDate}
+                <DateInput className={`${inputCls} !w-full`} min={`${year}-01-01`} max={`${year}-12-31`} value={ne.invDate}
                   onChange={(e) => { const v = e.target.value; setNe((p) => ({ ...p, invDate: v })); if (v && month !== 0) setMonth(Number(v.slice(5, 7))); }} /></div>
               <div><label className={lbl}>Reference (invoice / SI no.)</label><input className={`${inputCls} !w-full`} value={ne.reference} onChange={(e) => setNe((p) => ({ ...p, reference: e.target.value }))} /></div>
               <div><label className={lbl}>Invoice total (VAT incl.)</label><input type="number" step="0.01" className={`${inputCls} !w-full`} value={ne.gross} onChange={(e) => setNe((p) => ({ ...p, gross: e.target.value, taxBase: calcBase(e.target.value, p.vat) }))} /></div>

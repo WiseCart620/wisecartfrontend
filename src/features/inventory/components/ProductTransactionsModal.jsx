@@ -9,6 +9,7 @@ import { api } from '../../../services/api';
 import { parseDate, parseServerUtc } from '../../../shared/utils/dateUtils';
 import Pagination from '../../../shared/components/Pagination';
 import * as XLSX from 'xlsx';
+import DateInput from '../../../shared/components/DateInput';
 
 const ProductTransactionsModal = ({
     product,
@@ -766,15 +767,13 @@ const ProductTransactionsModal = ({
                                         </div>
                                     </div>
                                 )}
-                            </div>                            <input
-                                type="date"
+                            </div>                            <DateInput
                                 value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
                                 className="px-3 py-2 border rounded text-sm focus:ring-2 focus:ring-orange-500"
                                 placeholder="Start Date"
                             />
-                            <input
-                                type="date"
+                            <DateInput
                                 value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
                                 className="px-3 py-2 border rounded text-sm focus:ring-2 focus:ring-orange-500"

@@ -9,6 +9,7 @@ import PageShell from '../../payroll/components/PageShell';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../../payroll/hooks/usePagination';
 import { refreshPayablesDue } from '../../../shared/hooks/usePayablesDue';
+import DateInput from '../../../shared/components/DateInput';
 
 const FREQ = { MONTHLY: 'Every month', QUARTERLY: 'Every quarter', YEARLY: 'Every year', ONE_TIME: 'One time' };
 const EMPTY = {
@@ -272,7 +273,7 @@ const PayablesInner = () => {
                   onChange={(e) => setPayForm(p => ({ ...p, amountPaid: e.target.value }))} />
               </Field>
               <Field label="Date paid" required>
-                <input type="date" className={inputCls} value={payForm.paidDate}
+                <DateInput className={inputCls} value={payForm.paidDate}
                   onChange={(e) => setPayForm(p => ({ ...p, paidDate: e.target.value }))} />
               </Field>
             </div>
@@ -350,7 +351,7 @@ const PayablesInner = () => {
                 </select>
               </Field>
               <Field label="Next due date" required>
-                <input type="date" className={inputCls} value={form.nextDueDate}
+                <DateInput className={inputCls} value={form.nextDueDate}
                   onChange={(e) => setForm(p => ({ ...p, nextDueDate: e.target.value }))} />
               </Field>
             </div>
@@ -364,7 +365,7 @@ const PayablesInner = () => {
                   </select>
                 </Field>
                 <Field label="Until (optional)">
-                  <input type="date" className={inputCls} value={form.endDate}
+                  <DateInput className={inputCls} value={form.endDate}
                     onChange={(e) => setForm(p => ({ ...p, endDate: e.target.value }))} />
                 </Field>
               </div>

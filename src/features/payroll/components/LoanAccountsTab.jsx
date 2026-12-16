@@ -9,6 +9,7 @@ import { SecureImage } from '../pages/EmployeeDocumentsModal';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import LoanPopover from './LoanPopover';
+import DateInput from '../../../shared/components/DateInput';
 
 const LOAN_TYPES = ['Salary Loan', 'Housing Loan', 'Emergency Loan'];
 const EMPTY = {
@@ -695,10 +696,10 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
             {/* 3. Term dates */}
             <FormSection title="Loan term">
               <Field label={form.deductionSchedule === 'ONE_TIME' ? 'Deduction date' : 'Start date (first deduction)'} required>
-                <input type="date" className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
+                <DateInput className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
               </Field>
               <Field label="End date">
-                <input type="date"
+                <DateInput
                   className={`${inputCls} ${endDateError(form.startTerm, form.endTerm) ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}`}
                   value={form.endTerm} onChange={set('endTerm')} />
                 {endDateError(form.startTerm, form.endTerm)
@@ -719,7 +720,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                 <div className="md:col-span-2 space-y-2">
                   {(form.overrides || []).map((o, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <input type="date" className={inputCls} value={o.date}
+                      <DateInput className={inputCls} value={o.date}
                         onChange={(e) => setOverride(idx, 'date', e.target.value)} />
                       <MoneyInput className={inputCls} value={o.amount} placeholder="Amount"
                         onChange={(e) => setOverride(idx, 'amount', e.target.value)} />
