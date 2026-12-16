@@ -189,6 +189,25 @@ const eligibleOn = (e, date) => {
     return !d || String(date) <= d;
 };
 
+const showErrorModal = (message) => {
+    const d = document.createElement('dialog');
+    d.style.cssText = 'margin:auto;border:0;border-radius:12px;padding:24px;max-width:420px;width:90%;box-shadow:0 20px 50px rgba(0,0,0,.3)';
+    const h = document.createElement('h3');
+    h.textContent = 'Cannot save entry';
+    h.style.cssText = 'font-size:18px;font-weight:600;color:#dc2626;margin-bottom:8px';
+    const p = document.createElement('p');
+    p.textContent = String(message).replace('\u274C', '').trim();
+    p.style.cssText = 'font-size:14px;color:#374151;margin-bottom:20px';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'OK';
+    b.style.cssText = 'display:block;margin-left:auto;background:#f97316;color:#fff;border-radius:8px;padding:8px 24px';
+    b.onclick = () => d.close();
+    d.onclose = () => d.remove();
+    d.append(h, p, b);
+    document.body.appendChild(d);
+    d.showModal();
+};
 const now = new Date();
 const EMPTY_FORM = (date) => ({
     employeeId: '', workDate: date, entryType: 'REGULAR_OT', value: '', unit: 'HOURS', remarks: '', col1601: '', colQb: '', absenceDays: '',
@@ -317,8 +336,9 @@ const OvertimeEntries = ({ canEdit }) => {
         };
         try {
             let entryId = editing ? editing.id : null;
-            if (editing) await api.put(`/payroll/overtime/${editing.id}`, body);
-            else { const cr = await api.post('/payroll/overtime', body); entryId = cr.data?.id; }
+            let res; if (editing) res = await api.put(`/payroll/overtime/${editing.id}`, body);
+            else { res = await api.post('/payroll/overtime', body); entryId = res.data?.id; }
+            if (res?.success === false) { toast.dismiss(); showErrorModal(res.message || res.error || 'Failed to save'); return; }
             if (file && entryId) {
                 const fd = new FormData();
                 fd.append('file', file);
@@ -328,7 +348,7 @@ const OvertimeEntries = ({ canEdit }) => {
             toast.success(editing ? 'Entry updated' : 'Entry added (awaiting approval)');
             reset();
             load();
-        } catch (err) { toast.error(err.message || 'Failed to save'); }
+        } catch (err) { toast.dismiss(); showErrorModal(err.message || 'Failed to save'); }
     };
 
     const startEdit = (r) => {
