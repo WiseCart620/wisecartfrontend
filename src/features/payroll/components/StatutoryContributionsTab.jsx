@@ -37,6 +37,17 @@ const StatutoryContributionsTab = ({ canDelete }) => {
   const [editKey, setEditKey] = useState(null);
   const [editVals, setEditVals] = useState({ ee: '', er: '' });
   const [runs, setRuns] = useState([]);
+  const [fixed, setFixed] = useState({});
+  useEffect(() => {
+    api.get('/payroll/statutory-contributions/period?payPeriod=1900-01-01').then(r => {
+      const m = {};
+      (r.success ? r.data || [] : []).forEach(x => {
+        m[`${x.employeeId}|${String(x.agencyName || '').toLowerCase()}`] = { ee: x.employeeShare, er: x.employerShare };
+      });
+      setFixed(m);
+    }).catch(() => { });
+  }, []);
+  const fixedOf = (c) => fixed[`${c.employeeId}|${String(c.agencyName || '').toLowerCase()}`];
   const startEdit = (c, key) => {
     setEditKey(key);
     setEditVals({ ee: String(c.employeeShare ?? ''), er: String(c.employerShare ?? '') });
@@ -371,7 +382,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
                           <td className="px-4 py-3 text-gray-400 pl-12">—</td>
                           <td className="px-4 py-3">
                             {agencyLabel(c.agencyName)}
-                            {c.id && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Saved</span>}
+                            {fixedOf(c) && <span title="This employee has a fixed share. The payslip uses it instead of the bracket amount." className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Payslip uses fixed: {money(fixedOf(c).ee)} employee / {money(fixedOf(c).er)} employer</span>}
                           </td>
                           
                           <td className="px-4 py-3">
