@@ -396,7 +396,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
   const inPortal = (few, el) => (few ? el : createPortal(el, document.body));
   const isFew = (d) => d.locked || [
     d.sheetPath,
-    canPost && d.visits.length > 0 && !d.posted,
+    canPost && d.visits.length > 0,
     canPost && !d.holidayWork && d.holiday && d.visits.length > 0 && !d.incomplete && d.workedMinutes > 0,
     canPost && d.earlyMinutes > 0 && !d.overtimeMinutes,
     canPost && d.overtimeAvailable > 0 && !d.overtimeMinutes && !d.incomplete,
@@ -425,7 +425,7 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
   const flip = (k) => setOpenKeys(prev => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const phToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' });
   const postDay = async (d) => {
-    if (!window.confirm(`Send late and undertime of ${fmtDay(d.date)} (${emp.employeeName}) to Pay Entries (pending approval)?`)) return;
+    if (!window.confirm(d.posted ? `Replace the late and undertime already sent to Pay Entries for ${fmtDay(d.date)} (${emp.employeeName}) with the current figures? They will be pending approval again.` : `Send late and undertime of ${fmtDay(d.date)} (${emp.employeeName}) to Pay Entries (pending approval)?`)) return;
     try {
       const r = await api.post(`/dtr/post?employeeId=${emp.employeeId}&from=${d.date}&to=${d.date}`);
       setNotice({ title: r.data?.count > 0 ? 'Posted to Pay Entries' : 'Nothing was posted', message: r.data?.message || '', tone: r.data?.count > 0 ? 'success' : 'info', items: r.data?.items });
@@ -572,11 +572,11 @@ const DtrView = ({ emp, from, to, canEdit, canPost, canDelete, onEdit, onChanged
                   } else window.open(url, '_blank');
                 }}><ExternalLink size={12} /> {office ? 'Biometrics proof' : 'Written DTR'}</button>
             )}
-            {canPost && !d.locked && d.visits.length > 0 && !d.posted && (
-              <button disabled={d.date > phToday || d.incomplete || d.overtimeMinutes > 0}
-                title={d.overtimeMinutes > 0 ? 'Already added to Pay Entries' : d.incomplete ? 'Fix the missing time-out first' : d.date > phToday ? 'This date has not started yet' : 'Send this date to Pay Entries'}
+            {canPost && !d.locked && d.visits.length > 0 && (
+              <button disabled={d.date > phToday || d.incomplete}
+                title={d.incomplete ? 'Fix the missing time-out first' : d.date > phToday ? 'This date has not started yet' : d.posted ? 'Replace the earlier Pay Entries of this date' : 'Send this date to Pay Entries'}
                 onClick={(e) => { e.stopPropagation(); postDay(d); }}
-                className="px-3 py-1 text-xs border border-orange-300 text-orange-700 rounded hover:bg-orange-50 disabled:opacity-40 disabled:cursor-not-allowed">Post to Pay Entries</button>
+                className="px-3 py-1 text-xs border border-orange-300 text-orange-700 rounded hover:bg-orange-50 disabled:opacity-40 disabled:cursor-not-allowed">{d.posted ? 'Re-post to Pay Entries' : 'Post to Pay Entries'}</button>
             )}
             {canPost && !d.locked && !d.holidayWork && d.holiday && d.visits.length > 0 && !d.incomplete && d.workedMinutes > 0 && (
               <button title={`Holiday: ${d.holiday}`} onClick={(e) => { e.stopPropagation(); setHwType(d.holidayType === 'SPECIAL' ? 'SPECIAL_HOLIDAY' : 'REGULAR_HOLIDAY'); setHwDay(d); }}
@@ -1153,7 +1153,7 @@ const DtrInner = () => {
     }
   };
   const postAll = async () => {
-    if (!window.confirm(`Send late and undertime of ${from} to ${to} to Pay Entries (pending approval)? Days already posted are skipped.`)) return;
+    if (!window.confirm(`Send late and undertime of ${from} to ${to} to Pay Entries (pending approval)? Days already posted are replaced with the current figures (pending approval again). Dates in an approved or paid payroll run are skipped.`)) return;
     try {
       const r = await api.post(`/dtr/post?from=${from}&to=${to}`);
       setNotice({ title: r.data?.count > 0 ? 'Posted to Pay Entries' : 'Nothing was posted', message: r.data?.message || '', tone: r.data?.count > 0 ? 'success' : 'info', items: r.data?.items });

@@ -130,8 +130,14 @@ const SlipEditor = ({ slip, onSaved }) => {
   const [added, setAdded] = useState([]);
   const [removed, setRemoved] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [net, setNet] = useState('');
+  const [netEdited, setNetEdited] = useState(false);
+  const [revertNet, setRevertNet] = useState(false);
 
   const fill = (s) => {
+    setNet(String(s.netPay ?? 0));
+    setNetEdited(false);
+    setRevertNet(false);
     setEarn(Object.fromEntries((s.earnings || []).map(e => [e.id, String(e.amount ?? 0)])));
     setDed(Object.fromEntries((s.deductions || []).map(d => [d.id, String(d.amount ?? 0)])));
     setAdded([]);
@@ -170,10 +176,12 @@ const SlipEditor = ({ slip, onSaved }) => {
     if (statutory.some(s => !Number.isFinite(s.employeeShare) || !Number.isFinite(s.employerShare))) {
       toast.error('Enter both shares for the statutory lines'); return;
     }
+    const netToSend = keepNet ? numOf(net) : null;
+    if (keepNet && !Number.isFinite(netToSend)) { toast.error('Enter a number for the net pay'); return; }
     setBusy(true);
     try {
       const r = await api.put(`/payroll/payslips/${slip.paySlipId}/adjust`,
-        { earnings, deductions, newDeductions, removeDeductionIds: removed, statutory });
+        { earnings, deductions, newDeductions, removeDeductionIds: removed, statutory, netPay: netToSend });
       if (r && r.success === false) { toast.error(r.message || r.error || 'Failed to save'); return; }
       await refresh('Payslip saved');
       setOpen(false);
@@ -189,8 +197,23 @@ const SlipEditor = ({ slip, onSaved }) => {
     } catch (e) { toast.error(e.message || 'Failed to recalculate'); } finally { setBusy(false); }
   };
 
+  const val = (v) => { const x = numOf(v); return Number.isFinite(x) ? x : 0; };
+  const statNow = (slip.deductions || []).filter(d => isStatLine(d.deductionType)).reduce((s, d) => {
+    const k = STAT.find(([a]) => a.toLowerCase() === String(d.deductionType || '').toLowerCase());
+    return s + (k && stat[k[0]] ? val(stat[k[0]].ee) : Number(d.amount ?? 0));
+  }, 0);
+  const computedNet = Number(slip.basicPay ?? 0)
+    + (slip.earnings || []).reduce((s, e) => s + val(earn[e.id]), 0)
+    - (slip.deductions || []).filter(d => !isStatLine(d.deductionType) && !removed.includes(d.id)).reduce((s, d) => s + val(ded[d.id]), 0)
+    - added.reduce((s, a) => s + val(a.amount), 0)
+    - statNow;
+  const isCustomNet = Math.abs(Number(slip.netPay ?? 0) - (Number(slip.grossPay ?? 0) - Number(slip.totalDeductions ?? 0))) > 0.005;
+  const keepNet = !revertNet && (netEdited || isCustomNet);
+  const shownNet = keepNet ? net : computedNet.toFixed(2);
+
   const dirty = open && (
-    added.length > 0 || removed.length > 0 ||
+    added.length > 0 || removed.length > 0 || revertNet ||
+    (netEdited && numOf(net) !== Number(slip.netPay ?? 0)) ||
     (slip.earnings || []).some(e => earn[e.id] !== undefined && numOf(earn[e.id]) !== Number(e.amount ?? 0)) ||
     (slip.deductions || []).some(d => !isStatLine(d.deductionType) && ded[d.id] !== undefined && numOf(ded[d.id]) !== Number(d.amount ?? 0)) ||
     STAT.some(([a]) => stat[a] && init[a] && (stat[a].ee !== init[a].ee || stat[a].er !== init[a].er))
@@ -270,6 +293,27 @@ const SlipEditor = ({ slip, onSaved }) => {
                 <span className="w-14 text-right">{removeBtn(() => setAdded(p => p.filter((_, j) => j !== i)))}</span>
               </div>
             ))}
+          </EditSection>
+
+          <EditSection title="Net pay" hint="Computed from the lines above. Type an amount to pay a different net pay. A custom net pay stays until you go back to computed.">
+            <div className="flex items-center justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <div className="text-sm text-gray-700">
+                  Net pay
+                  {keepNet && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">Custom</span>}
+                </div>
+                <div className="text-[11px] text-gray-400">Computed: {peso(computedNet)}</div>
+              </div>
+              <div className="flex flex-shrink-0 items-center gap-3">
+                <PesoInput value={shownNet}
+                  onChange={(ev) => { setNet(ev.target.value); setNetEdited(true); setRevertNet(false); }} />
+                <button type="button" disabled={busy || !keepNet}
+                  onClick={() => { setRevertNet(true); setNetEdited(false); }}
+                  className="whitespace-nowrap text-xs font-medium text-orange-600 hover:underline disabled:cursor-not-allowed disabled:text-gray-300 disabled:no-underline">
+                  Back to computed
+                </button>
+              </div>
+            </div>
           </EditSection>
         </div>
 

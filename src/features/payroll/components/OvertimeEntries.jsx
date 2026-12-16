@@ -190,7 +190,7 @@ const eligibleOn = (e, date) => {
 
 const now = new Date();
 const EMPTY_FORM = (date) => ({
-    employeeId: '', workDate: date, entryType: 'REGULAR_OT', value: '', unit: 'HOURS', remarks: '', col1601: '', colQb: '',
+    employeeId: '', workDate: date, entryType: 'REGULAR_OT', value: '', unit: 'HOURS', remarks: '', col1601: '', colQb: '', absenceDays: '',
 });
 
 const OvertimeEntries = ({ canEdit }) => {
@@ -278,11 +278,12 @@ const OvertimeEntries = ({ canEdit }) => {
     const modeOf = (code) => (metaOf(code) || [])[2] || 'HOURS';
     const unitMode = modeOf(form.entryType);
     const formKind = (metaOf(form.entryType) || [])[3] === 'DEDUCTION' ? 'DEDUCTION' : 'EARNING';
+    const showAbsenceDays = unitMode === 'AMOUNT' && (form.entryType === 'ABSENCE_DAY' || /absen/i.test(label(form.entryType)));
 
     const onTypeChange = (newType) => {
         const mode = modeOf(newType);
         setForm(p => ({
-            ...p, entryType: newType, value: '', col1601: '', colQb: '',
+            ...p, entryType: newType, value: '', col1601: '', colQb: '', absenceDays: '',
             unit: mode === 'MINUTES' ? 'MINUTES' : mode === 'DAYS' ? 'DAYS' : mode === 'AMOUNT' ? 'AMOUNT' : 'HOURS',
         }));
     };
@@ -311,6 +312,7 @@ const OvertimeEntries = ({ canEdit }) => {
             remarks: form.remarks,
             col1601: form.col1601 || null,
             colQb: form.colQb || null,
+            absenceDays: showAbsenceDays && form.absenceDays !== '' ? Number(form.absenceDays) : null,
         };
         try {
             let entryId = editing ? editing.id : null;
@@ -337,7 +339,7 @@ const OvertimeEntries = ({ canEdit }) => {
             entryType: r.entryType,
             value: String(Number(r.hours)),
             unit: mode === 'DAYS' ? 'DAYS' : mode === 'AMOUNT' ? 'AMOUNT' : 'HOURS',
-            remarks: r.remarks || '', col1601: r.col1601 || '', colQb: r.colQb || '',
+            remarks: r.remarks || '', col1601: r.col1601 || '', colQb: r.colQb || '', absenceDays: r.absenceDays != null ? String(Number(r.absenceDays)) : '',
         });
         setShowForm(true);
     };
@@ -551,6 +553,16 @@ const OvertimeEntries = ({ canEdit }) => {
                                 className={inputCls} value={form.value}
                                 onChange={(e) => setForm(p => ({ ...p, value: e.target.value }))} />
                         </Field>
+                        {showAbsenceDays && (
+                            <Field label="Days absent (counted in the 13th month)" className="md:col-span-2">
+                                <MoneyInput decimals={2} className={inputCls} value={form.absenceDays}
+                                    placeholder="e.g. 2"
+                                    onChange={(e) => setForm(p => ({ ...p, absenceDays: e.target.value }))} />
+                                <p className="text-xs text-gray-500 mt-1">
+                                    This absence is a fixed amount, so type how many days it covers. Those days are left out of the 13th month pay.
+                                </p>
+                            </Field>
+                        )}
                         <div className="md:col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
                             <div className="mb-3">
                                 <h4 className="text-sm font-semibold text-gray-900">Report placement</h4>
@@ -719,7 +731,7 @@ const OvertimeEntries = ({ canEdit }) => {
                                                                                     {s.rows.map(r => (
                                                                                         <tr key={r.id}>
                                                                                             <td className="px-4 py-2 whitespace-nowrap">{fmtShort(r.workDate)}</td>
-                                                                                            <td className="px-4 py-2 whitespace-nowrap font-medium">{formatStored(r.entryType, r.hours)}</td>
+                                                                                            <td className="px-4 py-2 whitespace-nowrap font-medium">{formatStored(r.entryType, r.hours)}{r.absenceDays != null && <span className="ml-1 text-xs font-normal text-gray-500">· {Number(r.absenceDays)} day(s)</span>}</td>
                                                                                             <td className="px-4 py-2 text-gray-600 max-w-[280px] whitespace-pre-wrap break-words">
                                                                                                 {r.remarks || '—'}
                                                                                                 {r.attachmentPath && (
