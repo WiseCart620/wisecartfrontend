@@ -2,7 +2,8 @@ import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { inputCls, money, today, Field, Modal, MoneyInput } from './Shared';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Plus, Edit2, Trash2, Search } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, History } from 'lucide-react';
+import HmoHistoryModal from './HmoHistoryModal';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import SearchableSelect from './SearchableSelect';
@@ -27,6 +28,7 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [q, setQ] = useState('');
+  const [historyOf, setHistoryOf] = useState(null);
   const [allEmps, setAllEmps] = useState(null);
   useEffect(() => {
     api.get('/employees').then(r => { if (r.success) setAllEmps(r.data || []); }).catch(() => { });
@@ -150,7 +152,7 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
-                      {canEdit && <button onClick={() => openEdit(h)} className="p-2 text-orange-600 hover:bg-orange-50 rounded"><Edit2 size={17} /></button>}
+                      <button onClick={() => setHistoryOf(h)} title="Payment history" className="p-2 text-gray-600 hover:bg-gray-100 rounded"><History size={17} /></button>{canEdit && <button onClick={() => openEdit(h)} className="p-2 text-orange-600 hover:bg-orange-50 rounded"><Edit2 size={17} /></button>}
                       {canDelete && <button onClick={() => remove(h)} className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={17} /></button>}
                     </div>
                   </td>
@@ -161,6 +163,8 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
         </div>
         {!loading && totalItems > 0 && <Pagination {...paginationProps} />}
       </div>
+
+      {historyOf && <HmoHistoryModal hmo={historyOf} onClose={() => setHistoryOf(null)} />}
 
       {show && (
         <Modal title={editing ? 'Edit HMO' : 'Add HMO'} onClose={() => setShow(false)}>

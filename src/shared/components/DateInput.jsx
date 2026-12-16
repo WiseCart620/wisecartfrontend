@@ -45,11 +45,11 @@ const DateInput = ({ value, onChange, className, disabled, placeholder = 'MM/DD/
   };
 
   return (
-    <>
+    <span className={`relative inline-flex items-center ${/\bp-0\b/.test(className || '') ? '' : 'w-full'}`}>
       <input type="text" inputMode="numeric" autoComplete="off" className={className} disabled={disabled}
-        placeholder={placeholder} value={text} onChange={handle}
+        style={/\bp-0\b/.test(className || '') ? undefined : { paddingRight: 30 }} placeholder={placeholder} value={text} onChange={handle}
         onBlur={() => setText(toText(value))} {...rest} />
-      <span className="relative inline-flex">
+      <span className={/\bp-0\b/.test(className || '') ? 'relative ml-1 inline-flex' : 'absolute right-2 top-1/2 inline-flex -translate-y-1/2'}>
         <button type="button" tabIndex={-1} disabled={disabled} onClick={openPicker}
           className="text-gray-500 hover:text-gray-700 disabled:opacity-40" aria-label="Open calendar">
           <Calendar size={14} />
@@ -58,7 +58,7 @@ const DateInput = ({ value, onChange, className, disabled, placeholder = 'MM/DD/
           value={value || ''} onChange={(e) => emit(e.target.value)}
           className="pointer-events-none absolute inset-0 h-full w-full opacity-0" />
       </span>
-    </>
+    </span>
   );
 };
 
