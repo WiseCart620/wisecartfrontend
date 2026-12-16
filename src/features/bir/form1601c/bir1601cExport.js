@@ -1,5 +1,6 @@
 // BIR 1601-C workbook (12 month sheets + Adjustments + TAX).
 import { NUM, THIN_BOX, thin, MONTHS, MONTH_SHEETS, n, r2, col, shortName, styleCell } from '../shared/birWorkbookKit';
+import { KEY_IDX, indexOverrides, adjustRow, ovNote } from './bir1601cOverrides';
 
 const HEAD_1601 = ['Basic Pay (Regular Rate, either Monthly or MWE)', 'Overtime Pay', 'Holiday Pay',
   'Night Shift Differential', 'Hazard Pay', 'Absences and Undertime', 'Miscalculation Adjustments', 'Incentives',
@@ -64,8 +65,14 @@ const fill1601 = (ws, monthIdx, rows, tax) => {
     ws.getCell(r, 27).value = (d ? r2(d.wht) : { formula: taxFormula(r, tax.last) });
     ws.getCell(r, 28).value = { formula: `P${r}-Q${r}-R${r}-S${r}-AA${r}` };
     for (let c = 2; c <= 28; c++) {
-      styleCell(ws.getCell(r, c), { fmt: NUM, align: c === 3 ? 'left' : 'center', border: c <= 5 ? THIN_BOX : { right: thin } });
+      styleCell(ws.getCell(r, c), { fmt: NUM, align: c === 3 ? 'left' : 'center', border: c <= 5 ? THIN_BOX : { right: thin } });
     }
+      Object.entries((d && d.ov) || {}).forEach(([k, info]) => {
+        const cell = ws.getCell(r, 6 + KEY_IDX[k]);
+        const old = typeof cell.note === 'string' ? cell.note : null;
+        cell.note = [ovNote(info), info.amount === null ? old : null].filter(Boolean).join('\n\n');
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF2CC' } };
+      });
     ws.getCell(r, 4).numFmt = '@';
   }
   const t = last + 1;
@@ -107,7 +114,7 @@ export const build1601c = (ExcelJS, data) => {
   const totals = [];
   for (let m = 0; m < 12; m++) {
     const ws = wb.addWorksheet(MONTH_SHEETS[m]);
-    const rows = ((data.months || [])[m] || {}).rows || [];
+    const rows = (((data.months || [])[m] || {}).rows || []).map((x) => adjustRow(x, m + 1, indexOverrides(data.overrides)));
     totals.push(fill1601(ws, m, rows, taxInfo));
   }
   // Adjustments: monthly withholding tax comes straight from each month sheet

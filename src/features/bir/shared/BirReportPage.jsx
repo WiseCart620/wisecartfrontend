@@ -25,13 +25,15 @@ const BirReportBody = ({ config, Preview }) => {
   const [busy, setBusy] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (silent) => {
+    if (!silent) setLoading(true);
     try {
       const r = await api.get(`${config.url}?year=${year}`);
-      setData(r.success ? r.data : null);
+      let d = r.success ? r.data : null;
+      if (d && config.enrich) d = await config.enrich(d, year);
+      setData(d);
     } catch { toast.error('Failed to load report'); setData(null); } finally { setLoading(false); }
-  }, [config.url, year]);
+  }, [config.url, config.enrich, year]);
   useEffect(() => { load(); }, [load]);
 
   const empty = useMemo(() => !data || config.isEmpty(data), [data, config]);
@@ -73,7 +75,7 @@ const BirReportBody = ({ config, Preview }) => {
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         {loading ? <p className="px-5 py-12 text-center text-gray-500">Loading...</p>
           : !data ? <p className="px-5 py-12 text-center text-gray-500">No data</p>
-            : <Preview data={data} />}
+            : <Preview data={data} year={year} reload={() => load(true)} />}
       </div>
       <p className="text-xs text-gray-500 mt-3">
         Built from approved and paid payroll runs of {year}. The table above is the same as the downloaded workbook (same columns, formulas and totals).
