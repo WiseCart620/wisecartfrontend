@@ -200,20 +200,50 @@ export const buildSalaryMonitoring = (ExcelJS, data) => {
   totalRow(ph, [2, 3, 4, 5]);
 
   // 5. SSS
-  const ss = dataSheet(wb, 'SSS Payment', ['Month', 'Contribution', 'Employee Compensation(EC)', 'Salary Loan/Calamity Loan', 'Monthly Total', 'Remarks'], [27, 30.9, 25.6, 25.6, 16.4, 14.3]);
+  const ss = dataSheet(wb, 'SSS Payment', ['Month', 'Employee Share', 'Employer Share', 'Contribution', 'Employee Compensation(EC)', 'Salary Loan/Calamity Loan', 'Monthly Total', 'Remarks'], [27, 18, 18, 24, 25.6, 25.6, 16.4, 14.3]);
   MONTHS.forEach((m, i) => {
     const r = i + 2; const x = mon[i] || {};
     ss.getCell(r, 1).value = m;
-    if (z(n(x.sssEe) + n(x.sssEr)) !== null) ss.getCell(r, 2).value = z(n(x.sssEe) + n(x.sssEr));
-    if (z(x.ec) !== null) ss.getCell(r, 3).value = z(x.ec);
-    if (z(n(x.sssSal) + n(x.sssCal)) !== null) ss.getCell(r, 4).value = z(n(x.sssSal) + n(x.sssCal));
-    ss.getCell(r, 5).value = { formula: `SUM(B${r}:D${r})` };
-    fmtRow(ss, r, [2, 3, 4, 5]);
+    if (z(x.sssEe) !== null) ss.getCell(r, 2).value = z(x.sssEe);
+    if (z(x.sssEr) !== null) ss.getCell(r, 3).value = z(x.sssEr);
+    ss.getCell(r, 4).value = { formula: `SUM(B${r}:C${r})` };
+    if (z(x.ec) !== null) ss.getCell(r, 5).value = z(x.ec);
+    if (z(n(x.sssSal) + n(x.sssCal)) !== null) ss.getCell(r, 6).value = z(n(x.sssSal) + n(x.sssCal));
+    ss.getCell(r, 7).value = { formula: `SUM(D${r}:F${r})` };
+    fmtRow(ss, r, [2, 3, 4, 5, 6, 7]);
   });
-  totalRow(ss, [2, 3, 4, 5]);
+  totalRow(ss, [2, 3, 4, 5, 6, 7]);
   ss.getCell('A16').value = 'Employee Compensation (EC) comes from the SSS EC rule in BIR settings. It stays empty when no rule is saved.';
   ss.getCell('A16').font = { name: 'Arial', size: 9, italic: true };
 
+  // 5b. SSS by employee
+  const se = dataSheet(wb, 'SSS by Employee', ['Month', 'Employee', 'Employee Share', 'Employer Share', 'Contribution', 'Employee Compensation(EC)', 'Salary Loan/Calamity Loan', 'Monthly Total'], [14, 30, 16, 16, 16, 25.6, 25.6, 16.4]);
+  let sr = 2;
+  MONTHS.forEach((m, i) => {
+    ((mon[i] || {}).employees || []).forEach((e) => {
+      se.getCell(sr, 1).value = m;
+      se.getCell(sr, 2).value = e.name;
+      if (z(e.ee) !== null) se.getCell(sr, 3).value = z(e.ee);
+      if (z(e.er) !== null) se.getCell(sr, 4).value = z(e.er);
+      se.getCell(sr, 5).value = { formula: `SUM(C${sr}:D${sr})` };
+      if (z(e.ec) !== null) se.getCell(sr, 6).value = z(e.ec);
+      if (z(e.loan) !== null) se.getCell(sr, 7).value = z(e.loan);
+      se.getCell(sr, 8).value = { formula: `SUM(E${sr}:G${sr})` };
+      fmtRow(se, sr, [3, 4, 5, 6, 7, 8]);
+      se.getCell(sr, 2).font = { name: 'Arial', size: 10 };
+      sr += 1;
+    });
+  });
+  if (sr > 2) {
+    se.getCell(sr, 1).value = 'TOTAL:';
+    se.getCell(sr, 1).font = { name: 'Arial', size: 10, bold: true };
+    [3, 4, 5, 6, 7, 8].forEach((c) => {
+      const cell = se.getCell(sr, c);
+      cell.value = { formula: `SUM(${col(c)}2:${col(c)}${sr - 1})` };
+      cell.numFmt = NUM2;
+      cell.font = { name: 'Arial', size: 10, bold: true };
+    });
+  }
   // 6. One sheet per payroll run (cutoff)
   const used = new Set(wb.worksheets.map((w) => w.name.toLowerCase()));
   (data.runs || []).forEach((run) => buildRunSheet(wb, run, used));

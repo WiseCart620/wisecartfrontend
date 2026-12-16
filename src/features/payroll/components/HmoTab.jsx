@@ -9,7 +9,7 @@ import usePagination from '../hooks/usePagination';
 import SearchableSelect from './SearchableSelect';
 import DateInput from '../../../shared/components/DateInput';
 
-const EMPTY = { employeeId: '', hmoProvider: '', planType: '', employeeShare: '', employerShare: '', effectiveDate: today(), endDate: '' };
+const EMPTY = { employeeId: '', hmoProvider: '', planType: '', employeeShare: '', employerShare: '', effectiveDate: today(), endDate: '', specialDate: '', specialAmount: '' };
 
 const ymd = (d) => String(d || '').slice(0, 10);
 // employee can have an HMO starting on `date`: already hired, and not separated before it
@@ -68,7 +68,7 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
     setForm({
       employeeId: h.employeeId, hmoProvider: h.hmoProvider, planType: h.planType || '',
       employeeShare: h.employeeShare ?? '', employerShare: h.employerShare ?? '',
-      effectiveDate: h.effectiveDate || today(), endDate: h.endDate || '',
+      effectiveDate: h.effectiveDate || today(), endDate: h.endDate || '', specialDate: h.specialDate || '', specialAmount: h.specialAmount ?? '',
     });
     setShow(true);
   };
@@ -84,7 +84,7 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
       employerShare: Number(form.employerShare) || 0,
       monthlyPremium: premium,
       effectiveDate: form.effectiveDate || null,
-      endDate: form.endDate || null,
+      endDate: form.endDate || null, specialDate: form.specialDate || null, specialAmount: form.specialAmount === '' ? null : Number(form.specialAmount),
     };
     try {
       if (editing) await api.put(`/hmo/${editing.hmoId}`, payload);
@@ -142,7 +142,7 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
               ) : pageItems.map(h => (
                 <tr key={h.hmoId} className="hover:bg-white text-sm">
                   <td className="px-4 py-3 font-medium text-gray-900">{h.employeeName}</td>
-                  <td className="px-4 py-3"><div>{h.hmoProvider}</div><div className="text-xs text-gray-500">{h.planType || ''}</div></td>
+                  <td className="px-4 py-3"><div>{h.hmoProvider}</div><div className="text-xs text-gray-500">{h.planType || ''}</div>{h.specialDate && <div className="text-xs text-orange-600">Special: {money(h.specialAmount)} on {h.specialDate}</div>}</td>
                   <td className="px-4 py-3">{money(h.monthlyPremium)}</td>
                   <td className="px-4 py-3">{money(h.employeeShare)}</td>
                   <td className="px-4 py-3">{money(h.employerShare)}</td>
@@ -184,6 +184,8 @@ const HmoTab = ({ employees, canCreate, canEdit, canDelete }) => {
             <div className="md:col-span-2 text-sm text-gray-600">Monthly premium: <span className="font-semibold">{money(premium)}</span></div>
             <Field label="Effective Date"><DateInput className={inputCls} value={form.effectiveDate} onChange={set('effectiveDate')} /></Field>
             <Field label="End Date"><DateInput className={inputCls} value={form.endDate} onChange={set('endDate')} /></Field>
+            <Field label="Special deduction date"><DateInput className={inputCls} value={form.specialDate} onChange={set('specialDate')} /></Field>
+            <Field label="Special amount (this cutoff only)"><MoneyInput className={inputCls} value={form.specialAmount} onChange={set('specialAmount')} /></Field>
             <div className="md:col-span-2 flex justify-end gap-2 pt-2 border-t">
               <button type="button" onClick={() => setShow(false)} className="px-4 py-2 border border-gray-300 rounded text-sm">Cancel</button>
               <button type="submit" className="px-4 py-2 bg-orange-600 text-white rounded text-sm hover:bg-orange-700">{editing ? 'Save' : 'Create'}</button>

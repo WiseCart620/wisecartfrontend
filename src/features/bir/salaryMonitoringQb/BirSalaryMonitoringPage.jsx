@@ -195,6 +195,50 @@ const ContributionGrid = ({ heads, rows }) => {
   );
 };
 
+const SssGrid = ({ months, mName }) => {
+  const [open, setOpen] = useState({});
+  const [sel, setSel] = useState(null);
+  const heads = ['Month', 'Employee Share', 'Employer Share', 'Contribution', 'Employee Compensation (EC)', 'Salary Loan/Calamity Loan', 'Monthly Total'];
+  const rows = months.map((m) => {
+    const ee = n(m.sssEe), er = n(m.sssEr), ec = n(m.ec), loan = n(m.sssSal) + n(m.sssCal);
+    const emps = (m.employees || []).map((e) => {
+      const a = n(e.ee), b = n(e.er), c = n(e.ec), l = n(e.loan);
+      return { name: e.name, v: [a, b, a + b, c, l, a + b + c + l] };
+    });
+    return { key: m.month, name: mName(m), emps, v: [ee, er, ee + er, ec, loan, ee + er + ec + loan] };
+  });
+  const totals = heads.slice(1).map((_, c) => rows.reduce((s, r) => s + r.v[c], 0));
+  return (
+    <div className="overflow-auto p-4">
+      <table className="text-sm border-collapse min-w-[700px]">
+        <thead><tr>{heads.map((h, i) => <th key={h} className={i === 0 ? `${thL} sticky left-0 z-20 min-w-[220px]` : `${th} min-w-[130px]`}>{h}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <React.Fragment key={r.key}>
+              <tr onClick={() => { setSel(r.key); setOpen((p) => ({ ...p, [r.key]: !p[r.key] })); }}
+                className={`${trHover} cursor-pointer ${sel === r.key ? trSel : ''}`}>
+                <td className={`${td} sticky left-0 z-10 bg-white min-w-[220px] font-medium`}>
+                  <span className="inline-block w-4 text-gray-500">{r.emps.length ? (open[r.key] ? '▾' : '▸') : ''}</span>{r.name}
+                </td>
+                {r.v.map((v, c) => <td key={c} className={tdN}>{acc(v)}</td>)}
+              </tr>
+              {open[r.key] && r.emps.map((e, i) => (
+                <tr key={`${r.key}-${i}`} className="bg-orange-50">
+                  <td className={`${td} sticky left-0 z-10 bg-orange-50 pl-8 min-w-[220px]`}>{e.name}</td>
+                  {e.v.map((v, c) => <td key={c} className={tdN}>{acc(v)}</td>)}
+                </tr>
+              ))}
+            </React.Fragment>
+          ))}
+          <tr>
+            <td className={`${td} font-bold bg-green-100 sticky left-0 z-10`}>TOTAL</td>
+            {totals.map((v, c) => <td key={c} className={tdT}>{acc(v)}</td>)}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+};
 const BirSalaryMonitoringPreview = ({ data }) => {
   const [tab, setTab] = useState('runs');
   const months = data.monthly || [];
@@ -204,11 +248,7 @@ const BirSalaryMonitoringPreview = ({ data }) => {
 
   let body;
   if (tab === 'sss') {
-    body = <ContributionGrid heads={['Month', 'Contribution', 'Employee Compensation (EC)', 'Salary Loan/Calamity Loan', 'Monthly Total']}
-      rows={months.map((m) => {
-        const c = n(m.sssEe) + n(m.sssEr), ec = n(m.ec), loan = n(m.sssSal) + n(m.sssCal);
-        return [mName(m), c, ec, loan, c + ec + loan];
-      })} />;
+    body = <SssGrid months={months} mName={mName} />;
   } else if (tab === 'phic') {
     body = <ContributionGrid heads={['Month', 'Employee Share', 'Employer Share', 'Contribution', 'Monthly Total']}
       rows={months.map((m) => {
