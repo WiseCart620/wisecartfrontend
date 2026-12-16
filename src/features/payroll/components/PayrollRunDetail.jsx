@@ -147,12 +147,10 @@ const PayrollRunDetail = ({ runId, onBack }) => {
         : `${employeeIds.length} payslip(s) regenerated`
     );
   };
-  const removeSelected = () => {
-    const picked = slips.filter(s => checked.has(s.paySlipId));
-    if (!picked.length) return;
-    if (!window.confirm(`Remove ${picked.length} employee(s) from this run? Manual edits on their payslips are lost.`)) return;
+  const removeOne = (s) => {
+    if (!window.confirm(`Remove ${s.employeeName} from this run? Manual edits on this payslip are lost.`)) return;
     act(async () => {
-      const r = await api.post(`/payroll/runs/${runId}/remove-employees`, { employeeIds: picked.map(s => s.employeeId) });
+      const r = await api.post(`/payroll/runs/${runId}/remove-employees`, { employeeIds: [s.employeeId] });
       setChecked(new Set());
       return r;
     }, 'Removed from this run');
@@ -161,45 +159,53 @@ const PayrollRunDetail = ({ runId, onBack }) => {
     let list;
     try {
       const r = await api.get(`/payroll/runs/${runId}/inactive-employees`);
-      list = Array.isArray(r) ? r : (r?.data || []);
+      list = (Array.isArray(r) ? r : (r?.data || [])).filter(e => !e.onRun);
     } catch (e) { toast.error(e.message || 'Failed to load'); return; }
-    const d = document.createElement('dialog');
-    d.style.cssText = 'margin:auto;border:0;border-radius:12px;padding:24px;max-width:520px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.3)';
-    const h = document.createElement('h3');
-    h.textContent = 'Add employee';
-    h.style.cssText = 'font-size:18px;font-weight:600;margin-bottom:12px';
-    d.append(h);
-    if (!list.length) d.append('No employees to add.');
-    list.forEach(e => {
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px';
-      const name = document.createElement('span');
-      name.textContent = e.removed ? `${e.name} (removed from this run)` : `${e.name} (last day: ${e.lastDay || 'not set'})`;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = e.onRun ? 'Remove' : 'Add';
-      b.style.cssText = 'border-radius:8px;padding:6px 16px;color:#fff;background:' + (e.onRun ? '#dc2626' : '#f97316');
-      b.onclick = () => {
-        const full = !e.removed && (!e.lastDay || e.lastDay < run.periodStart);
-        const msg = e.onRun ? `Remove the payslip of ${e.name}?`
-          : full ? `${e.name} has no working days in this cutoff. Add with FULL cutoff pay?` : `Add ${e.name}?`;
-        if (!window.confirm(msg)) return;
-        d.close();
-        act(() => api.post(`/payroll/runs/${runId}/inactive-employees/${e.employeeId}${e.onRun ? '/remove' : ''}`, {}),
-          e.onRun ? 'Payslip removed' : 'Payslip added');
-      };
-      row.append(name, b);
-      d.append(row);
-    });
-    const x = document.createElement('button');
+    const el = (tag, css, text) => {
+      const n = document.createElement(tag);
+      n.style.cssText = css;
+      if (text) n.textContent = text;
+      return n;
+    };
+    const d = el('dialog', 'margin:auto;border:0;border-radius:16px;padding:0;max-width:480px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.3)');
+    const head = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:20px 24px 12px');
+    const x = el('button', 'font-size:18px;color:#6b7280;padding:4px 8px', '\u2715');
     x.type = 'button';
-    x.textContent = 'Close';
-    x.style.cssText = 'display:block;margin:16px 0 0 auto;border:1px solid #d1d5db;border-radius:8px;padding:6px 16px';
     x.onclick = () => d.close();
-    d.append(x);
+    head.append(el('h3', 'font-size:18px;font-weight:600', 'Add employee'), x);
+    const search = el('input', 'display:block;width:calc(100% - 48px);margin:0 24px 8px;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;font-size:14px');
+    search.placeholder = 'Search employee...';
+    const box = el('div', 'max-height:320px;overflow-y:auto;padding:0 24px 20px');
+    const draw = () => {
+      box.replaceChildren();
+      const q = search.value.trim().toLowerCase();
+      const found = list.filter(e => e.name.toLowerCase().includes(q));
+      if (!found.length) box.append(el('p', 'font-size:14px;color:#6b7280;padding:12px 0', 'No employees found.'));
+      found.forEach(e => {
+        const row = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3f4f6');
+        const info = el('div', 'min-width:0');
+        info.append(el('div', 'font-size:14px;font-weight:500', e.name),
+          el('div', 'font-size:12px;color:#6b7280', e.removed ? 'Removed from this run' : `Inactive, last day: ${e.lastDay || 'not set'}`));
+        const b = el('button', 'flex:none;width:34px;height:34px;border-radius:50%;background:#f97316;color:#fff;font-size:22px;line-height:1', '+');
+        b.type = 'button';
+        b.title = `Add ${e.name}`;
+        b.onclick = () => {
+          const full = e.lastDay ? e.lastDay < run.periodStart : !e.removed;
+          if (!window.confirm(full ? `${e.name} has no working days in this cutoff. Add with FULL cutoff pay?` : `Add ${e.name}?`)) return;
+          d.close();
+          act(() => api.post(`/payroll/runs/${runId}/inactive-employees/${e.employeeId}`, {}), 'Payslip added');
+        };
+        row.append(info, b);
+        box.append(row);
+      });
+    };
+    search.oninput = draw;
+    draw();
+    d.append(head, search, box);
     d.onclose = () => d.remove();
     document.body.appendChild(d);
     d.showModal();
+    search.focus();
   };
   const showStaleModal = (list) => {
     const d = document.createElement('dialog');
@@ -421,8 +427,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
             <button onClick={() => { toast.success('Saved — continue anytime'); onBack(); }} className={outline}><Save size={16} /> Save for Later</button>}
           {(st === 'DRAFT' || st === 'REJECTED') && perm('create') &&
             <button disabled={busy} onClick={openInactive} className={outline}>Add employee</button>}
-          {(st === 'DRAFT' || st === 'REJECTED') && perm('create') &&
-            <button disabled={busy || checked.size === 0} onClick={removeSelected} className={outline}>Remove{checked.size > 0 ? ` (${checked.size})` : ''}</button>}
+          
           {(st === 'DRAFT' || st === 'REJECTED') && perm('submit') &&
             <button disabled={busy} onClick={submit} className={`${btn} bg-orange-600 text-white shadow-sm hover:bg-orange-700`}><Send size={16} /> Submit</button>}
           {st === 'SUBMITTED' && perm('approve') && <>
@@ -517,8 +522,8 @@ const PayrollRunDetail = ({ runId, onBack }) => {
                   <td className="px-5 py-3.5 text-right text-gray-700 tabular-nums">{money(Number(s.totalDeductions) - stat - tax)}</td>
                   <td className={`px-5 py-3.5 text-right font-semibold tabular-nums ${net < 0 ? 'text-red-600' : 'text-gray-900'}`}>{money(s.netPay)}</td>
                   <td className="px-5 py-3.5 text-right">
-                    {false &&
-                      <button onClick={() => setEditId(s.paySlipId)} className="p-2 text-orange-600 hover:bg-orange-50 rounded transition-colors" title="Edit payslip"><Edit2 size={16} /></button>}
+                    {(st === 'DRAFT' || st === 'REJECTED') && perm('create') &&
+                      <button disabled={busy} onClick={(ev) => { ev.stopPropagation(); removeOne(s); }} className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors" title="Remove from this run"><X size={16} /></button>}
                   </td>
                 </tr>
               );
