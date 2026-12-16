@@ -20,3 +20,11 @@ export const snapToMonthEnd = (value) => {
   const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(value || '');
   return m ? endOfMonthStr(m[1], m[2]) : value;
 };
+// Used by end-date inputs. Valid date -> last day of its month.
+// Impossible date typed (e.g. 09/31): the browser reports '' with badInput, so keep the last valid month-end.
+export const snapEndInput = (input, prev) => {
+  const v = input.value;
+  if (v) return snapToMonthEnd(v);
+  if (input.validity && input.validity.badInput) return snapToMonthEnd(prev) || prev || '';
+  return v;
+};
