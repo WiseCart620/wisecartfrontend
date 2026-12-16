@@ -24,7 +24,7 @@ const APPLY = {
 
 export const indexOverrides = (list) => {
   const m = new Map();
-  (list || []).forEach((o) => m.set(`${o.month}|${o.employeeId}|${o.colKey}`, o));
+  (Array.isArray(list) ? list : Array.isArray(list?.data) ? list.data : []).forEach((o) => m.set(`${o.month}|${o.employeeId}|${o.colKey}`, o));
   return m;
 };
 
