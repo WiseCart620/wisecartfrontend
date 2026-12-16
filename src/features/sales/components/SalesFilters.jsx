@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import DateInput from '../../../shared/components/DateInput';
 import { formatAmount as fmt } from '../../../shared/utils/currencyUtils';
 import { Plus, FileText, ChevronDown } from 'lucide-react';
 import MultiSelectDropdown from '../../../shared/components/MultiSelectDropdown';
@@ -168,15 +169,13 @@ const SalesFilters = ({
             <div className="flex flex-col gap-1 flex-none">
               <FilterLabel>Date</FilterLabel>
               <div className="h-8 flex items-center gap-1 border border-gray-300 rounded px-2">
-                <input
-                  type="date"
+                <DateInput
                   value={filterData.startDate}
                   onChange={(e) => { setFilterData(prev => ({ ...prev, startDate: e.target.value })); setCurrentPage(1); }}
                   className="w-[112px] h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"
                 />
                 <span className="text-gray-300">&ndash;</span>
-                <input
-                  type="date"
+                <DateInput
                   value={filterData.endDate}
                   onChange={(e) => { const snap = { value: e.target.value, validity: { badInput: e.target.validity.badInput } }; setFilterData(prev => ({ ...prev, endDate: snapEndInput(snap, prev.endDate) })); setCurrentPage(1); }}
                   className="w-[112px] h-full px-1 text-xs border-0 focus:outline-none focus:ring-0"

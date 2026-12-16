@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import DateInput from '../../../shared/components/DateInput';
 import { X, FileText, Printer, ChevronDown, ChevronUp, ChevronLeft, Package } from 'lucide-react';
 import { api } from '../../../services/api';
 import toast from 'react-hot-toast';
@@ -942,13 +943,13 @@ const SalesReport = ({ onBack, filterData, companies, branches, allProductOption
                             <>
                                 <div className="min-w-0">
                                     <label className="block text-[10px] font-medium text-gray-600 mb-0.5">Start Date</label>
-                                    <input type="date" value={salesReportFilter.startDate}
+                                    <DateInput value={salesReportFilter.startDate}
                                         onChange={e => setSalesReportFilter(p => ({ ...p, startDate: e.target.value }))}
                                         className="h-8 w-full min-w-0 px-2 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-orange-500" />
                                 </div>
                                 <div className="min-w-0">
                                     <label className="block text-[10px] font-medium text-gray-600 mb-0.5">End Date</label>
-                                    <input type="date" value={salesReportFilter.endDate}
+                                    <DateInput value={salesReportFilter.endDate}
                                         onChange={e => { const snap = { value: e.target.value, validity: { badInput: e.target.validity.badInput } }; setSalesReportFilter(p => ({ ...p, endDate: snapEndInput(snap, p.endDate) })); }}
                                         className="h-8 w-full min-w-0 px-2 border border-gray-300 rounded text-xs focus:ring-1 focus:ring-orange-500" />
                                 </div>
