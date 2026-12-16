@@ -101,7 +101,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
       const res = await api.get('/leave-transactions');
       setItems(res.success ? res.data || [] : []);
     } catch (e) {
-      toast.error('Failed to load leave requests');
+      showErr('Failed to load leave requests');
     } finally {
       setLoading(false);
     }
@@ -262,10 +262,10 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
   const submit = async (e) => {
     e.preventDefault();
     if (!form.employeeId || !form.dateFrom || !form.dateTo) {
-      toast.error('Employee and dates are required');
+      showErr('Employee and dates are required');
       return;
     }
-    if (!canSubmit) { toast.error('Fix the leave days first'); return; }
+    if (!canSubmit) { showErr('Fix the leave days first'); return; }
     try {
       await api.post('/leave-transactions', {
         employeeId: Number(form.employeeId),
@@ -281,7 +281,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
       setShow(false);
       load();
     } catch (err) {
-      toast.error(err.message || 'Failed to file request');
+      showErr(err.message || 'Failed to file request');
     }
   };
 
@@ -292,7 +292,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
       toast.success('Updated');
       load();
     } catch (err) {
-      toast.error(err.message || 'Action failed');
+      showErr(err.message || 'Action failed');
     }
   };
 
@@ -303,7 +303,7 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
       toast.success('Deleted');
       load();
     } catch (err) {
-      toast.error(err.message || 'Failed to delete');
+      showErr(err.message || 'Failed to delete');
     }
   };
 
@@ -599,3 +599,23 @@ const LeaveRequestsTab = ({ employees, leaveTypes, canCreate, canEdit, canDelete
 };
 
 export default LeaveRequestsTab;
+
+function showErr(msg) {
+  const d = document.createElement('dialog');
+  d.style.cssText = 'margin:auto;border:0;border-radius:12px;padding:24px;max-width:480px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.3)';
+  const h = document.createElement('h3');
+  h.textContent = 'Cannot save';
+  h.style.cssText = 'font-size:18px;font-weight:600;color:#dc2626;margin-bottom:8px';
+  const p = document.createElement('p');
+  p.textContent = String(msg || 'Something went wrong');
+  p.style.cssText = 'font-size:14px;color:#374151;margin-bottom:16px';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = 'OK';
+  b.style.cssText = 'display:block;margin-left:auto;background:#f97316;color:#fff;border-radius:8px;padding:8px 24px';
+  b.onclick = () => d.close();
+  d.onclose = () => d.remove();
+  d.append(h, p, b);
+  document.body.appendChild(d);
+  d.showModal();
+}
