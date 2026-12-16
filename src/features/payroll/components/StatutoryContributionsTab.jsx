@@ -312,7 +312,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
           <table className="w-full min-w-[900px]">
             <thead className="bg-white">
               <tr>
-                {['Employee', 'Agency', 'Pay Period', 'Employee Share', 'Employer Share', 'Total'].map(h => (
+                {['Employee', 'Agency', 'Employee Share', 'Employer Share', 'Total'].map(h => (
                   <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{h}</th>
                 ))}
                 <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
@@ -320,9 +320,9 @@ const StatutoryContributionsTab = ({ canDelete }) => {
             </thead>
             <tbody className="[&>tr>td]:border-b [&>tr>td]:border-gray-100">
               {loading ? (
-                <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
+                <tr><td colSpan="6" className="px-4 py-8 text-center text-gray-500">Loading...</td></tr>
               ) : grouped.length === 0 ? (
-                <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">
+                <tr><td colSpan="6" className="px-4 py-8 text-center text-gray-500">
                   {activeFilterCount > 0
                     ? 'No contributions match your filters'
                     : 'No employees with salary configured for this period'}
@@ -354,7 +354,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
                       <td className="px-4 py-3 text-xs text-gray-500 italic">
                         {g.rows.length} contribution{g.rows.length === 1 ? '' : 's'}
                       </td>
-                      <td className="px-4 py-3">{g.rows[0]?.payPeriod}</td>
+                      
                       <td className="px-4 py-3 font-medium">{money(totals.ee)}</td>
                       <td className="px-4 py-3 font-medium">{money(totals.er)}</td>
                       <td className="px-4 py-3 font-bold">{money(totals.total)}</td>
@@ -373,7 +373,7 @@ const StatutoryContributionsTab = ({ canDelete }) => {
                             {agencyLabel(c.agencyName)}
                             {c.id && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Saved</span>}
                           </td>
-                          <td className="px-4 py-3">{c.payPeriod}</td>
+                          
                           <td className="px-4 py-3">
                             {editingRow
                               ? <MoneyInput className={inputCls} value={editVals.ee}
