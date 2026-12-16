@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { formatAmount as peso } from '../../../shared/utils/currencyUtils';
-import { X, Printer } from 'lucide-react';
+import { X, Printer, Pencil, Plus, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import '../styles/payslip-print.css';
@@ -84,8 +85,41 @@ const unwrap = (r) => {
 const numOf = (v) => (v === '' || v == null ? NaN : Number(v));
 const STAT = [['SSS', 'SSS'], ['PhilHealth', 'PHIC'], ['Pag-IBIG', 'HDMF']];
 const isStatLine = (t) => STAT.some(([a]) => a.toLowerCase() === String(t || '').toLowerCase());
-const amtCls = 'w-32 px-2 py-1 border border-gray-300 rounded text-right text-sm';
-const txtCls = 'flex-1 px-2 py-1 border border-gray-300 rounded text-sm';
+const fieldCls =
+  'w-full h-9 pl-7 pr-2.5 border border-gray-300 rounded-md text-right text-sm tabular-nums text-gray-900 bg-white ' +
+  'transition-colors hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-orange-500 ' +
+  '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
+const nameCls =
+  'h-9 flex-1 min-w-0 px-2.5 border border-gray-300 rounded-md text-sm text-gray-900 placeholder-gray-400 ' +
+  'transition-colors hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-orange-500';
+
+const PesoInput = ({ value, onChange, className = 'w-36', placeholder }) => (
+  <div className={`relative ${className}`}>
+    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-gray-400">&#8369;</span>
+    <input type="number" step="0.01" inputMode="decimal" className={fieldCls}
+      value={value} onChange={onChange} placeholder={placeholder} />
+  </div>
+);
+
+const EditSection = ({ title, hint, children }) => (
+  <section className="rounded-lg border border-gray-200 bg-white shadow-sm">
+    <div className="border-b border-gray-100 bg-gray-50/70 px-4 py-2.5 rounded-t-lg">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-600">{title}</h3>
+      {hint && <p className="mt-0.5 text-[11px] text-gray-400">{hint}</p>}
+    </div>
+    <div className="divide-y divide-gray-100 px-4 py-1">{children}</div>
+  </section>
+);
+
+const EditRow = ({ label, children, trailing }) => (
+  <div className="flex items-center justify-between gap-3 py-2">
+    <span className="truncate text-sm text-gray-700">{label}</span>
+    <div className="flex flex-shrink-0 items-center gap-2">
+      {children}
+      <span className="w-14 text-right">{trailing}</span>
+    </div>
+  </div>
+);
 
 const SlipEditor = ({ slip, onSaved }) => {
   const [open, setOpen] = useState(false);
@@ -142,6 +176,7 @@ const SlipEditor = ({ slip, onSaved }) => {
         { earnings, deductions, newDeductions, removeDeductionIds: removed, statutory });
       if (r && r.success === false) { toast.error(r.message || r.error || 'Failed to save'); return; }
       await refresh('Payslip saved');
+      setOpen(false);
     } catch (e) { toast.error(e.message || 'Failed to save'); } finally { setBusy(false); }
   };
 
@@ -154,85 +189,126 @@ const SlipEditor = ({ slip, onSaved }) => {
     } catch (e) { toast.error(e.message || 'Failed to recalculate'); } finally { setBusy(false); }
   };
 
+  const dirty = open && (
+    added.length > 0 || removed.length > 0 ||
+    (slip.earnings || []).some(e => earn[e.id] !== undefined && numOf(earn[e.id]) !== Number(e.amount ?? 0)) ||
+    (slip.deductions || []).some(d => !isStatLine(d.deductionType) && ded[d.id] !== undefined && numOf(ded[d.id]) !== Number(d.amount ?? 0)) ||
+    STAT.some(([a]) => stat[a] && init[a] && (stat[a].ee !== init[a].ee || stat[a].er !== init[a].er))
+  );
+
+  const close = () => {
+    if (busy) return;
+    if (dirty && !window.confirm('Discard your unsaved changes?')) return;
+    setOpen(false);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const otherDeds = (slip.deductions || []).filter(d => !isStatLine(d.deductionType) && !removed.includes(d.id));
-  const lineRow = (key, label, value, onChange, onRemove) => (
-    <div key={key} className="flex items-center justify-between gap-3 py-0.5">
-      <span className="text-sm text-gray-700 truncate">{label}</span>
-      <div className="flex items-center gap-2">
-        <input type="number" step="0.01" className={amtCls} value={value} onChange={onChange} />
-        {onRemove
-          ? <button type="button" onClick={onRemove} className="w-[52px] text-xs text-red-600 hover:underline">Remove</button>
-          : <span className="w-[52px]" />}
+  const setSt = (agency, k, v) => setStat(p => ({ ...p, [agency]: { ...p[agency], [k]: v } }));
+  const removeBtn = (onClick) => (
+    <button type="button" onClick={onClick} className="text-xs font-medium text-red-600 hover:underline">Remove</button>
+  );
+
+  const modal = (
+    <div className="no-print fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-4">
+          <div>
+            <h2 className="text-base font-semibold text-gray-900">Edit payslip</h2>
+            <p className="mt-0.5 text-xs text-gray-500">{slip.employeeName}</p>
+          </div>
+          <button type="button" onClick={close} aria-label="Close" className="rounded p-1.5 text-gray-500 hover:bg-gray-100">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-4 overflow-y-auto bg-gray-50 px-6 py-5">
+          <EditSection title="Earnings">
+            {(slip.earnings || []).length === 0 && <p className="py-3 text-sm text-gray-400">No earnings on this payslip.</p>}
+            {(slip.earnings || []).map(e => (
+              <EditRow key={'e' + e.id} label={e.payTypeName}>
+                <PesoInput value={earn[e.id] ?? ''} onChange={(ev) => setEarn(p => ({ ...p, [e.id]: ev.target.value }))} />
+              </EditRow>
+            ))}
+          </EditSection>
+
+          <EditSection title="Statutory contributions" hint="Fixed shares per cutoff">
+            <div className="grid grid-cols-[1fr_9rem_9rem] items-center gap-3 py-2 text-[11px] font-medium uppercase tracking-wide text-gray-400">
+              <span /><span className="text-right">Employee</span><span className="text-right">Employer</span>
+            </div>
+            {STAT.map(([agency, label]) => stat[agency] && (
+              <div key={agency} className="grid grid-cols-[1fr_9rem_9rem] items-center gap-3 py-2">
+                <span className="text-sm text-gray-700">
+                  {label}
+                  {stat[agency].saved && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">Fixed</span>}
+                </span>
+                <PesoInput className="w-full" value={stat[agency].ee} onChange={(e) => setSt(agency, 'ee', e.target.value)} />
+                <PesoInput className="w-full" value={stat[agency].er} onChange={(e) => setSt(agency, 'er', e.target.value)} />
+              </div>
+            ))}
+          </EditSection>
+
+          <EditSection title="Other deductions">
+            {otherDeds.length === 0 && added.length === 0 && <p className="py-3 text-sm text-gray-400">No other deductions.</p>}
+            {otherDeds.map(d => (
+              <EditRow key={'d' + d.id} label={d.deductionType}
+                trailing={d.referenceId == null && d.deductionType !== 'Withholding Tax' ? removeBtn(() => setRemoved(r => [...r, d.id])) : null}>
+                <PesoInput value={ded[d.id] ?? ''} onChange={(ev) => setDed(p => ({ ...p, [d.id]: ev.target.value }))} />
+              </EditRow>
+            ))}
+            {added.map((a, i) => (
+              <div key={'n' + i} className="flex items-center gap-2 py-2">
+                <input className={nameCls} placeholder="Custom contribution name" value={a.name}
+                  onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
+                <PesoInput value={a.amount} placeholder="0.00"
+                  onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} />
+                <span className="w-14 text-right">{removeBtn(() => setAdded(p => p.filter((_, j) => j !== i)))}</span>
+              </div>
+            ))}
+          </EditSection>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 bg-white px-6 py-3">
+          <div className="flex gap-2">
+            <button type="button" disabled={busy} onClick={() => setAdded(p => [...p, { name: '', amount: '' }])}
+              className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+              <Plus size={14} /> Add contribution
+            </button>
+            <button type="button" disabled={busy} onClick={recalc}
+              className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+              <RefreshCw size={14} /> Recalculate from salary
+            </button>
+          </div>
+          <div className="flex items-center gap-3">
+            {dirty && <span className="text-xs font-medium text-amber-600">Unsaved changes</span>}
+            <button type="button" disabled={busy} onClick={close}
+              className="rounded border border-gray-300 bg-white px-4 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50">Cancel</button>
+            <button type="button" disabled={busy || !dirty} onClick={save}
+              className="rounded bg-orange-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50">
+              {busy ? 'Saving...' : 'Save changes'}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
-  const setSt = (agency, k, v) => setStat(p => ({ ...p, [agency]: { ...p[agency], [k]: v } }));
 
   return (
-    <div className="no-print border-b border-gray-200 bg-gray-50 px-6 py-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-gray-800">Edit payslip</span>
-        <button type="button" onClick={() => setOpen(o => !o)} className="text-xs font-medium text-orange-600">{open ? 'Hide' : 'Show'}</button>
-      </div>
-      {open && (
-        <div className="mt-3">
-          <div className="max-h-[42vh] overflow-y-auto pr-1 space-y-4">
-            <div>
-              <div className="text-xs font-semibold text-gray-500 uppercase mb-1">Earnings</div>
-              {(slip.earnings || []).length === 0 && <p className="text-sm text-gray-400">None</p>}
-              {(slip.earnings || []).map(e => lineRow('e' + e.id, e.payTypeName, earn[e.id] ?? '',
-                (ev) => setEarn(p => ({ ...p, [e.id]: ev.target.value }))))}
-            </div>
-
-            <div>
-              <div className="text-xs font-semibold text-gray-500 uppercase mb-1">Statutory (fixed shares, per cutoff)</div>
-              <div className="grid grid-cols-[1fr_auto_auto] gap-3 text-[11px] text-gray-500">
-                <span /><span className="w-32 text-right">Employee share</span><span className="w-32 text-right">Employer share</span>
-              </div>
-              {STAT.map(([agency, label]) => stat[agency] && (
-                <div key={agency} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 py-0.5">
-                  <span className="text-sm text-gray-700">{label}
-                    {stat[agency].saved && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Fixed</span>}
-                  </span>
-                  <input type="number" step="0.01" className={amtCls} value={stat[agency].ee} onChange={(e) => setSt(agency, 'ee', e.target.value)} />
-                  <input type="number" step="0.01" className={amtCls} value={stat[agency].er} onChange={(e) => setSt(agency, 'er', e.target.value)} />
-                </div>
-              ))}
-            </div>
-
-            <div>
-              <div className="text-xs font-semibold text-gray-500 uppercase mb-1">Other deductions</div>
-              {otherDeds.map(d => lineRow('d' + d.id, d.deductionType, ded[d.id] ?? '',
-                (ev) => setDed(p => ({ ...p, [d.id]: ev.target.value })),
-                d.referenceId == null && d.deductionType !== 'Withholding Tax' ? () => setRemoved(r => [...r, d.id]) : null))}
-              {added.map((a, i) => (
-                <div key={'n' + i} className="flex items-center gap-2 py-0.5">
-                  <input className={txtCls} placeholder="Custom contribution name" value={a.name}
-                    onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} />
-                  <input type="number" step="0.01" className={amtCls} placeholder="Amount" value={a.amount}
-                    onChange={(e) => setAdded(p => p.map((x, j) => j === i ? { ...x, amount: e.target.value } : x))} />
-                  <button type="button" onClick={() => setAdded(p => p.filter((_, j) => j !== i))} className="w-[52px] text-xs text-red-600 hover:underline">Remove</button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-gray-200">
-            <div className="flex gap-2">
-              <button type="button" disabled={busy} onClick={() => setAdded(p => [...p, { name: '', amount: '' }])}
-                className="px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-100">+ Add custom contribution</button>
-              <button type="button" disabled={busy} onClick={recalc}
-                className="px-3 py-1.5 border border-gray-300 rounded text-sm hover:bg-gray-100">Recalculate from salary</button>
-            </div>
-            <button type="button" disabled={busy} onClick={save}
-              className="px-4 py-1.5 bg-orange-600 text-white rounded text-sm hover:bg-orange-700 disabled:opacity-50">{busy ? 'Saving...' : 'Save changes'}</button>
-          </div>
-        </div>
-      )}
+    <div className="no-print flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-6 py-2.5">
+      <p className="text-xs text-gray-500">Adjust earnings, statutory shares and deductions for this payslip.</p>
+      <button type="button" onClick={() => setOpen(true)}
+        className="inline-flex items-center gap-1.5 rounded bg-orange-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-orange-700">
+        <Pencil size={14} /> Edit payslip
+      </button>
+      {open && createPortal(modal, document.body)}
     </div>
   );
 };
-
 const PayslipDrilldown = ({ payslipId, slip: preloaded, onClose, editable = false, onChanged }) => {
   const [slip, setSlip] = useState(preloaded || null);
   const [loading, setLoading] = useState(!preloaded);
