@@ -147,6 +147,16 @@ const PayrollRunDetail = ({ runId, onBack }) => {
         : `${employeeIds.length} payslip(s) regenerated`
     );
   };
+  const removeSelected = () => {
+    const picked = slips.filter(s => checked.has(s.paySlipId));
+    if (!picked.length) return;
+    if (!window.confirm(`Remove ${picked.length} employee(s) from this run? Manual edits on their payslips are lost.`)) return;
+    act(async () => {
+      const r = await api.post(`/payroll/runs/${runId}/remove-employees`, { employeeIds: picked.map(s => s.employeeId) });
+      setChecked(new Set());
+      return r;
+    }, 'Removed from this run');
+  };
   const openInactive = async () => {
     let list;
     try {
@@ -156,21 +166,21 @@ const PayrollRunDetail = ({ runId, onBack }) => {
     const d = document.createElement('dialog');
     d.style.cssText = 'margin:auto;border:0;border-radius:12px;padding:24px;max-width:520px;width:92%;box-shadow:0 20px 50px rgba(0,0,0,.3)';
     const h = document.createElement('h3');
-    h.textContent = 'Inactive employees';
+    h.textContent = 'Add employee';
     h.style.cssText = 'font-size:18px;font-weight:600;margin-bottom:12px';
     d.append(h);
-    if (!list.length) d.append('No inactive employees on this pay schedule.');
+    if (!list.length) d.append('No employees to add.');
     list.forEach(e => {
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:14px';
       const name = document.createElement('span');
-      name.textContent = `${e.name} (last day: ${e.lastDay || 'not set'})`;
+      name.textContent = e.removed ? `${e.name} (removed from this run)` : `${e.name} (last day: ${e.lastDay || 'not set'})`;
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = e.onRun ? 'Remove' : 'Add';
       b.style.cssText = 'border-radius:8px;padding:6px 16px;color:#fff;background:' + (e.onRun ? '#dc2626' : '#f97316');
       b.onclick = () => {
-        const full = !e.lastDay || e.lastDay < run.periodStart;
+        const full = !e.removed && (!e.lastDay || e.lastDay < run.periodStart);
         const msg = e.onRun ? `Remove the payslip of ${e.name}?`
           : full ? `${e.name} has no working days in this cutoff. Add with FULL cutoff pay?` : `Add ${e.name}?`;
         if (!window.confirm(msg)) return;
@@ -410,7 +420,9 @@ const PayrollRunDetail = ({ runId, onBack }) => {
           {(st === 'DRAFT' || st === 'REJECTED' || st === 'SUBMITTED') &&
             <button onClick={() => { toast.success('Saved — continue anytime'); onBack(); }} className={outline}><Save size={16} /> Save for Later</button>}
           {(st === 'DRAFT' || st === 'REJECTED') && perm('create') &&
-            <button disabled={busy} onClick={openInactive} className={outline}>Add inactive</button>}
+            <button disabled={busy} onClick={openInactive} className={outline}>Add employee</button>}
+          {(st === 'DRAFT' || st === 'REJECTED') && perm('create') &&
+            <button disabled={busy || checked.size === 0} onClick={removeSelected} className={outline}>Remove{checked.size > 0 ? ` (${checked.size})` : ''}</button>}
           {(st === 'DRAFT' || st === 'REJECTED') && perm('submit') &&
             <button disabled={busy} onClick={submit} className={`${btn} bg-orange-600 text-white shadow-sm hover:bg-orange-700`}><Send size={16} /> Submit</button>}
           {st === 'SUBMITTED' && perm('approve') && <>
