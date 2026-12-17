@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Wallet, Ban, Paperclip, Eye, Edit2, CheckCircle, Trash2 } from 'lucide-react';
+import { Info, Plus, Wallet, Ban, Paperclip, Eye, Edit2, CheckCircle, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../../services/api';
 import { useAuth, can } from '../../../context/AuthContext';
@@ -556,36 +556,58 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                     onChange={(v) => update({ advanceType: v || 'ONE_TIME' })}
                   />
                 </Field>)}
-                <Field label={recurring ? 'Monthly Deduction Amount' : 'Amount'} required={!special}>
-                  {special ? (
-                    <input className={inputCls} readOnly value={money(specialTotal)} />
-                  ) : (
-                    <MoneyInput className={inputCls} value={form.amount} onChange={set('amount')} />
-                  )}
-                  <label className="flex items-center gap-2 mt-2 text-sm text-gray-700">
-                    <input type="checkbox" checked={special}
-                      onChange={(e) => toggleSpecial(e.target.checked)} />
-                    Open balance
-                  </label>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {special
-                      ? 'Deducted only on the special deduction dates below.'
-                      : form.deductionSchedule === 'ONE_TIME'
-                        ? 'Deducted in full on the deduction date.'
-                        : form.deductionSchedule !== 'SPLIT' && form.endTerm ? 'Divided across the cutoffs up to the end date.'
-                        : form.deductionSchedule === 'FIRST_CUTOFF'
-                          ? 'Deducted in full on the 15th cutoff.'
-                          : form.deductionSchedule === 'SECOND_CUTOFF'
-                            ? 'Deducted in full on the 30th cutoff.'
-                            : 'Split across both cutoffs. With an end date, the amount is divided up to that date.'}
-                  </p>
+                <Field label="Amount" required={!special}>
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 min-w-0">
+                      {special ? (
+                        <input className={inputCls} readOnly value={money(specialTotal)} />
+                      ) : (
+                        <MoneyInput className={inputCls} value={form.amount} onChange={set('amount')} />
+                      )}
+                    </div>
+                    <label className="flex items-center gap-2 text-sm text-gray-700 whitespace-nowrap">
+                      <input type="checkbox" checked={special} onChange={(e) => toggleSpecial(e.target.checked)} />
+                      Open balance
+                    </label>
+                    <span className="relative group inline-flex">
+                      <button type="button" aria-label="How it is deducted" className="text-gray-400 hover:text-orange-600 focus:text-orange-600">
+                        <Info size={16} />
+                      </button>
+                      <span role="tooltip" className="pointer-events-none absolute right-0 top-full mt-1 z-20 w-56 rounded-md bg-gray-900 px-3 py-2 text-xs text-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+                        {special
+                          ? 'Deducted only on the special deduction dates below.'
+                          : form.deductionSchedule === 'ONE_TIME'
+                            ? 'Deducted in full on the deduction date.'
+                            : form.deductionSchedule === 'SPLIT'
+                              ? 'Split across both cutoffs. With an end date, the amount is divided up to that date.'
+                              : form.endTerm
+                                ? 'Divided across the cutoffs up to the end date.'
+                                : `Deducted in full on the ${form.deductionSchedule === 'FIRST_CUTOFF' ? '15th' : '30th'} cutoff.`}
+                      </span>
+                    </span>
+                  </div>
                 </Field>
-                {!recurring && (
-                  <Field label="Date Released" required>
-                    <DateInput className={inputCls} value={form.dateReleased} onChange={set('dateReleased')} />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start mt-4">
+                <Field label="Date Released" required>
+                  <DateInput className={inputCls} value={form.dateReleased} onChange={set('dateReleased')} />
+                </Field>
+                {!special && (
+                  <Field label={form.deductionSchedule === 'ONE_TIME' ? 'Deduction Date (optional)' : 'Start Date (optional)'}>
+                    <DateInput className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
+                  </Field>
+                )}
+                {!special && form.deductionSchedule !== 'ONE_TIME' && (
+                  <Field label="End Date">
+                    <DateInput className={inputCls} value={form.endTerm} onChange={set('endTerm')} />
                   </Field>
                 )}
               </div>
+              {!special && (
+                <p className="text-xs text-gray-500 mt-1">
+                  Blank start date uses the date released. The end date follows the duration and skips 0.00 cutoffs.
+                </p>
+              )}
             </div>
 
             {/* Section 2: Repayment terms */}
@@ -621,21 +643,11 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                       )}
                     </>
                   )}
-                  <Field label={form.deductionSchedule === 'ONE_TIME' ? 'Deduction Date (optional)' : 'Start Date (optional)'}>
-                    <DateInput className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
-                    <p className="text-xs text-gray-500 mt-1">Leave blank to use the date released.</p>
-                  </Field>
-                  {form.deductionSchedule !== 'ONE_TIME' && (
-                    <Field label="End Date">
-                      <DateInput className={inputCls} value={form.endTerm} onChange={set('endTerm')} />
-                      <p className="text-xs text-gray-500 mt-1">Set from the duration. A 0.00 cutoff is skipped.</p>
-                    </Field>
-                  )}
-                </div>
+                  </div>
               </div>
             )}
 
-    {/* Section 3: Special deductions */}
+            {/* Section 3: Special deductions */}
             {showSpecial && (
               <div>
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2 mb-2 border-b border-gray-200">
