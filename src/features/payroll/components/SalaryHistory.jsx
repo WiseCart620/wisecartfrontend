@@ -12,7 +12,11 @@ export default function SalaryHistory({ employeeId, currentSalary, effectiveFrom
     useEffect(() => {
         if (!employeeId) { setRows([]); return; }
         api.get(`/employees/${employeeId}/salary-history`)
-            .then(r => { if (r && r.success) setRows(r.data || []); })
+            .then(r => {
+                const d = r && r.data;
+                const list = Array.isArray(d) ? d : (d && Array.isArray(d.data) ? d.data : []);
+                setRows(list);
+            })
             .catch(() => { });
     }, [employeeId]);
 
