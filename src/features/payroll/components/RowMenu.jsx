@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreVertical } from 'lucide-react';
 
@@ -62,7 +62,11 @@ const RowMenu = ({ items }) => {
 };
 
 // Professional popover that opens where a row was clicked
-export const ActionPopover = ({ pos, title, subtitle, items, onClose }) => {
+export const ActionPopover = ({ pos, title, subtitle, items, onClose: onCloseProp, lock }) => {
+  const lockRef = useRef(false);
+  lockRef.current = !!lock;
+  // while a modal is open beside/above the card, clicks, scroll and Esc must not close it
+  const onClose = useCallback(() => { if (!lockRef.current) onCloseProp(); }, [onCloseProp]);
   useDismiss(!!pos, onClose);
   const visible = (items || []).filter(Boolean);
   if (!pos || !visible.length) return null;
@@ -80,7 +84,7 @@ export const ActionPopover = ({ pos, title, subtitle, items, onClose }) => {
           {subtitle && <div className="text-xs text-gray-500 truncate">{subtitle}</div>}
         </div>
         <div className="py-1">
-          <Items items={visible} onPick={(it) => { onClose(); it.onClick(); }} />
+          <Items items={visible} onPick={(it) => { if (!it.keep) onCloseProp(); it.onClick(); }} />
         </div>
       </div>
     </>,

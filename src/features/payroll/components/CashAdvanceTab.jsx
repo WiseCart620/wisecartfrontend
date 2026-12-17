@@ -99,6 +99,25 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
   const special = !!form.specialOnly;
   const showSpecial = true; // regular cash advances can have special deductions too
   const specialTotal = form.overrides.reduce((s, o) => s + Number(o.amount || 0), 0);
+  const plan = (() => {
+    if (special || form.deductionSchedule === 'ONE_TIME') return null;
+    const first = form.startTerm || form.dateReleased;
+    if (!first || !form.endTerm || form.endTerm <= first || !(Number(form.amount) > 0)) return null;
+    const idx = (d) => { const [y, m, day] = d.split('-').map(Number); return y * 24 + (m - 1) * 2 + (day > 15 ? 1 : 0); };
+    const sch = form.deductionSchedule;
+    const cutoffs = [];
+    for (let k = idx(first); k <= idx(form.endTerm); k++) {
+      if (sch === 'SPLIT' || k % 2 === (sch === 'FIRST_CUTOFF' ? 0 : 1)) cutoffs.push(k);
+    }
+    if (!cutoffs.length) return null;
+    const inRange = form.overrides.filter(o => o.date && o.amount !== '' && idx(o.date) >= idx(first) && idx(o.date) <= idx(form.endTerm));
+    const taken = new Set(inRange.map(o => idx(o.date)));
+    const others = cutoffs.filter(k => !taken.has(k)).length;
+    const rest = Math.round(Number(form.amount) * 100) - inRange.reduce((s, o) => s + Math.round(Number(o.amount) * 100), 0);
+    if (!others || rest <= 0) return null;
+    const per = Math.ceil(rest / others) / 100;
+    return { count: cutoffs.length, per, monthly: sch === 'SPLIT' ? per * 2 : per };
+  })();
 
   const addLine = () => update({ overrides: [...form.overrides, { date: '', amount: '', remarks: '' }] });
   const setLine = (idx, patch) =>
@@ -441,14 +460,14 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       {pop && (() => {
         const i = pop.item;
         return (
-          <ActionPopover pos={pop} onClose={() => setPop(null)}
+          <ActionPopover pos={pop} lock={!!(viewFor || (showForm && editing))} onClose={() => setPop(null)}
             title={i.employeeName}
             subtitle={`${money(i.amount)}`}
             items={[
-              { label: 'View details & payments', icon: Eye, onClick: () => openView(i) },
+              { label: 'View details & payments', icon: Eye, keep: true, onClick: () => openView(i) },
               i.docReference && i.docReference.startsWith('contracts/') && { label: 'View document', icon: Paperclip, onClick: () => viewDoc(i.docReference) },
               canApprove && i.status === 'PENDING' && { label: 'Approve', icon: CheckCircle, onClick: () => approve(i) },
-              canEdit && (i.status === 'PENDING' || i.status === 'ACTIVE') && { label: 'Edit', icon: Edit2, onClick: () => openEdit(i) },
+              canEdit && (i.status === 'PENDING' || i.status === 'ACTIVE') && { label: 'Edit', icon: Edit2, keep: true, onClick: () => openEdit(i) },
               canEdit && (i.status === 'ACTIVE' || i.status === 'PENDING') && { label: 'Cancel', icon: Ban, danger: true, onClick: () => cancel(i) },
               canEdit && i.status === 'CANCELLED' && { label: 'Delete', icon: Trash2, danger: true, onClick: () => remove(i) },
             ]} />
@@ -456,7 +475,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       })()}
 
       {showForm && (
-        <Modal title={editing ? 'Edit Cash Advance' : 'Add Cash Advance'} onClose={() => setShowForm(false)}>
+        <Modal anchor={pop ? true : undefined} title={editing ? 'Edit Cash Advance' : 'Add Cash Advance'} onClose={() => setShowForm(false)}>
           <form onSubmit={submit} className="space-y-6">
             {/* Section 1: Employee, type, amount */}
             <div>
@@ -546,6 +565,14 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
               </div>
             )}
 
+            {plan && (
+              <div className="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 grid grid-cols-3 gap-3 text-sm">
+                <div><div className="text-xs text-gray-500">Cutoffs</div><b>{plan.count}</b></div>
+                <div><div className="text-xs text-gray-500">{form.deductionSchedule === 'SPLIT' ? 'Monthly deduction' : 'Deduction per month'}</div><b>{money(plan.monthly)}</b></div>
+                <div><div className="text-xs text-gray-500">Amount per cutoff</div><b>{money(plan.per)}</b></div>
+              </div>
+            )}
+
             {/* Section 3: Special deductions */}
             {showSpecial && (
               <div>
@@ -559,18 +586,16 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 </p>
                 <div className="space-y-2">
                   {form.overrides.map((o, idx) => (
-                    <div key={idx} className="flex flex-wrap items-center gap-2">
-                      <DateInput className={`${inputCls} !w-auto flex-1 min-w-[150px]`} value={o.date}
+                    <div key={idx} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 p-2 border border-gray-200 rounded-lg bg-gray-50/50">
+                      <DateInput className={inputCls} value={o.date}
                         onChange={(e) => setLine(idx, { date: e.target.value })} />
-                      <div className="flex-1 min-w-[130px]">
-                        <MoneyInput className={inputCls} value={o.amount} placeholder="Amount"
-                          onChange={(e) => setLine(idx, { amount: e.target.value })} />
-                      </div>
-                      <input type="text" maxLength={200} className={`${inputCls} !w-auto flex-[2] min-w-[200px]`}
-                        placeholder="Remarks (optional)" value={o.remarks || ''}
-                        onChange={(e) => setLine(idx, { remarks: e.target.value })} />
+                      <MoneyInput className={inputCls} value={o.amount} placeholder="Amount"
+                        onChange={(e) => setLine(idx, { amount: e.target.value })} />
                       <button type="button" onClick={() => removeLine(idx)} title="Remove"
                         className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={16} /></button>
+                      <input type="text" maxLength={200} className={`${inputCls} col-span-3`}
+                        placeholder="Remarks (optional)" value={o.remarks || ''}
+                        onChange={(e) => setLine(idx, { remarks: e.target.value })} />
                     </div>
                   ))}
                 </div>
@@ -616,7 +641,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       {viewFor && (() => {
         const v = items.find(x => x.id === viewFor.id) || viewFor;
         return (
-          <Modal title="Cash Advance Details" subtitle={`${v.employeeName}`} onClose={() => setViewFor(null)}>
+          <Modal anchor={pop ? true : undefined} title="Cash Advance Details" subtitle={`${v.employeeName}`} onClose={() => setViewFor(null)}>
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-gray-200 border-y border-gray-200 py-4">
                 <div className="sm:pr-6"><div className="text-sm text-gray-500">Amount</div><div className="text-2xl font-semibold mt-1">{money(v.amount)}</div></div>
