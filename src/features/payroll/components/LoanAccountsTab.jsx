@@ -322,7 +322,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
 
     // keeps the loan card open and opens View / Payments / Edit next to it
   const openSide = () => {
-    const a = pop ? loanSideAnchor(pop) : null;
+    const a = pop ? true : null;
     setSideAnchor(a);
     setViewFor(null);
     setPayFor(null);

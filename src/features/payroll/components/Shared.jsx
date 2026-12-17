@@ -120,7 +120,7 @@ export const Modal = ({ title, subtitle, onClose, children, maxW = 'max-w-2xl', 
     </div>
   );
   // anchored: shown at a fixed spot (e.g. next to a popover) with no dark overlay
-  if (anchor) {
+  if (anchor && anchor.__side) {
     return (
       <div className="fixed z-[65] flex items-center pointer-events-none" style={{ left: anchor.left, top: 0, bottom: 0, width: anchor.width }}>
         <div className="bg-white rounded-xl shadow-xl border border-gray-200 w-full overflow-y-auto pointer-events-auto" style={{ maxHeight: anchor.maxHeight }}>
@@ -131,7 +131,7 @@ export const Modal = ({ title, subtitle, onClose, children, maxW = 'max-w-2xl', 
     );
   }
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
+    <div className={`fixed inset-0 bg-black/60 flex items-center justify-center ${anchor === undefined ? 'z-50' : 'z-[70]'} p-3`}>
       <div className={`bg-white rounded-xl shadow-xl ${maxW} w-full max-h-[92vh] overflow-y-auto`}>
         {header}
         <div className="p-4">{children}</div>
