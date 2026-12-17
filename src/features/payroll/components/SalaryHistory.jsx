@@ -20,6 +20,18 @@ export default function SalaryHistory({ employeeId, currentSalary, effectiveFrom
             .catch(() => { });
     }, [employeeId]);
 
+    useEffect(() => {
+        const top = rows[0];
+        const isChanged = top && currentSalary !== '' && currentSalary != null
+            && Number(currentSalary) !== Number(top.basicSalary);
+        if (isChanged && !effectiveFrom) {
+            const n = new Date();
+            const pad = (x) => String(x).padStart(2, '0');
+            onEffectiveChange(`${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`);
+        } else if (!isChanged && effectiveFrom) {
+            onEffectiveChange('');
+        }
+    }, [rows, currentSalary, effectiveFrom]);
     if (!employeeId) return null;
 
     const latest = rows[0];
@@ -50,7 +62,7 @@ export default function SalaryHistory({ employeeId, currentSalary, effectiveFrom
                     <input type="date" value={effectiveFrom || ''}
                         onChange={(e) => onEffectiveChange(e.target.value)}
                         className="px-2 py-1 border border-gray-300 rounded-lg text-sm" />
-                    <span className="text-xs text-gray-400">(blank = 1st of this month)</span>
+                    
                 </div>
             )}
         </div>
