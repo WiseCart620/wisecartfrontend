@@ -754,7 +754,8 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                 }>
                 <div className="md:col-span-2 space-y-2">
                   {(form.overrides || []).map((o, idx) => (
-                    <div key={idx} className="grid grid-cols-[1fr_1fr_2.5rem] items-center gap-2">$1
+                    <div key={idx} className="grid grid-cols-[1fr_1fr_2.5rem] items-center gap-2">
+                      <DateInput className={inputCls} value={o.date} disabled={o.locked}
                         onChange={(e) => setOverride(idx, 'date', e.target.value)} />
                       <MoneyInput className={inputCls} value={o.amount} placeholder="Amount" disabled={o.locked}
                         onChange={(e) => setOverride(idx, 'amount', e.target.value)} />
