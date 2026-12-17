@@ -1,3 +1,4 @@
+import DateInput from '../../../shared/components/DateInput';
 import { useEffect, useState } from 'react';
 import { api } from '../../../services/api';
 
@@ -59,9 +60,9 @@ export default function SalaryHistory({ employeeId, currentSalary, effectiveFrom
             {changed && (
                 <div className="mt-3 flex items-center gap-2 text-sm">
                     <span className="text-gray-600">New salary effective from</span>
-                    <input type="date" value={effectiveFrom || ''}
+                    <span className="inline-block w-40"><DateInput value={effectiveFrom || ''}
                         onChange={(e) => onEffectiveChange(e.target.value)}
-                        className="px-2 py-1 border border-gray-300 rounded-lg text-sm" />
+                        className="px-2 py-1 border border-gray-300 rounded-lg text-sm" /></span>
                     
                 </div>
             )}

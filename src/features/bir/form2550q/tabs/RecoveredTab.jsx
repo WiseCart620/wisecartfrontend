@@ -411,10 +411,10 @@ const RecoveredTab = ({ data, bir }) => {
             Amount recovered is the VAT-inclusive sales amount the output VAT is based on (usually the full invoice amount, not the cash received). Leave it blank to use the amount collected.
           </p>
           <div style={s.grid}>
-            <Field label="Date collected"><Text type="date" value={form.dateCollected} onChange={set('dateCollected')} /></Field>
+            <Field label="Date collected"><DateInput style={{ ...s.input, paddingRight: 30 }} value={form.dateCollected} onChange={(e) => set('dateCollected')(e.target.value)} /></Field>
             <Field label="Client"><Text value={form.clientName} onChange={set('clientName')} /></Field>
             <Field label="Invoice # (type it to auto-fill)"><input style={s.input} value={form.invoiceNumber ?? ''} onChange={(e) => set('invoiceNumber')(e.target.value)} onBlur={lookup} /></Field>
-            <Field label="Invoice date (optional)"><Text type="date" value={form.invoiceDate} onChange={set('invoiceDate')} /></Field>
+            <Field label="Invoice date (optional)"><DateInput style={{ ...s.input, paddingRight: 30 }} value={form.invoiceDate} onChange={(e) => set('invoiceDate')(e.target.value)} /></Field>
             <Field label="Amount collected (cash received)"><Num value={form.amountCollected} onChange={set('amountCollected')} /></Field>
             <Field label="Amount recovered (VAT-inclusive)"><Num value={form.recoveredAmount} onChange={set('recoveredAmount')} /></Field>
             <Field label="Invoice total sales (VAT-inclusive)"><Num value={form.totalSales} onChange={set('totalSales')} /></Field>
