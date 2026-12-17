@@ -3,7 +3,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Plus, Edit2, Search, X, User, UserCheck, UserX, FileText, Eye, EyeOff } from 'lucide-react';
 import EmployeeDocumentsModal, { SecureImage } from './EmployeeDocumentsModal';
 import toast, { Toaster } from 'react-hot-toast';
-import { api } from '../../../services/api';
+import { api } from '../../../services/api';
+import SalaryHistory from '../components/SalaryHistory';
 import { LoadingOverlay } from '../../../shared/components/LoadingOverlay';
 import Pagination from '../../../shared/components/Pagination';
 import { useAuth, can, uiAllowed } from '../../../context/AuthContext';
@@ -21,7 +22,7 @@ const EMPTY_FORM = {
     department: '', designation: '', employmentType: 'REGULAR', workLocation: '',
     supervisorId: '', scheduleId: '', inactiveDate: '', includeLeaveConversion: false,
     tinNumber: '', sssNumber: '', philhealthNumber: '', pagibigNumber: '', taxStatus: '',
-    paymentMode: 'BANK_TRANSFER', bankName: '', accountNumber: '', accountHolderName: '', basicSalary: '',
+    paymentMode: 'BANK_TRANSFER', bankName: '', accountNumber: '', accountHolderName: '', basicSalary: '', salaryEffectiveFrom: '',
     allowancePayTypeId: '', allowanceAmount: '',
     customScheduleName: '', customScheduleFrequency: '', customPeriodsPerYear: '',
     emergencyContactName: '', emergencyContactRelationship: '', emergencyContactPhone: '', otherDetails: [],
@@ -248,6 +249,7 @@ const EmployeeManagementInner = () => {
         p.otherDetails = others.length ? JSON.stringify(others) : null;
         p.supervisorId = form.supervisorId ? Number(form.supervisorId) : null;
         p.basicSalary = form.basicSalary !== '' ? Number(form.basicSalary) : null;
+        p.salaryEffectiveFrom = form.salaryEffectiveFrom || null;
         p.allowancePayTypeId = form.allowancePayTypeId ? Number(form.allowancePayTypeId) : null;
         p.allowanceAmount = form.allowancePayTypeId && form.allowanceAmount !== '' ? Number(form.allowanceAmount) : null;
         return p;
@@ -691,6 +693,7 @@ const EmployeeManagementInner = () => {
                                                 disabled={!form.allowancePayTypeId} />
                                         </div>
                                     </Field>
+                                    <SalaryHistory employeeId={editing.employeeId} currentSalary={form.basicSalary} effectiveFrom={form.salaryEffectiveFrom} onEffectiveChange={(v) => setForm(p => ({ ...p, salaryEffectiveFrom: v }))} />
                                     <Field label="Payment Mode">
                                         <select className={inputCls} name="paymentMode" value={form.paymentMode} onChange={onChange}>
                                             <option value="BANK_TRANSFER">Bank Transfer</option>

@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { api } from '../../../services/api';
+
+const money = (n) => Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const day = (d) => (d === '2000-01-01'
+    ? 'Start'
+    : new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
+
+export default function SalaryHistory({ employeeId, currentSalary, effectiveFrom, onEffectiveChange }) {
+    const [rows, setRows] = useState([]);
+
+    useEffect(() => {
+        if (!employeeId) { setRows([]); return; }
+        api.get(`/employees/${employeeId}/salary-history`)
+            .then(r => { if (r && r.success) setRows(r.data || []); })
+            .catch(() => { });
+    }, [employeeId]);
+
+    if (!employeeId) return null;
+
+    const latest = rows[0];
+    const changed = latest && currentSalary !== '' && currentSalary != null
+        && Number(currentSalary) !== Number(latest.basicSalary);
+
+    return (
+        <div className="md:col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Salary history</div>
+            {rows.length === 0 ? (
+                <div className="text-sm text-gray-400">No history yet.</div>
+            ) : (
+                <table className="w-full text-sm">
+                    <tbody>
+                        {rows.map((r, i) => (
+                            <tr key={r.id} className="border-t border-gray-200 first:border-0">
+                                <td className="py-1 text-gray-600">From {day(r.effectiveFrom)}</td>
+                                <td className="py-1 text-right font-medium text-gray-900">{money(r.basicSalary)}</td>
+                                <td className="py-1 pl-2 w-16 text-right text-xs text-green-600">{i === 0 ? 'Current' : ''}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
+            {changed && (
+                <div className="mt-3 flex items-center gap-2 text-sm">
+                    <span className="text-gray-600">New salary effective from</span>
+                    <input type="date" value={effectiveFrom || ''}
+                        onChange={(e) => onEffectiveChange(e.target.value)}
+                        className="px-2 py-1 border border-gray-300 rounded-lg text-sm" />
+                    <span className="text-xs text-gray-400">(blank = 1st of this month)</span>
+                </div>
+            )}
+        </div>
+    );
+}
