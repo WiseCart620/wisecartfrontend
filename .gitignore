@@ -27,3 +27,5 @@ dist-ssr
 *.bak*
 
 *.backup
+
+_backup_payroll_lock_*/
