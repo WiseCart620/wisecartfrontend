@@ -15,11 +15,39 @@ const Btn = ({ icon: Icon, label, onClick, danger }) => (
   </button>
 );
 
-const LoanPopover = ({ pos, group, canEdit, nameOf, onClose, onView, onPayments, onEdit, onCancel, onReactivate, onDelete, onDoc }) => {
+export const loanPopoverLayout = (pos) => {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const W = vw >= 1536 ? 640 : vw >= 1024 ? 560 : Math.min(460, vw - 16);
+  const left = Math.max(8, Math.min(pos.x - 40, vw - W - 8));
+  const room = vh - pos.y;
+  const up = room < 340 && pos.y > room;
+  const maxH = Math.max(160, (up ? pos.y : room) - 28);
+  return { vw, vh, W, left, up, maxH };
+};
+
+// Where a modal goes so it sits beside the card (right side first, then left). null = no room.
+export const loanSideAnchor = (pos) => {
+  const L = loanPopoverLayout(pos);
+  const gap = 12, min = 380, want = 672;
+  const top = L.up ? 12 : pos.y + 12;
+  const maxHeight = Math.max(240, L.vh - top - 12);
+  const rightRoom = L.vw - (L.left + L.W + gap) - 8;
+  if (rightRoom >= min) return { left: L.left + L.W + gap, top, width: Math.min(want, rightRoom), maxHeight };
+  const leftRoom = L.left - gap - 8;
+  if (leftRoom >= min) {
+    const w = Math.min(want, leftRoom);
+    return { left: L.left - gap - w, top, width: w, maxHeight };
+  }
+  return null;
+};
+const LoanPopover = ({ pos, group, canEdit, nameOf, lock, onClose, onView, onPayments, onEdit, onCancel, onReactivate, onDelete, onDoc }) => {
   const ref = useRef(null);
+  const lockRef = useRef(false);
+  lockRef.current = !!lock;
 
   useEffect(() => {
-    const away = (e) => { if (ref.current && ref.current.contains(e.target)) return; onClose(); };
+    const away = (e) => { if (lockRef.current) return; if (ref.current && ref.current.contains(e.target)) return; onClose(); };
     const key = (e) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('scroll', away, true);
     window.addEventListener('resize', onClose);
@@ -33,20 +61,14 @@ const LoanPopover = ({ pos, group, canEdit, nameOf, onClose, onView, onPayments,
 
   if (!pos || !group) return null;
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const W = vw >= 1536 ? 640 : vw >= 1024 ? 560 : Math.min(460, vw - 16);
-  const left = Math.max(8, Math.min(pos.x - 40, vw - W - 8));
-  const room = vh - pos.y;
-  const up = room < 340 && pos.y > room;
-  const maxH = Math.max(160, (up ? pos.y : room) - 28);
+  const { vh, W, left, up, maxH } = loanPopoverLayout(pos);
   const arrowX = Math.max(16, Math.min(pos.x - left, W - 16));
   const place = up ? { bottom: vh - pos.y + 12 } : { top: pos.y + 12 };
-
   const live = group.rows.filter((r) => r.status !== 'CANCELLED');
   const active = group.rows.filter((r) => r.status === 'ACTIVE').length;
   const balance = live.reduce((s, r) => s + Number(r.remainingBalance || 0), 0);
   const act = (fn, r) => { onClose(); fn(r); };
+  const keep = (fn, r) => fn(r); // View / Payments / Edit: the card stays open
 
   return createPortal(
     <>
@@ -87,10 +109,10 @@ const LoanPopover = ({ pos, group, canEdit, nameOf, onClose, onView, onPayments,
                   </div>
                   <div className="mt-1 text-[11px] text-gray-400">{fmtShort(r.startTerm)} to {fmtShort(r.endTerm)}</div>
                   <div className="mt-2 flex flex-wrap gap-1">
-                    <Btn icon={Eye} label="View" onClick={() => act(onView, r)} />
-                    <Btn icon={Wallet} label="Payments" onClick={() => act(onPayments, r)} />
+                    <Btn icon={Eye} label="View" onClick={() => keep(onView, r)} />
+                    <Btn icon={Wallet} label="Payments" onClick={() => keep(onPayments, r)} />
                     {hasDoc && <Btn icon={Paperclip} label="Document" onClick={() => act(onDoc, r)} />}
-                    {canEdit && r.status === 'ACTIVE' && <Btn icon={Edit2} label="Edit" onClick={() => act(onEdit, r)} />}
+                    {canEdit && r.status === 'ACTIVE' && <Btn icon={Edit2} label="Edit" onClick={() => keep(onEdit, r)} />}
                     {canEdit && r.status === 'ACTIVE' && <Btn icon={Ban} label="Cancel" danger onClick={() => act(onCancel, r)} />}
                     {canEdit && r.status === 'CANCELLED' && <Btn icon={RotateCcw} label="Enable" onClick={() => act(onReactivate, r)} />}
                     {canEdit && r.status === 'CANCELLED' && <Btn icon={Trash2} label="Delete" danger onClick={() => act(onDelete, r)} />}

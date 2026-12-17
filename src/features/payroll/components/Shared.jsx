@@ -109,21 +109,36 @@ export const Field = ({ label, required, children, className = '' }) => (
   </div>
 );
 
-export const Modal = ({ title, subtitle, onClose, children, maxW = 'max-w-2xl' }) => (
-  <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
-    <div className={`bg-white rounded-xl shadow-xl ${maxW} w-full max-h-[92vh] overflow-y-auto`}>
-      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between">
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold text-gray-900 truncate">{title}</h2>
-          {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
-        </div>
-        <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded"><X size={18} /></button>
+export const Modal = ({ title, subtitle, onClose, children, maxW = 'max-w-2xl', anchor }) => {
+  const header = (
+    <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 py-2.5 flex items-center justify-between">
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-gray-900 truncate">{title}</h2>
+        {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
       </div>
-      <div className="p-4">{children}</div>
+      <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded"><X size={18} /></button>
     </div>
-  </div>
-);
-
+  );
+  // anchored: shown at a fixed spot (e.g. next to a popover) with no dark overlay
+  if (anchor) {
+    return (
+      <div className="fixed z-[65]" style={{ left: anchor.left, top: anchor.top, width: anchor.width }}>
+        <div className="bg-white rounded-xl shadow-xl border border-gray-200 w-full overflow-y-auto" style={{ maxHeight: anchor.maxHeight }}>
+          {header}
+          <div className="p-4">{children}</div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
+      <div className={`bg-white rounded-xl shadow-xl ${maxW} w-full max-h-[92vh] overflow-y-auto`}>
+        {header}
+        <div className="p-4">{children}</div>
+      </div>
+    </div>
+  );
+};
 export const STATUS_STYLE = {
   ACTIVE: 'bg-green-100 text-green-800',
   PAID: 'bg-orange-100 text-orange-800',

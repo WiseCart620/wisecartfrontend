@@ -8,7 +8,7 @@ import SearchableSelect from './SearchableSelect';
 import { SecureImage } from '../pages/EmployeeDocumentsModal';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
-import LoanPopover from './LoanPopover';
+import LoanPopover, { loanSideAnchor } from './LoanPopover';
 import DateInput from '../../../shared/components/DateInput';
 
 const LOAN_TYPES = ['Salary Loan', 'Housing Loan', 'Emergency Loan'];
@@ -166,6 +166,8 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
   const [expanded, setExpanded] = useState(() => new Set());
   const [groupBy, setGroupBy] = useState('employee');
   const [pop, setPop] = useState(null);
+  const [sideAnchor, setSideAnchor] = useState(null);
+  useEffect(() => { if (!showForm && !viewFor && !payFor) setSideAnchor(null); }, [showForm, viewFor, payFor]);
   const [filters, setFilters] = useState({ search: '', status: '', loanType: '', schedule: '' });
 
   useEffect(() => { load(); }, []);
@@ -318,6 +320,20 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
     }
   };
 
+    // keeps the loan card open and opens View / Payments / Edit next to it
+  const openSide = () => {
+    const a = pop ? loanSideAnchor(pop) : null;
+    setSideAnchor(a);
+    setViewFor(null);
+    setPayFor(null);
+    setShowForm(false);
+    if (!a) setPop(null); // not enough room beside the card: close it like before
+  };
+  const closePop = () => {
+    setPop(null);
+    setViewFor(null);
+    setPayFor(null);
+  };
   const openView = async (item) => {
     setPayments([]);
     setViewFor(item);
@@ -605,14 +621,15 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
       {pop && pop.group && (
         <LoanPopover pos={pop} canEdit={canEdit} nameOf={loanName}
           group={grouped.find(x => x.employeeId === pop.group.employeeId) || pop.group}
-          onClose={() => setPop(null)}
-          onView={(r) => openView(r)} onPayments={(r) => openPayments(r)} onEdit={(r) => openEdit(r)}
+          lock={!!(sideAnchor && (viewFor || payFor || (showForm && editing)))}
+          onClose={closePop}
+          onView={(r) => { openSide(); openView(r); }} onPayments={(r) => { openSide(); openPayments(r); }} onEdit={(r) => { openSide(); openEdit(r); }}
           onCancel={(r) => cancel(r)} onReactivate={(r) => reactivate(r)} onDelete={(r) => remove(r)}
           onDoc={(r) => viewDoc(r.docReference)} />
       )}
 
       {showForm && (
-        <Modal title={editing ? 'Edit Loan' : 'Add Loan'} onClose={() => setShowForm(false)}>
+        <Modal anchor={editing ? sideAnchor : null} title={editing ? 'Edit Loan' : 'Add Loan'} onClose={() => setShowForm(false)}>
           <form onSubmit={submit} className="space-y-5">
 
             {/* 1. Loan details */}
@@ -798,7 +815,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
         const paid = Number(v.totalPaid || 0);
         const pct = Number(v.amount) > 0 ? Math.min(100, Math.round((paid / Number(v.amount)) * 100)) : 0;
         return (
-          <Modal title="Loan Details" subtitle={`${v.employeeName} · ${v.loanType || 'Loan'}`} onClose={() => setViewFor(null)}>
+          <Modal anchor={pop ? sideAnchor : null} title="Loan Details" subtitle={`${v.employeeName} · ${v.loanType || 'Loan'}`} onClose={() => setViewFor(null)}>
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <span className={`px-2.5 py-1 text-xs font-medium rounded-full ${STATUS_STYLE[v.status] || ''}`}>{v.status}</span>
@@ -912,7 +929,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
 
       {payFor && (
         <Modal
-          title="Payment History"
+          anchor={pop ? sideAnchor : null} title="Payment History"
           subtitle={`${payFor.employeeName} · Balance ${money(payFor.remainingBalance)} · ${payFor.status}`}
           onClose={() => setPayFor(null)}
         >
