@@ -527,7 +527,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       </div>
 
       {pop && (() => {
-        const i = pop.item;
+        const i = items.find(x => x.id === pop.item.id) || pop.item;
         return (
           <ActionPopover pos={pop} lock={!!(viewFor || (showForm && editing))} onClose={() => setPop(null)}
             title={i.employeeName}
