@@ -11,6 +11,7 @@ import usePagination from '../hooks/usePagination';
 import LoanPopover, { loanSideAnchor } from './LoanPopover';
 import DateInput from '../../../shared/components/DateInput';
 import showErrorModal from '../utils/errorModal';
+import { hitsDateRange } from '../utils/deductionRange';
 
 const LOAN_TYPES = ['Salary Loan', 'Housing Loan', 'Emergency Loan'];
 const EMPTY = {
@@ -169,7 +170,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
   const [pop, setPop] = useState(null);
   const [sideAnchor, setSideAnchor] = useState(null);
   useEffect(() => { if (!showForm && !viewFor && !payFor) setSideAnchor(null); }, [showForm, viewFor, payFor]);
-  const [filters, setFilters] = useState({ search: '', status: '', loanType: '', schedule: '' });
+  const [filters, setFilters] = useState({ search: '', status: '', loanType: '', schedule: '', from: '', to: '' });
 
   useEffect(() => { load(); }, []);
 
@@ -421,6 +422,9 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
     if (filters.status && i.status !== filters.status) return false;
     if (filters.loanType && loanName(i).toLowerCase() !== filters.loanType.toLowerCase()) return false;
     if (filters.schedule && i.deductionSchedule !== filters.schedule) return false;
+    if (!hitsDateRange({
+      start: i.startTerm, end: i.endTerm, schedule: i.deductionSchedule || 'SPLIT', overrides: i.overrides || [],
+    }, filters.from, filters.to)) return false;
     return true;
   });
   const hasFilters = Object.values(filters).some(Boolean);
@@ -513,8 +517,15 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
               onChange={(v) => { setGroupBy(v || 'employee'); setExpanded(new Set()); }}
             />
           </div>
+          {[['from', 'Start date'], ['to', 'End date']].map(([key, label]) => (
+            <div key={key} className="w-40">
+              <label className="block text-xs font-medium text-gray-700 mb-1">{label}</label>
+              <DateInput className={inputCls} value={filters[key]}
+                onChange={(e) => { const value = e.target.value; setFilters(p => ({ ...p, [key]: value })); }} />
+            </div>
+          ))}
           {hasFilters && (
-            <button type="button" onClick={() => setFilters({ search: '', status: '', loanType: '', schedule: '' })}
+            <button type="button" onClick={() => setFilters({ search: '', status: '', loanType: '', schedule: '', from: '', to: '' })}
               className="px-3 py-2 border border-gray-300 rounded text-sm hover:bg-white">Clear</button>
           )}
           {canCreate && (

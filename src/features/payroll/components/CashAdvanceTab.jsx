@@ -12,6 +12,7 @@ import usePagination from '../hooks/usePagination';
 import { ActionPopover } from './RowMenu';
 import DateInput from '../../../shared/components/DateInput';
 import showErrorModal from '../utils/errorModal';
+import { hitsDateRange } from '../utils/deductionRange';
 import { useRunLocks, isLockedOn } from '../utils/payrollLock';
 
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };
@@ -92,7 +93,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
   const lockedLine = (o) => !!o.saved && dateLocked(o);
   const dateLocked = (o) => !!o.date && isLockedOn(locks,
     (employees || []).find(e => String(e.employeeId) === String(form.employeeId))?.scheduleId, o.date);
-  const [filters, setFilters] = useState({ search: '', status: '', type: '' });
+  const [filters, setFilters] = useState({ search: '', status: '', type: '', from: '', to: '' });
   const [pop, setPop] = useState(null);
 
   useEffect(() => { load(); }, []);
@@ -371,6 +372,12 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     if (q && !(i.employeeName || '').toLowerCase().includes(q)) return false;
     if (filters.status && i.status !== filters.status) return false;
     if (filters.type && i.advanceType !== filters.type) return false;
+    if (!hitsDateRange({
+      start: i.startTerm || i.dateReleased, end: i.endTerm, schedule: i.deductionSchedule || 'SPLIT',
+      overrides: i.overrides || [], specialOnly: !!i.specialOnly,
+      twoCutoffs: (i.deductionSchedule || 'SPLIT') === 'SPLIT' && i.advanceType !== 'RECURRING'
+        && (!i.endTerm || i.endTerm <= i.startTerm) && Number(i.amortization) <= Number(i.amount),
+    }, filters.from, filters.to)) return false;
     return true;
   });
   const hasFilters = Object.values(filters).some(Boolean);
@@ -422,8 +429,15 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
               onChange={(v) => setFilters(p => ({ ...p, status: v }))}
             />
           </div>
+          {[['from', 'Start date'], ['to', 'End date']].map(([key, label]) => (
+            <div key={key} className="w-40">
+              <label className="block text-xs font-medium text-gray-700 mb-1">{label}</label>
+              <DateInput className={inputCls} value={filters[key]}
+                onChange={(e) => { const value = e.target.value; setFilters(p => ({ ...p, [key]: value })); }} />
+            </div>
+          ))}
           {hasFilters && (
-            <button type="button" onClick={() => setFilters({ search: '', status: '', type: '' })}
+            <button type="button" onClick={() => setFilters({ search: '', status: '', type: '', from: '', to: '' })}
               className="px-3 py-2 border border-gray-300 rounded text-sm hover:bg-white">Clear</button>
           )}
           {canCreate && (
