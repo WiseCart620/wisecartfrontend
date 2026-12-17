@@ -131,7 +131,7 @@ export const Modal = ({ title, subtitle, onClose, children, maxW = 'max-w-2xl', 
     );
   }
   return (
-    <div className={`fixed inset-0 bg-black/60 flex items-center justify-center ${anchor === undefined ? 'z-50' : 'z-[70]'} p-3`}>
+    <div className={`fixed inset-0 bg-black/60 flex items-center justify-center ${anchor === undefined ? 'z-50' : 'z-[9999]'} p-3`}>
       <div className={`bg-white rounded-xl shadow-xl ${maxW} w-full max-h-[92vh] overflow-y-auto`}>
         {header}
         <div className="p-4">{children}</div>
