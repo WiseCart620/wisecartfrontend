@@ -205,7 +205,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
     const dur = Number(n.durationMonths);
     const intr = Number(n.interest) || 0;
     const total = amt + intr;
-    const manualAmort = 'amortization' in patch;
+    const manualAmort = 'amortization' in patch && Number(patch.amortization) !== Number(p.amortization);
 
     if (!manualAmort && ['amount', 'interest', 'durationMonths', 'deductionSchedule'].some(k => k in changed)) {
       if (n.deductionSchedule === 'ONE_TIME') {
