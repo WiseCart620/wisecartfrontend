@@ -31,7 +31,7 @@ export const loanSideAnchor = (pos) => {
   const L = loanPopoverLayout(pos);
   const gap = 12, min = 380, want = 672;
   const top = L.up ? 12 : pos.y + 12;
-  const maxHeight = Math.max(240, L.vh - top - 12);
+  const maxHeight = Math.max(240, L.vh - 24);
   const rightRoom = L.vw - (L.left + L.W + gap) - 8;
   if (rightRoom >= min) return { left: L.left + L.W + gap, top, width: Math.min(want, rightRoom), maxHeight };
   const leftRoom = L.left - gap - 8;
