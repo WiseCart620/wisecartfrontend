@@ -623,7 +623,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
           group={grouped.find(x => x.employeeId === pop.group.employeeId) || pop.group}
           lock={!!(sideAnchor && (viewFor || payFor || (showForm && editing)))}
           onClose={closePop}
-          onView={(r) => { openSide(); openView(r); }} onPayments={(r) => { openSide(); openPayments(r); }} onEdit={(r) => { openSide(); openEdit(r); }}
+          onView={(r) => { openSide(); openView(r); }} onPayments={(r) => { setPop(null); openPayments(r); }} onEdit={(r) => { setPop(null); openEdit(r); }}
           onCancel={(r) => cancel(r)} onReactivate={(r) => reactivate(r)} onDelete={(r) => remove(r)}
           onDoc={(r) => viewDoc(r.docReference)} />
       )}
