@@ -285,9 +285,9 @@ const PayrollRunDetail = ({ runId, onBack }) => {
       const list = Array.isArray(r) ? r : (r?.data || []);
       if (!list.length) return true;
       showErrorModal(
-        'These records are approved but do not match the generated payslips. Select these employees, click Regenerate, then submit again.\n\n' +
+        'Fix these before submitting. Approve or reject pending records, and for out-of-date payslips select the employee and click Regenerate.\n\n' +
         list.map(m => `${m.employeeName}\n${(m.issues || []).map(x => '   - ' + x).join('\n')}`).join('\n\n'),
-        'Cannot submit: payslips are out of date');
+        'Cannot submit: records need attention');
       return false;
     } catch (e) { return true; }
     finally { toast.dismiss(tid); }

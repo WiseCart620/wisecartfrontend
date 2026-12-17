@@ -6,7 +6,7 @@ import { useAuth, can } from '../../../context/AuthContext';
 import { inputCls, money, today, Field, Modal, STATUS_STYLE, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
-import CutoffPreview from './CutoffPreview';
+
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { ActionPopover } from './RowMenu';
@@ -22,7 +22,7 @@ const SCHEDULE_LABEL = {
   ONE_TIME: 'One-time (single date)',
 };
 const EMPTY = {
-  employeeId: '', amount: '', purpose: '', advanceType: 'ONE_TIME',
+  employeeId: '', amount: '', duration: '', purpose: '', advanceType: 'ONE_TIME',
   dateReleased: today(), startTerm: '', endTerm: '', deductionSchedule: 'SPLIT',
   specialOnly: false, overrides: [],
 };
@@ -31,6 +31,30 @@ const OPEN_START = '2000-01-01';
 const isOpenStart = (d) => !d || d <= '2000-01-01';
 const isOpen = (d) => !d || d >= '2099-01-01';
 
+const cutIdx = (d) => { const [y, m, day] = d.split('-').map(Number); return y * 24 + (m - 1) * 2 + (day > 15 ? 1 : 0); };
+const cutEnd = (k) => {
+  const y = Math.floor(k / 24), m = Math.floor((k % 24) / 2);
+  const d = k % 2 ? new Date(y, m + 1, 0).getDate() : 15;
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
+const onSchedule = (k, sch) => sch === 'SPLIT' || k % 2 === (sch === 'FIRST_CUTOFF' ? 0 : 1);
+// a 0.00 special deduction means "skip this cutoff"
+const skippedCutoffs = (lines) => new Set(lines
+  .filter(o => o.date && o.amount !== '' && Number(o.amount) === 0).map(o => cutIdx(o.date)));
+const deductingCutoffs = (from, to, sch, skip) => {
+  let count = 0;
+  for (let k = cutIdx(from), n = 0; k <= cutIdx(to) && n < 600; k++, n++) {
+    if (onSchedule(k, sch) && !skip.has(k)) count++;
+  }
+  return count;
+};
+const endFromDuration = (from, duration, sch, skip) => {
+  if (!from || !(Number(duration) > 0) || sch === 'ONE_TIME') return '';
+  for (let k = cutIdx(from), n = 0, count = 0; n < 600; k++, n++) {
+    if (onSchedule(k, sch) && !skip.has(k) && ++count >= Number(duration)) return cutEnd(k);
+  }
+  return '';
+};
 const serveUrl = (path) => `/files/serve?path=${encodeURIComponent(path)}`;
 const fmtDate = (d) =>
   d ? new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
@@ -100,33 +124,44 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     await loadPayments(item.id);
   };
 
-  const update = (patch) => setForm(p => ({ ...p, ...patch }));
+  const update = (patch) => setForm(p => {
+    const n = { ...p, ...patch };
+    const from = n.startTerm || n.dateReleased;
+    const sch = n.deductionSchedule;
+    if (sch === 'ONE_TIME') return { ...n, duration: '', endTerm: '' };
+    if ('endTerm' in patch) {
+      n.duration = from && n.endTerm ? String(deductingCutoffs(from, n.endTerm, sch, skippedCutoffs(n.overrides)) || '') : '';
+      return n;
+    }
+    const key = (lines) => [...skippedCutoffs(lines)].sort().join();
+    const skipChanged = 'overrides' in patch && key(p.overrides) !== key(n.overrides);
+    if (skipChanged || ['duration', 'startTerm', 'dateReleased', 'deductionSchedule'].some(k => k in patch)) {
+      n.endTerm = endFromDuration(from, n.duration, sch, skippedCutoffs(n.overrides));
+    }
+    return n;
+  });
   const set = (k) => (e) => update({ [k]: e.target.value });
   const recurring = false;
   const special = !!form.specialOnly;
   const showSpecial = true; // regular cash advances can have special deductions too
   const specialTotal = form.overrides.reduce((s, o) => s + Number(o.amount || 0), 0);
-  const plan = (() => {
-    if (special || form.deductionSchedule === 'ONE_TIME') return null;
-    const first = form.startTerm || form.dateReleased;
-    if (!first || !form.endTerm || form.endTerm <= first || !(Number(form.amount) > 0)) return null;
-    const idx = (d) => { const [y, m, day] = d.split('-').map(Number); return y * 24 + (m - 1) * 2 + (day > 15 ? 1 : 0); };
+  const calc = (() => {
     const sch = form.deductionSchedule;
-    const cutoffs = [];
-    for (let k = idx(first); k <= idx(form.endTerm); k++) {
-      if (sch === 'SPLIT' || k % 2 === (sch === 'FIRST_CUTOFF' ? 0 : 1)) cutoffs.push(k);
-    }
-    if (!cutoffs.length) return null;
-    const inRange = form.overrides.filter(o => o.date && o.amount !== '' && idx(o.date) >= idx(first) && idx(o.date) <= idx(form.endTerm));
-    const taken = new Set(inRange.map(o => idx(o.date)));
-    const others = cutoffs.filter(k => !taken.has(k)).length;
+    const from = form.startTerm || form.dateReleased;
+    const count = Number(form.duration);
+    if (special || sch === 'ONE_TIME' || !from || !(count > 0) || !(Number(form.amount) > 0)) return null;
+    const end = form.endTerm || endFromDuration(from, count, sch, skippedCutoffs(form.overrides));
+    if (!end) return null;
+    const inRange = form.overrides.filter(o => o.date && Number(o.amount) > 0
+      && cutIdx(o.date) >= cutIdx(from) && cutIdx(o.date) <= cutIdx(end) && onSchedule(cutIdx(o.date), sch));
+    const others = count - new Set(inRange.map(o => cutIdx(o.date))).size;
     const rest = Math.round(Number(form.amount) * 100) - inRange.reduce((s, o) => s + Math.round(Number(o.amount) * 100), 0);
-    if (!others || rest <= 0) return null;
+    if (others <= 0 || rest <= 0) return null;
     const per = Math.ceil(rest / others) / 100;
-    return { count: cutoffs.length, per, monthly: sch === 'SPLIT' ? per * 2 : per };
+    return { per, monthly: sch === 'SPLIT' ? per * 2 : per };
   })();
 
-  const addLine = () => update({ overrides: [...form.overrides, { date: '', amount: '', remarks: '' }] });
+    const addLine = () => update({ overrides: [...form.overrides, { date: '', amount: '', remarks: '' }] });
   const setLine = (idx, patch) =>
     update({ overrides: form.overrides.map((o, i) => (i === idx ? { ...o, ...patch } : o)) });
   const removeLine = (idx) => update({ overrides: form.overrides.filter((_, i) => i !== idx) });
@@ -152,10 +187,19 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       startTerm: i.advanceType === 'RECURRING'
         ? (isOpenStart(i.startTerm) ? '' : i.startTerm)
         : (i.startTerm && i.startTerm !== i.dateReleased ? i.startTerm : ''),
-      endTerm: i.advanceType === 'RECURRING'
-        ? (isOpen(i.endTerm) ? '' : i.endTerm)
-        : (i.endTerm && i.endTerm !== i.dateReleased ? i.endTerm : ''),
-      deductionSchedule: i.deductionSchedule || 'SPLIT',
+      ...(() => {
+        const sch = i.deductionSchedule || 'SPLIT';
+        const from = i.startTerm || i.dateReleased || today();
+        const oneCut = !i.endTerm || i.endTerm <= from;
+        const oldSplit = sch === 'SPLIT' && oneCut && Number(i.amortization) <= Number(i.amount);
+        return {
+          endTerm: sch === 'ONE_TIME' || oldSplit || isOpen(i.endTerm) ? '' : i.endTerm,
+          duration: sch === 'ONE_TIME' ? '' : oldSplit ? '2'
+            : String(oneCut ? 1 : deductingCutoffs(from, i.endTerm, sch, skippedCutoffs(i.overrides || [])) || 1),
+        };
+      })(),
+
+    deductionSchedule: i.deductionSchedule || 'SPLIT',
       specialOnly: !!i.specialOnly,
       overrides: (i.overrides || []).map(o => ({ date: o.date, amount: String(o.amount ?? ''), remarks: o.remarks || '', saved: true })),
     });
@@ -186,18 +230,21 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     }
     let splitAmort = null;
     const first = form.startTerm || form.dateReleased;
-    if (!special && !recurring && form.deductionSchedule !== 'ONE_TIME' && form.endTerm && form.endTerm > first) {
-      const idx = (d) => { const [y, m, day] = d.split('-').map(Number); return y * 24 + (m - 1) * 2 + (day > 15 ? 1 : 0); };
-      const sch = form.deductionSchedule;
+    const sch = form.deductionSchedule;
+    if (!special && sch !== 'ONE_TIME' && !form.endTerm && !(Number(form.duration) > 0)) {
+      toast.error('Duration is required'); return;
+    }
+    const endDate = sch === 'ONE_TIME' ? '' : form.endTerm || endFromDuration(first, form.duration, sch, skippedCutoffs(lines));
+    if (!special && endDate && endDate >= first) {
       const cutoffs = [];
-      for (let k = idx(first); k <= idx(form.endTerm); k++) {
-        if (sch === 'SPLIT' || k % 2 === (sch === 'FIRST_CUTOFF' ? 0 : 1)) cutoffs.push(k);
+      for (let k = cutIdx(first); k <= cutIdx(endDate); k++) {
+        if (onSchedule(k, sch)) cutoffs.push(k);
       }
       if (!cutoffs.length) { toast.error('No cutoff of this schedule falls between the start and end date'); return; }
-      const inRange = lines.filter(o => idx(o.date) >= idx(first) && idx(o.date) <= idx(form.endTerm));
-      const taken = new Set(inRange.map(o => idx(o.date)));
+      const inRange = lines.filter(o => cutIdx(o.date) >= cutIdx(first) && cutIdx(o.date) <= cutIdx(endDate));
+      const taken = new Set(inRange.map(o => cutIdx(o.date)));
       const others = cutoffs.filter(k => !taken.has(k)).length;
-      const rest = Math.round(Number(form.amount) * 100) - inRange.reduce((t, o) => t + Math.round(Number(o.amount) * 100), 0);
+      const rest = Math.round(Number(form.amount) * 100) - inRange.reduce((s, o) => s + Math.round(Number(o.amount) * 100), 0);
       if (rest < 0 || (others && rest === 0) || (!others && rest > 0)) {
         toast.error('Special deductions do not fit the advance amount'); return;
       }
@@ -206,6 +253,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         splitAmort = (sch === 'SPLIT' ? per * 2 : per) / 100;
       }
     }
+
     if (!special && !recurring) {
       const from = form.startTerm || form.dateReleased;
       if (lines.some(o => o.date < from)) {
@@ -241,7 +289,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         : ((!special && form.startTerm) || form.dateReleased);
       const end = recurring
         ? (form.endTerm || OPEN_END)
-        : ((!special && form.deductionSchedule !== 'ONE_TIME' && form.endTerm) || start);
+        : ((!special && endDate) || start);
       const months = 1;
       const body = {
         employeeId: Number(form.employeeId),
@@ -341,7 +389,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     const n = (i.overrides || []).length;
     if (i.specialOnly) return `open balance · ${n} special deduction${n === 1 ? '' : 's'}`;
     const sch = i.deductionSchedule || 'SPLIT';
-    if (sch !== 'ONE_TIME' && i.advanceType !== 'RECURRING' && i.endTerm > i.startTerm) {
+    if (sch !== 'ONE_TIME' && i.advanceType !== 'RECURRING' && (i.endTerm > i.startTerm || Number(i.amortization) > Number(i.amount))) {
       return `${money(sch === 'SPLIT' ? Number(i.amortization) / 2 : i.amortization)} per cutoff until ${fmtShort(i.endTerm)}${n ? ` · ${n} special` : ''}`;
     }
     const per = sch === 'SPLIT'
@@ -540,11 +588,11 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
               </div>
             </div>
 
-            {/* Section 2: Deduction terms */}
-            {(recurring || !special) && (
+            {/* Section 2: Repayment terms */}
+            {!special && (
               <div>
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2 mb-4 border-b border-gray-200">
-                  Deduction Terms
+                  Repayment Terms
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Field label="Deduction Schedule" required className="md:col-span-2">
@@ -552,35 +600,42 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                       typeable={false}
                       value={form.deductionSchedule}
                       options={Object.entries(SCHEDULE_LABEL).map(([value, label]) => ({ value, label }))}
-                      onChange={(v) => update({
-                        deductionSchedule: v || 'SPLIT',
-                        endTerm: v === 'ONE_TIME' ? '' : form.endTerm,
-                      })}
+                      onChange={(v) => update({ deductionSchedule: v || 'SPLIT' })}
                     />
                   </Field>
+                  {form.deductionSchedule !== 'ONE_TIME' && (
+                    <>
+                      <Field label={form.deductionSchedule === 'SPLIT' ? 'Duration (cutoffs)' : 'Duration (months)'} required>
+                        <input type="number" min="1" step="1" className={inputCls}
+                          value={form.duration} onChange={set('duration')} />
+                      </Field>
+                      <Field label="Monthly amortization">
+                        <input className={`${inputCls} bg-gray-100`} readOnly placeholder="Auto-filled"
+                          value={calc ? money(calc.monthly) : ''} />
+                      </Field>
+                      {form.deductionSchedule === 'SPLIT' && (
+                        <Field label="Amount per cutoff">
+                          <input className={`${inputCls} bg-gray-100`} readOnly placeholder="Auto-filled"
+                            value={calc ? money(calc.per) : ''} />
+                        </Field>
+                      )}
+                    </>
+                  )}
                   <Field label={form.deductionSchedule === 'ONE_TIME' ? 'Deduction Date (optional)' : 'Start Date (optional)'}>
                     <DateInput className={inputCls} value={form.startTerm} onChange={set('startTerm')} />
                     <p className="text-xs text-gray-500 mt-1">Leave blank to use the date released.</p>
                   </Field>
                   {form.deductionSchedule !== 'ONE_TIME' && (
-                    <Field label="End Date (optional)">
+                    <Field label="End Date">
                       <DateInput className={inputCls} value={form.endTerm} onChange={set('endTerm')} />
-                      <p className="text-xs text-gray-500 mt-1">Leave blank to end on the start date.</p>
+                      <p className="text-xs text-gray-500 mt-1">Set from the duration. A 0.00 cutoff is skipped.</p>
                     </Field>
                   )}
                 </div>
               </div>
             )}
 
-            {plan && (
-              <div className="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 grid grid-cols-3 gap-3 text-sm">
-                <div><div className="text-xs text-gray-500">Cutoffs</div><b>{plan.count}</b></div>
-                <div><div className="text-xs text-gray-500">{form.deductionSchedule === 'SPLIT' ? 'Monthly deduction' : 'Deduction per month'}</div><b>{money(plan.monthly)}</b></div>
-                <div><div className="text-xs text-gray-500">Amount per cutoff</div><b>{money(plan.per)}</b></div>
-              </div>
-            )}
-
-            {/* Section 3: Special deductions */}
+    {/* Section 3: Special deductions */}
             {showSpecial && (
               <div>
                 <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider pb-2 mb-2 border-b border-gray-200">
@@ -627,7 +682,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
               </div>
             )}
 
-            <CutoffPreview form={form} />
+            
 
             {/* Last fields: Purpose, then Document at the very bottom */}
             <div className="space-y-4">
