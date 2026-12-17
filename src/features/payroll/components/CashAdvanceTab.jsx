@@ -6,6 +6,7 @@ import { useAuth, can } from '../../../context/AuthContext';
 import { inputCls, money, today, Field, Modal, STATUS_STYLE, MoneyInput } from './Shared';
 import SearchableSelect from './SearchableSelect';
 import EmployeeAvatar from './EmployeeAvatar';
+import CutoffPreview from './CutoffPreview';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { ActionPopover } from './RowMenu';
@@ -497,6 +498,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                       ? 'Deducted only on the special deduction dates below.'
                       : form.deductionSchedule === 'ONE_TIME'
                         ? 'Deducted in full on the deduction date.'
+                        : form.deductionSchedule !== 'SPLIT' && form.endTerm ? 'Divided across the cutoffs up to the end date.'
                         : form.deductionSchedule === 'FIRST_CUTOFF'
                           ? 'Deducted in full on the 15th cutoff.'
                           : form.deductionSchedule === 'SECOND_CUTOFF'
@@ -583,6 +585,8 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 </div>
               </div>
             )}
+
+            <CutoffPreview form={form} />
 
             {/* Last fields: Purpose, then Document at the very bottom */}
             <div className="space-y-4">

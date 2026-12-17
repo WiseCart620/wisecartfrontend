@@ -324,7 +324,20 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
     await loadPayments(item.id);
   };
 
+  const lockPaid = async (id) => {
+    const key = (d) => d.slice(0, 7) + (Number(d.slice(8, 10)) > 15 ? 'B' : 'A');
+    try {
+      const res = await api.get(`/loans/${id}/payments`);
+      if (!res.success) throw new Error();
+      const paid = new Set((res.data || []).filter(p => p.payPeriod).map(p => key(p.payPeriod)));
+      setForm(f => ({ ...f, overrides: f.overrides.map(o => (o.locked ? { ...o, locked: paid.has(key(o.date)) } : o)) }));
+    } catch (e) {
+      toast.error('Could not check payments, saved cutoffs stay locked');
+    }
+  };
+
   const openEdit = (item) => {
+    lockPaid(item.id);
     setEditing(item);
     setEmpText(item.employeeName || '');
     setFile(null);
@@ -337,7 +350,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
       durationMonths: String(item.durationMonths ?? ''),
       amortization: item.amortization != null ? Number(item.amortization).toFixed(2) : '',
       cutoffAmount: item.amortization != null ? (Number(item.amortization) / 2).toFixed(2) : '',
-      overrides: (item.overrides || []).map(o => ({ date: o.date, amount: Number(o.amount).toFixed(2) })),
+      overrides: (item.overrides || []).map(o => ({ date: o.date, amount: Number(o.amount).toFixed(2), locked: true })),
       deductionSchedule: item.deductionSchedule || 'SPLIT',
       startTerm: item.startTerm || '',
       endTerm: item.endTerm || '',
@@ -720,12 +733,12 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
                 <div className="md:col-span-2 space-y-2">
                   {(form.overrides || []).map((o, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <DateInput className={inputCls} value={o.date}
+                      <DateInput className={inputCls} value={o.date} disabled={o.locked}
                         onChange={(e) => setOverride(idx, 'date', e.target.value)} />
-                      <MoneyInput className={inputCls} value={o.amount} placeholder="Amount"
+                      <MoneyInput className={inputCls} value={o.amount} placeholder="Amount" disabled={o.locked}
                         onChange={(e) => setOverride(idx, 'amount', e.target.value)} />
-                      <button type="button" onClick={() => removeOverride(idx)} title="Remove"
-                        className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={17} /></button>
+                      {o.locked ? <span className="w-[33px] text-center text-xs text-gray-400">Paid</span> : <button type="button" onClick={() => removeOverride(idx)} title="Remove"
+                        className="p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={17} /></button>}
                     </div>
                   ))}
                   <button type="button" onClick={addOverride}
