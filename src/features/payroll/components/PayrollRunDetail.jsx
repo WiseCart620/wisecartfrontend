@@ -272,6 +272,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
   const reimbOk = async () => {
     try {
       const r = await api.get(`/payroll/runs/${runId}/reimbursement-check`);
+      if (r?.success === false) throw new Error(r.message || r.error);
       const list = Array.isArray(r) ? r : (r?.data || []);
       if (!list.length) return true;
       showStaleModal(list);
@@ -282,6 +283,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
     const tid = toast.loading('Checking payslips against approved entries...');
     try {
       const r = await api.get(`/payroll/runs/${runId}/entries-check`);
+      if (r?.success === false) throw new Error(r.message || r.error);
       const list = Array.isArray(r) ? r : (r?.data || []);
       if (!list.length) return true;
       showErrorModal(
@@ -289,7 +291,7 @@ const PayrollRunDetail = ({ runId, onBack }) => {
         list.map(m => `${m.employeeName}\n${(m.issues || []).map(x => '   - ' + x).join('\n')}`).join('\n\n'),
         'Cannot submit: records need attention');
       return false;
-    } catch (e) { return true; }
+    } catch (e) { showErrorModal(e.message || 'Could not check the payslips. Please try again.', 'Cannot submit'); return false; }
     finally { toast.dismiss(tid); }
   };
   const submit = async () => {
