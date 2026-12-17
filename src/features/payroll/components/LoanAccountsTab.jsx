@@ -629,7 +629,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
       )}
 
       {showForm && (
-        <Modal anchor={editing ? sideAnchor : null} title={editing ? 'Edit Loan' : 'Add Loan'} onClose={() => setShowForm(false)}>
+        <Modal anchor={pop && editing ? sideAnchor : null} title={editing ? 'Edit Loan' : 'Add Loan'} onClose={() => setShowForm(false)}>
           <form onSubmit={submit} className="space-y-5">
 
             {/* 1. Loan details */}
