@@ -11,6 +11,8 @@ import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import { ActionPopover } from './RowMenu';
 import DateInput from '../../../shared/components/DateInput';
+import showErrorModal from '../utils/errorModal';
+import { useRunLocks, isLockedOn } from '../utils/payrollLock';
 
 const TYPE_LABEL = { ONE_TIME: 'One-time', RECURRING: 'Recurring' };
 const SCHEDULE_LABEL = {
@@ -61,6 +63,10 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
   const [payments, setPayments] = useState([]);
   const { user } = useAuth();
   const canApprove = can(user, 'employees', 'ca_approve');
+  const locks = useRunLocks();
+  // a saved special deduction whose date is already in an approved / paid payroll run
+  const lockedLine = (o) => !!o.saved && !!o.date && isLockedOn(locks,
+    (employees || []).find(e => String(e.employeeId) === String(form.employeeId))?.scheduleId, o.date);
   const [filters, setFilters] = useState({ search: '', status: '', type: '' });
   const [pop, setPop] = useState(null);
 
@@ -150,7 +156,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
         : (i.endTerm && i.endTerm !== i.dateReleased ? i.endTerm : ''),
       deductionSchedule: i.deductionSchedule || 'SPLIT',
       specialOnly: !!i.specialOnly,
-      overrides: (i.overrides || []).map(o => ({ date: o.date, amount: String(o.amount ?? ''), remarks: o.remarks || '' })),
+      overrides: (i.overrides || []).map(o => ({ date: o.date, amount: String(o.amount ?? ''), remarks: o.remarks || '', saved: true })),
     });
     setShowForm(true);
   };
@@ -254,7 +260,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       const res = editing
         ? await api.put(`/cash-advances/${editing.id}`, body)
         : await api.post('/cash-advances', body);
-      if (res && res.success === false) return;
+      if (res && res.success === false) { toast.dismiss(); showErrorModal(res.message || res.error || 'Failed to save', 'Cannot save cash advance'); return; }
       toast.success(editing ? 'Cash advance updated' : 'Cash advance created');
       setEditing(null);
       setShowForm(false);
@@ -262,7 +268,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       setFile(null);
       load();
     } catch (err) {
-      toast.error(err.message || 'Failed to save');
+      toast.dismiss(); showErrorModal(err.message || 'Failed to save', 'Cannot save cash advance');
     } finally {
       setSaving(false);
     }
@@ -286,7 +292,7 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
       toast.success('Cancelled');
       load();
     } catch (err) {
-      toast.error(err.message || 'Failed to cancel');
+      toast.dismiss(); showErrorModal(err.message || 'Failed to cancel', 'Cannot cancel cash advance');
     }
   };
 
@@ -586,21 +592,25 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 </p>
                 <div className="space-y-2">
                   {form.overrides.length > 0 && (
-                    <div className="hidden md:grid md:grid-cols-[11rem_9rem_1fr_2.25rem] gap-2 px-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-400">
+                    <div className="hidden md:grid md:grid-cols-[11rem_9rem_1fr_7rem] gap-2 px-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-400">
                       <span>Date</span><span>Amount</span><span>Remarks</span><span />
                     </div>
                   )}
                   {form.overrides.map((o, idx) => (
-                    <div key={idx} className="grid grid-cols-2 md:grid-cols-[11rem_9rem_1fr_2.25rem] items-center gap-2">
-                      <DateInput className={inputCls} value={o.date}
+                    <div key={idx} className="grid grid-cols-2 md:grid-cols-[11rem_9rem_1fr_7rem] items-center gap-2">
+                      <DateInput className={inputCls} value={o.date} disabled={lockedLine(o)}
                         onChange={(e) => setLine(idx, { date: e.target.value })} />
-                      <MoneyInput className={inputCls} value={o.amount} placeholder="Amount"
+                      <MoneyInput className={inputCls} value={o.amount} placeholder="Amount" disabled={lockedLine(o)}
                         onChange={(e) => setLine(idx, { amount: e.target.value })} />
                       <input type="text" maxLength={200} className={`${inputCls} col-span-2 md:col-span-1`}
-                        placeholder="Remarks (optional)" value={o.remarks || ''}
+                        placeholder="Remarks (optional)" value={o.remarks || ''} disabled={lockedLine(o)}
                         onChange={(e) => setLine(idx, { remarks: e.target.value })} />
-                      <button type="button" onClick={() => removeLine(idx)} title="Remove"
-                        className="col-span-2 md:col-span-1 justify-self-end p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={16} /></button>
+                      {lockedLine(o) ? (
+                        <span className="col-span-2 md:col-span-1 justify-self-end text-xs text-gray-400 whitespace-nowrap">Payroll approved</span>
+                      ) : (
+                        <button type="button" onClick={() => removeLine(idx)} title="Remove"
+                          className="col-span-2 md:col-span-1 justify-self-end p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={16} /></button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -749,3 +759,4 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
 };
 
 export default CashAdvanceTab;
+// payroll-lock-patch

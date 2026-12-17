@@ -6,6 +6,7 @@ import { useAuth, can } from '../../../context/AuthContext';
 import { money, MoneyInput } from './Shared';
 import PayslipDrilldown from '../pages/PayslipDrilldown';
 import EmployeeAvatar from './EmployeeAvatar';
+import showErrorModal from '../utils/errorModal';
 
 const LABEL = { DRAFT: 'On-Going', SUBMITTED: 'On-Going (For Approval)', APPROVED: 'Approved', REJECTED: 'Rejected', PAID: 'Paid' };
 const STATUTORY = ['SSS', 'PhilHealth', 'Pag-IBIG'];
@@ -277,8 +278,23 @@ const PayrollRunDetail = ({ runId, onBack }) => {
       return false;
     } catch (e) { return true; }
   };
+  const entriesOk = async () => {
+    const tid = toast.loading('Checking payslips against approved entries...');
+    try {
+      const r = await api.get(`/payroll/runs/${runId}/entries-check`);
+      const list = Array.isArray(r) ? r : (r?.data || []);
+      if (!list.length) return true;
+      showErrorModal(
+        'These records are approved but do not match the generated payslips. Select these employees, click Regenerate, then submit again.\n\n' +
+        list.map(m => `${m.employeeName}\n${(m.issues || []).map(x => '   - ' + x).join('\n')}`).join('\n\n'),
+        'Cannot submit: payslips are out of date');
+      return false;
+    } catch (e) { return true; }
+    finally { toast.dismiss(tid); }
+  };
   const submit = async () => {
     if (!(await reimbOk())) return;
+    if (!(await entriesOk())) return;
     if (!window.confirm('Submit for approval?')) return;
     act(() => api.patch(`/payroll/runs/${runId}/submit`), 'Submitted to General Manager');
   };
@@ -573,3 +589,4 @@ const PayrollRunDetail = ({ runId, onBack }) => {
 
 
 export default PayrollRunDetail;
+// payroll-lock-patch

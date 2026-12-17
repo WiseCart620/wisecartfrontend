@@ -10,6 +10,7 @@ import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import LoanPopover, { loanSideAnchor } from './LoanPopover';
 import DateInput from '../../../shared/components/DateInput';
+import showErrorModal from '../utils/errorModal';
 
 const LOAN_TYPES = ['Salary Loan', 'Housing Loan', 'Emergency Loan'];
 const EMPTY = {
@@ -283,7 +284,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
       const res = editing
         ? await api.put(`/loans/${editing.id}`, body)
         : await api.post('/loans', body);
-      if (res && res.success === false) return;
+      if (res && res.success === false) { toast.dismiss(); showErrorModal(res.message || res.error || 'Failed to save', 'Cannot save loan'); return; }
       toast.success(editing ? 'Loan updated' : 'Loan created');
       setEditing(null);
       setShowForm(false);
@@ -291,7 +292,7 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
       setFile(null);
       load();
     } catch (err) {
-      toast.error(err.message || 'Failed to save');
+      toast.dismiss(); showErrorModal(err.message || 'Failed to save', 'Cannot save loan');
     } finally {
       setSaving(false);
     }
@@ -957,3 +958,4 @@ const LoanAccountsTab = ({ employees, agencies, canCreate, canEdit }) => {
 };
 
 export default LoanAccountsTab;
+// payroll-lock-patch

@@ -16,6 +16,7 @@ import SearchableSelect from '../components/SearchableSelect';
 import Pagination from '../../../shared/components/Pagination';
 import usePagination from '../hooks/usePagination';
 import DateInput from '../../../shared/components/DateInput';
+import showErrorModal from '../utils/errorModal';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'].map((m, i) => ({ value: String(i + 1), label: m }));
@@ -199,6 +200,7 @@ const PayrollRunManagementInner = () => {
         payDate: form.payDate,
         daysOfWork: Number(form.daysOfWork),
       });
+      if (res && res.success === false) { toast.dismiss(); showErrorModal(res.message || res.error || 'Failed to create payroll run', 'Cannot create payroll run'); return; }
       if (res.success) {
         toast.success('Payroll run created');
         setShow(false);
@@ -207,7 +209,7 @@ const PayrollRunManagementInner = () => {
         setSelectedRunId(res.data.payRollRunId);
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to create payroll run');
+      toast.dismiss(); showErrorModal(err.message || 'Failed to create payroll run', 'Cannot create payroll run');
     } finally {
       setCreating(false);
     }
@@ -406,3 +408,4 @@ const PayrollRunManagement = () => {
 };
 
 export default PayrollRunManagement;
+// payroll-lock-patch
