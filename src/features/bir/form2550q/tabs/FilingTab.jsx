@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Download, Lock, Unlock } from 'lucide-react';
 import { s, Field, Btn, Text, money, today, n } from '../bir2550qShared';
+import DateInput from '../../../../shared/components/DateInput';
 
 const FilingSummary = ({ data, bir }) => {
   const L = (k) => (data.lines || []).find((l) => l.key === k) || {};
@@ -72,11 +73,11 @@ const FilingTab = ({ data, bir }) => {
         ) : (
           <>
             <div style={s.grid}>
-              <Field label="Filing date"><Text type="date" value={d.filedDate} onChange={set('filedDate')} /></Field>
+              <Field label="Filing date"><DateInput style={{ ...s.input, paddingRight: 30 }} value={d.filedDate} onChange={(e) => set('filedDate')(e.target.value)} /></Field>
               <Field label="Reference number"><Text value={d.referenceNumber} onChange={set('referenceNumber')} /></Field>
               <Field label="Payment bank"><Text value={d.paymentBank} onChange={set('paymentBank')} /></Field>
               <Field label="Payment reference"><Text value={d.paymentReference} onChange={set('paymentReference')} /></Field>
-              <Field label="Payment date"><Text type="date" value={d.paymentDate} onChange={set('paymentDate')} /></Field>
+              <Field label="Payment date"><DateInput style={{ ...s.input, paddingRight: 30 }} value={d.paymentDate} onChange={(e) => set('paymentDate')(e.target.value)} /></Field>
             </div>
             <div style={{ marginTop: 12 }}>
               <Btn

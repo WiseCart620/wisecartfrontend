@@ -195,7 +195,7 @@ const PurchasesTab = ({ data, bir }) => {
             Enter the VATable amount (VAT-exclusive) and the VAT amount, or enter only Exempt Sales for a supplier with no VAT. The VAT amount is computed at 12% of the VATable amount when left blank. Capital goods above PHP 1,000,000 net have their input VAT deferred automatically.
           </p>
           <div style={s.grid}>
-            <Field label="Invoice Date"><Text type="date" value={form.transactionDate} onChange={set('transactionDate')} /></Field>
+            <Field label="Invoice Date"><DateInput style={{ ...s.input, paddingRight: 30 }} value={form.transactionDate} onChange={(e) => set('transactionDate')(e.target.value)} /></Field>
             <Field label="Supplier TIN"><Text value={form.supplierTin} onChange={set('supplierTin')} /></Field>
             <Field label="Branch Code"><Text placeholder="e.g. 00535" value={form.branchCode} onChange={set('branchCode')} /></Field>
             <Field label="Supplier Name"><Text value={form.supplierName} onChange={set('supplierName')} /></Field>

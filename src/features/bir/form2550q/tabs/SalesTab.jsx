@@ -250,7 +250,7 @@ const SalesTab = ({ data, bir }) => {
             For zero-rated, exempt or government sales and one-offs that are not in the invoice journals. Output VAT is computed at 12% when left blank and the sale is vatable.
           </p>
           <div style={s.grid}>
-            <Field label="Date"><Text type="date" value={form.saleDate} onChange={set('saleDate')} /></Field>
+            <Field label="Date"><DateInput style={{ ...s.input, paddingRight: 30 }} value={form.saleDate} onChange={(e) => set('saleDate')(e.target.value)} /></Field>
             <Field label="Invoice #"><Text value={form.invoiceNumber} onChange={set('invoiceNumber')} /></Field>
             <Field label="Sold to"><Text value={form.customerName} onChange={set('customerName')} /></Field>
             <Field label="TIN"><Text value={form.customerTin} onChange={set('customerTin')} /></Field>
