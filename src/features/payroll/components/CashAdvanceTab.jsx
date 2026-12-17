@@ -95,6 +95,12 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     (employees || []).find(e => String(e.employeeId) === String(form.employeeId))?.scheduleId, o.date);
   const [filters, setFilters] = useState({ search: '', status: '', type: '', from: '', to: '' });
   const [pop, setPop] = useState(null);
+  const [expanded, setExpanded] = useState(() => new Set());
+  const toggleGroup = (id) => setExpanded(prev => {
+    const next = new Set(prev);
+    next.has(id) ? next.delete(id) : next.add(id);
+    return next;
+  });
 
   useEffect(() => { load(); }, []);
 
@@ -381,8 +387,12 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
     return true;
   });
   const hasFilters = Object.values(filters).some(Boolean);
+  const groups = Object.values(filtered.reduce((m, i) => {
+    (m[i.employeeId] = m[i.employeeId] || { id: i.employeeId, name: i.employeeName, rows: [] }).rows.push(i);
+    return m;
+  }, {})).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   const { pageItems, paginationProps, totalItems } =
-    usePagination(filtered, JSON.stringify(filters));
+    usePagination(groups, JSON.stringify(filters));
   const active = filtered.filter(r => r.status === 'ACTIVE');
   const sum = (k) => active.reduce((s, r) => s + Number(r[k] || 0), 0);
   const stats = [
@@ -476,12 +486,37 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 <tr><td colSpan="7" className="px-4 py-8 text-center text-gray-500">
                   {hasFilters ? 'No cash advances match the filters' : 'No records'}
                 </td></tr>
-              ) : pageItems.map(i => (
+              ) : pageItems.map(g => {
+                const open = expanded.has(g.id);
+                const live = g.rows.filter(r => r.status !== 'CANCELLED');
+                const total = (k) => live.reduce((s, r) => s + (r.advanceType === 'RECURRING' && k === 'remainingBalance' ? 0 : Number(r[k] || 0)), 0);
+                const status = ['ACTIVE', 'PENDING', 'PAID', 'CANCELLED'].find(s => g.rows.some(r => r.status === s));
+                const pending = g.rows.filter(r => r.status === 'PENDING').length;
+                return (
+                <React.Fragment key={g.id}>
+                <tr onClick={() => toggleGroup(g.id)} aria-expanded={open} className={`cursor-pointer text-sm hover:bg-orange-50/50 ${open ? 'bg-gray-50' : ''}`}>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <div className="flex items-center gap-3 font-semibold text-gray-900">
+                      <span className={`text-gray-400 inline-block transition-transform ${open ? 'rotate-90' : ''}`}>&#9656;</span>
+                      <EmployeeAvatar name={g.name} photoUrl={photoOf[g.id]} />
+                      {g.name}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{g.rows.length} cash advance{g.rows.length === 1 ? '' : 's'}</td>
+                  <td className="px-4 py-3 whitespace-nowrap font-semibold">{money(total('amount'))}</td>
+                  <td className="px-4 py-3" />
+                  <td className="px-4 py-3 whitespace-nowrap">{money(total('totalPaid'))}</td>
+                  <td className="px-4 py-3 whitespace-nowrap font-semibold">{money(total('remainingBalance'))}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className={`px-2.5 py-1 text-xs font-medium rounded-full ${STATUS_BADGE[status] || ''}`}>{STATUS_LABEL[status] || status}</span>
+                    {pending > 0 && <div className="text-xs text-amber-700 mt-1">{pending} awaiting approval</div>}
+                  </td>
+                </tr>
+                {open && g.rows.map(i => (
                 <tr key={i.id} title="Click for actions" onClick={(e) => setPop({ x: e.clientX, y: e.clientY, item: i })} className="hover:bg-orange-50/50 cursor-pointer text-sm">
                   <td className="px-4 py-3 whitespace-nowrap">
                     <div className="flex items-center gap-3 font-medium text-gray-900">
-                      <EmployeeAvatar name={i.employeeName} photoUrl={photoOf[i.employeeId]} />
-                      {i.employeeName}
+                      <span className="pl-12 text-xs font-normal text-gray-500">{fmtShort(i.dateReleased || i.startTerm)}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-gray-700" title={i.purpose}><div style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(i.purpose || '-').replace(/\s+/g, ' ')}</div></td>
@@ -519,7 +554,10 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                   </td>
                   
                 </tr>
-              ))}
+                ))}
+                </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
