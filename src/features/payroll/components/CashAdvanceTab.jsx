@@ -65,7 +65,8 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
   const canApprove = can(user, 'employees', 'ca_approve');
   const locks = useRunLocks();
   // a saved special deduction whose date is already in an approved / paid payroll run
-  const lockedLine = (o) => !!o.saved && !!o.date && isLockedOn(locks,
+  const lockedLine = (o) => !!o.saved && dateLocked(o);
+  const dateLocked = (o) => !!o.date && isLockedOn(locks,
     (employees || []).find(e => String(e.employeeId) === String(form.employeeId))?.scheduleId, o.date);
   const [filters, setFilters] = useState({ search: '', status: '', type: '' });
   const [pop, setPop] = useState(null);
@@ -592,12 +593,12 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                 </p>
                 <div className="space-y-2">
                   {form.overrides.length > 0 && (
-                    <div className="hidden md:grid md:grid-cols-[11rem_9rem_1fr_7rem] gap-2 px-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-400">
+                    <div className="hidden md:grid md:grid-cols-[11rem_9rem_1fr_9rem] gap-2 px-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-400">
                       <span>Date</span><span>Amount</span><span>Remarks</span><span />
                     </div>
                   )}
                   {form.overrides.map((o, idx) => (
-                    <div key={idx} className="grid grid-cols-2 md:grid-cols-[11rem_9rem_1fr_7rem] items-center gap-2">
+                    <div key={idx} className="grid grid-cols-2 md:grid-cols-[11rem_9rem_1fr_9rem] items-center gap-2">
                       <DateInput className={inputCls} value={o.date} disabled={lockedLine(o)}
                         onChange={(e) => setLine(idx, { date: e.target.value })} />
                       <MoneyInput className={inputCls} value={o.amount} placeholder="Amount" disabled={lockedLine(o)}
@@ -605,8 +606,8 @@ const CashAdvanceTab = ({ employees, canCreate, canEdit }) => {
                       <input type="text" maxLength={200} className={`${inputCls} col-span-2 md:col-span-1`}
                         placeholder="Remarks (optional)" value={o.remarks || ''} disabled={lockedLine(o)}
                         onChange={(e) => setLine(idx, { remarks: e.target.value })} />
-                      {lockedLine(o) ? (
-                        <span className="col-span-2 md:col-span-1 justify-self-end text-xs text-gray-400 whitespace-nowrap">Payroll approved</span>
+                      {dateLocked(o) ? (
+                        <span className="col-span-2 md:col-span-1 justify-self-end text-xs text-gray-400 whitespace-nowrap">Payroll approved/paid</span>
                       ) : (
                         <button type="button" onClick={() => removeLine(idx)} title="Remove"
                           className="col-span-2 md:col-span-1 justify-self-end p-2 text-red-600 hover:bg-red-50 rounded"><Trash2 size={16} /></button>

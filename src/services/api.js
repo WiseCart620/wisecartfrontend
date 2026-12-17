@@ -1,4 +1,5 @@
 import { toast } from 'react-hot-toast';
+import showErrorModal from '../features/payroll/utils/errorModal';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://backend.wisecart.ph/api';
 
@@ -233,7 +234,11 @@ const handleResponse = async (response) => {
             const displayMsg = errorMessage.length > 600
                 ? errorMessage.slice(0, 597) + '...'
                 : errorMessage;
-            toast.error(`❌ ${displayMsg}`, { duration: 7000 });
+            if (/payroll run|out of date|approved or paid|cannot be (added|changed|cancelled|created)/i.test(String(displayMsg))) {
+        showErrorModal(displayMsg, /out of date/i.test(String(displayMsg)) ? 'Cannot submit' : 'Action not allowed');
+      } else {
+        toast.error(`\u274C ${displayMsg}`, { duration: 7000 });
+      }
         }
 
         return { success: false, error: errorMessage, status: response.status, data: errorBody };
